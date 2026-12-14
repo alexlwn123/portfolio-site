@@ -45,11 +45,13 @@ describe('PinnedStrap', () => {
     expect(links.map((link) => link.getAttribute('data-to'))).toEqual(SECTION_IDS)
   })
 
-  it('lists the sections as one list, so a screen reader can say how many there are', () => {
+  it('keeps Contact outside the scrolling list, at the far end of the strap', () => {
     const { nav } = renderStrap()
 
     expect(within(nav).getAllByRole('list')).toHaveLength(1)
-    expect(within(nav).getAllByRole('listitem')).toHaveLength(SECTION_IDS.length)
+    expect(within(nav).getAllByRole('listitem')).toHaveLength(SECTION_IDS.length - 1)
+    const contact = within(nav).getByRole('link', { name: navCopy.sections.contact })
+    expect(within(nav).getByRole('list')).not.toContainElement(contact)
   })
 
   it('keeps the way back out of the list that scrolls, so no link can slide under it', () => {
@@ -87,7 +89,7 @@ describe('PinnedStrap', () => {
 
     expect(nav.textContent).toBe(labels.join(''))
     expect(container.querySelector('[aria-hidden="true"]:not(svg)')).toBeNull()
-    expect(nav.children).toHaveLength(2)
+    expect(nav.children).toHaveLength(3)
     expect(within(nav).getAllByRole('link')).toHaveLength(SECTION_IDS.length + 1)
     expect(nav).toHaveAccessibleName(navCopy.label)
   })

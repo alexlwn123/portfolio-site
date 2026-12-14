@@ -2,7 +2,7 @@ import type { Content, Link, Project, Win } from '../../content'
 import { copy } from '../../content/copy'
 import { deepFreeze } from '../../lib/deepFreeze'
 import { eventLabel, fieldLabel, firstWeekNote, resultLabel, winTitle } from '../cv/describe'
-import { type HomeSectionId, sectionAnchor } from '../sections/sectionIds'
+import { entryAnchor } from '../sections/sectionIds'
 import { findById, latestPodiumWin } from './facts'
 import type { NoteSpec, TextLink } from './stickerSpecs'
 import { FIELD_WIN, type StickerId } from './stickers'
@@ -33,21 +33,18 @@ export function isNoted(id: string): id is NotedId {
   return NOTED_IDS.some((noted) => noted === id)
 }
 
-/** The sections of this page a note can lead on to. */
-type NotedSection = Extract<HomeSectionId, 'wins' | 'projects'>
-
 /**
  * The record's links, each address once, followed by the way to the full
- * story: the section of this page the sticker belongs to. A press on the
+ * story: the matching entry on this page. A press on the
  * sticker peels it, so this link is how a visitor goes on from it.
  */
-function linksOf(links: readonly Link[], section: NotedSection): readonly TextLink[] {
+function linksOf(links: readonly Link[], entry: string): readonly TextLink[] {
   const unique = links.filter(
     (link, index) => links.findIndex(({ url }) => url === link.url) === index,
   )
   return [
     ...unique.map(({ label, url }) => ({ label, href: url })),
-    { label: copy.lid.note.more, href: sectionAnchor(section) },
+    { label: copy.lid.note.more, href: entry },
   ]
 }
 
@@ -68,7 +65,7 @@ function winNote(win: Win, projects: readonly Project[]): NoteSpec {
   return {
     title: winTitle(win),
     lines: winLines(win),
-    links: linksOf([...(project?.links ?? []), ...win.links], 'wins'),
+    links: linksOf([...(project?.links ?? []), ...win.links], entryAnchor('wins', win.id)),
   }
 }
 
@@ -80,7 +77,7 @@ function projectNote(project: Project, wins: readonly Win[]): NoteSpec {
   return {
     title: project.name,
     lines: win === undefined ? described : winLines(win),
-    links: linksOf([...project.links, ...(win?.links ?? [])], 'projects'),
+    links: linksOf([...project.links, ...(win?.links ?? [])], entryAnchor('projects', project.id)),
   }
 }
 

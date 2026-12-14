@@ -4,7 +4,7 @@ import { content } from '../src/content'
 import { publishableProjects } from '../src/content/derive'
 import { MIN_TEXT_PX, NARROW_PHONE_PX } from '../src/features/lid/placement/artboards'
 import { LEAD_PROJECT } from '../src/features/sections/projects/projectStickers'
-import { sectionAnchor } from '../src/features/sections/sectionIds'
+import { entryAnchor } from '../src/features/sections/sectionIds'
 import { columnUse, EDGE_TOLERANCE_EM, edgeGaps } from './columnFill'
 import {
   drawnText,
@@ -190,7 +190,9 @@ test.describe('Things I built', () => {
     }
   })
 
-  test('flags every project that won, and each flag leads to the wins', async ({ page }) => {
+  test('flags every project that won, and each flag leads to the matching win', async ({
+    page,
+  }) => {
     const section = await openSection(page, SECTION, 1440)
     const winners = shown.filter(({ winId }) => winId !== null)
 
@@ -198,10 +200,10 @@ test.describe('Things I built', () => {
     for (const project of winners) {
       const flag = section
         .locator(`[data-project="${project.id}"]`)
-        .locator(`a[href="${sectionAnchor('wins')}"]`)
+        .locator(`a[href="${entryAnchor('wins', project.winId ?? '')}"]`)
       await expect(flag).toHaveCount(1)
     }
-    await expect(section.locator(`a[href="${sectionAnchor('wins')}"]`)).toHaveCount(winners.length)
+    await expect(section.locator('a[href^="/#wins-"]')).toHaveCount(winners.length)
   })
 
   test('leads with Finite Computer, his employer’s platform', async ({ page }) => {

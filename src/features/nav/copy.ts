@@ -8,6 +8,8 @@ export const navCopy = Object.freeze({
   /** The landmark's name. The badge's ribbons are "Sections", so this is not. */
   label: 'On this page',
   top: 'Top',
+  back: 'Show earlier sections',
+  forward: 'Show later sections',
   sections: Object.freeze({
     work: 'Work',
     wins: 'Wins',

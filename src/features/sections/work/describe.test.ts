@@ -102,7 +102,7 @@ describe('organizedLine', () => {
 
   it('lists the cities of a busy year once each, in the order he got to them', () => {
     expect(organizedLine(heldIn(2026))).toBe(
-      'Florianópolis · Nashville · Nairobi · Toronto · Washington',
+      'Florianópolis · Nashville · Nairobi · Toronto · Washington · San Francisco',
     )
   })
 

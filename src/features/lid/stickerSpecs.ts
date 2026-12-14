@@ -134,6 +134,7 @@ export interface PillSpec<Id extends string> extends Spec<'pill', Id> {
   readonly text: string
   readonly tone: Tone
   readonly big: boolean
+  readonly href?: string
 }
 
 export interface BumperSpec<Id extends string> extends LinkSpec<'bumper', Id> {

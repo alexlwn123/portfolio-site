@@ -201,7 +201,7 @@ test.describe('the lid', () => {
       '#contact',
       '#pile',
       '',
-      '#work',
+      '#work-finite-computer',
     ])
     // Each peeling corner comes straight after the face of its own sticker.
     for (const id of NOTED_IDS) {

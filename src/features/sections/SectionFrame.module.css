@@ -34,6 +34,26 @@
   scroll-margin-top: calc(var(--pinned-height, 0px) + 0.75rem);
 }
 
+/* Leave space above linked entries for flags and prize stickers that extend past their boxes. */
+.frame :is(li, article)[id] {
+  scroll-margin-top: calc(var(--pinned-height) + 2rem);
+}
+
+.frame :is([data-project], [data-win])[id] {
+  scroll-margin-top: calc(var(--pinned-height) + 8em);
+}
+
+/* Mark the destination when several entries share a row. */
+.frame :is([data-job], [data-talk], [data-patent]):target {
+  outline: 0.18rem solid var(--hi);
+  outline-offset: 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.frame [data-patent]:target {
+  outline-color: var(--cobalt);
+}
+
 /* The lid again: brushed cobalt. */
 .lid {
   background:

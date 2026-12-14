@@ -37,7 +37,7 @@ describe('buildMeta', () => {
     expect(home.description).toBe(
       'Minister of Development at Finite Computer in Atlanta. ' +
         'Earlier: Fedi, Zion, BlockSpaces, NCR Corporation. ' +
-        '9 hackathon wins, 16 hackathons organized in 8 countries, ' +
+        '9 hackathon wins, 17 hackathons organized in 8 countries, ' +
         'named inventor on 4 patent filings.',
     )
   })

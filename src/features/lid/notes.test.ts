@@ -35,7 +35,7 @@ describe('lidNotes', () => {
     expect(notes['latest-win'].links).toEqual([
       { label: 'Site', href: 'https://stringersafety.com' },
       { label: 'Post on X', href: 'https://x.com/ALewin/status/2013474336208835045' },
-      { label: 'Full story', href: '/#wins' },
+      { label: 'Full story', href: '/#wins-stringer-safety' },
     ])
   })
 
@@ -70,12 +70,12 @@ describe('lidNotes', () => {
     expect(notes['arion-parking'].lines.at(-1)).toBe('1st at Bolt.fun Shock the Web, 2022.')
   })
 
-  it('sends a project’s note to the projects section, with every link of its record', () => {
+  it('sends a project’s note to its own entry, with every link of its record', () => {
     expect(notes['pleb-fm'].links).toEqual([
       { label: 'Site', href: 'https://plebfm.lwn.lol' },
       { label: 'Code', href: 'https://github.com/PlebFM/PlebFM' },
       { label: 'Demo video', href: 'https://youtu.be/_AwXSzzc9k0?t=839' },
-      { label: 'Full story', href: '/#projects' },
+      { label: 'Full story', href: '/#projects-pleb-fm' },
     ])
   })
 
@@ -85,7 +85,7 @@ describe('lidNotes', () => {
       lines: ['AI-designed crab merch and apparel. Marketed towards agents.'],
       links: [
         { label: 'Site', href: 'https://clawthing.lwn.lol' },
-        { label: 'Full story', href: '/#projects' },
+        { label: 'Full story', href: '/#projects-clawthing-store' },
       ],
     })
   })

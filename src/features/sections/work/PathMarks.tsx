@@ -4,7 +4,7 @@ import { cx } from '../../../lib/classNames'
 import { formatPartialDate, isoDate } from '../../../lib/formatDate'
 import { Lines } from '../../stickers/Lines'
 import voice from '../../stickers/voice.module.css'
-import { sectionAnchor } from '../sectionIds'
+import { entryAnchor, sectionAnchor } from '../sectionIds'
 import { Stuck } from '../Stuck'
 import { type Counted, workCopy } from './copy'
 import { organizedLine, plural, winLine } from './describe'
@@ -109,6 +109,18 @@ function MarkFace({ mark }: { readonly mark: PathMark }): ReactElement {
   }
 }
 
+// A single record has its own destination. Totals for several records open the section.
+function markAnchor(mark: PathMark): string {
+  if (mark.kind === 'firstTalk') {
+    return entryAnchor('talks', mark.talk.id)
+  }
+  const records =
+    mark.kind === 'wins' ? mark.wins : mark.kind === 'filed' ? mark.patents : mark.events
+  const section = markSection(mark.kind)
+  const [only] = records
+  return only && records.length === 1 ? entryAnchor(section, only.id) : sectionAnchor(section)
+}
+
 /**
  * How a year's stickers are set out. Abreast, where no job began that year
  * and they have the whole side to themselves. Beside a job's tag that has
@@ -146,7 +158,7 @@ export function PathMarks({
     >
       {marks.map((mark) => (
         <li key={mark.kind} className={styles.item} data-mark={mark.kind}>
-          <Stuck href={sectionAnchor(markSection(mark.kind))}>
+          <Stuck href={markAnchor(mark)}>
             <MarkFace mark={mark} />
           </Stuck>
         </li>

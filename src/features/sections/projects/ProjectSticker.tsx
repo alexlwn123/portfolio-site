@@ -4,6 +4,7 @@ import { cx } from '../../../lib/classNames'
 import { ArrowDown } from '../../stickers/illustrations/Glyphs'
 import { svgId } from '../../stickers/svgIds'
 import voice from '../../stickers/voice.module.css'
+import { entryId } from '../sectionIds'
 import { Stuck } from '../Stuck'
 import { projectsCopy } from './copy'
 import { type MatPlace, placeData } from './matRows'
@@ -12,9 +13,6 @@ import { ProjectFace } from './ProjectFace'
 import styles from './ProjectSticker.module.css'
 import type { ProjectSticker as ProjectStickerSpec } from './projectStickers'
 import { WinFlag } from './WinFlag'
-
-/** Every id this section puts on the page starts with this, so none meets one of the lid's. */
-const ID_PREFIX = 'projects'
 
 interface ProjectStickerProps {
   readonly sticker: ProjectStickerSpec
@@ -31,12 +29,13 @@ interface ProjectStickerProps {
  */
 export function ProjectSticker({ sticker, place }: ProjectStickerProps): ReactElement {
   const { id, name, face, label, flag, employer, description, caption, links, home } = sticker
-  const ownId = svgId(ID_PREFIX, id)
+  const ownId = entryId('projects', id)
   const titleId = svgId(ownId, 'name')
 
   return (
     <li
       className={styles.item}
+      id={ownId}
       data-project={id}
       data-face={face.kind}
       data-won={flag === null ? undefined : ''}

@@ -207,9 +207,9 @@ describe('summaries', () => {
 
   it('summarizes the organized hackathons from the derived stats', () => {
     expect(organizedSummary(stats.organized)).toEqual([
-      '16 hackathons in 8 countries (USA, Canada, Kenya, Brazil, Taiwan, Germany, Türkiye, Latvia) plus online.',
+      '17 hackathons in 8 countries (USA, Canada, Kenya, Brazil, Taiwan, Germany, Türkiye, Latvia) plus online.',
       'The 12 events with a public head count add up to 1,471 participants.',
-      'The 14 events with a public prize figure add up to $263,525 in prizes.',
+      'The 15 events with a public prize figure add up to $288,525 in prizes.',
     ])
   })
 

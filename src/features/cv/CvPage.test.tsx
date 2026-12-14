@@ -137,7 +137,7 @@ describe('CvPage', () => {
     const text = document.body.textContent
 
     expect(text).toContain('The 12 events with a public head count add up to 1,471 participants.')
-    expect(text).toContain('The 14 events with a public prize figure add up to $263,525 in prizes.')
+    expect(text).toContain('The 15 events with a public prize figure add up to $288,525 in prizes.')
     expect(text).not.toMatch(/12 events with public figures/)
   })
 

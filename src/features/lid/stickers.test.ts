@@ -69,7 +69,7 @@ describe('lidStickers', () => {
     expect(sticker('cue', 'cue')).toEqual({
       id: 'cue',
       kind: 'cue',
-      text: 'scroll for the highlights',
+      text: 'highlights',
       href: '/#pile',
       quiet: false,
     })
@@ -166,7 +166,7 @@ describe('lidStickers', () => {
       'NCR Corporation',
     ])
     expect(tags.map(({ kicker }) => kicker)).toEqual(Array(5).fill('Property of'))
-    expect(new Set(tags.map(({ href }) => href))).toEqual(new Set(['/#work']))
+    expect(tags.map(({ href }) => href)).toEqual(content.experience.map(({ id }) => `/#work-${id}`))
   })
 
   it('prints a start year on a tag only where the record has one, and marks the current job', () => {
@@ -226,14 +226,14 @@ describe('lidStickers', () => {
     expect(wins.label).toBe('9 hackathon wins')
     expect(organized.figure).toBe(String(stats.organized.count))
     expect(organized.ring).toEqual(['HACKATHONS ORGANIZED', '8 COUNTRIES + ONLINE'])
-    expect(organized.label).toBe('16 hackathons organized in 8 countries plus online')
+    expect(organized.label).toBe('17 hackathons organized in 8 countries plus online')
     expect(record.lines).toEqual(['bitcoin++', '13 editions', '51 stage sessions'])
     expect(sticker('tally', 'tally').count).toBe(stats.organized.count)
     expect(sticker('next-spot', 'ghost')).toEqual({
       id: 'next-spot',
       kind: 'ghost',
       note: `this spot saved for hackathon #${String(stats.organized.nextNumber)}`,
-      detail: 'AI Hack for Freedom IV, upcoming',
+      detail: null,
     })
   })
 
@@ -251,15 +251,15 @@ describe('lidStickers', () => {
 
     expect(find('wins-count')).toMatchObject({ figure: '8×', label: '8 hackathon wins' })
     expect(find('organized-count')).toMatchObject({
-      figure: '14',
+      figure: '15',
       ring: ['HACKATHONS ORGANIZED', '8 COUNTRIES'],
-      label: '14 hackathons organized in 8 countries',
+      label: '15 hackathons organized in 8 countries',
     })
     expect(find('next-spot')).toMatchObject({
-      note: 'this spot saved for hackathon #15',
+      note: 'this spot saved for hackathon #16',
       detail: null,
     })
-    expect(find('tally')).toMatchObject({ count: 14 })
+    expect(find('tally')).toMatchObject({ count: 15 })
   })
 
   it('hangs five ribbons, one of them for the hackathons with a pin for each count', () => {
@@ -270,7 +270,7 @@ describe('lidStickers', () => {
         tone: 'hi',
         pins: [
           { id: 'winner', label: 'WINNER', count: '×9', href: '/#wins', tone: 'ink' },
-          { id: 'organizer', label: 'ORGANIZER', count: '×16', href: '/#organized', tone: 'tang' },
+          { id: 'organizer', label: 'ORGANIZER', count: '×17', href: '/#organized', tone: 'tang' },
         ],
       },
       { label: 'BUILDER', href: '/#projects', tone: 'gum' },
@@ -328,7 +328,7 @@ describe('lidStickers', () => {
       lines: ['OF 300+', 'TEAMS'],
       rim: ['NCR Global Hackathon 2021', 'Team Eth Heads'],
       tone: 'hi',
-      href: '/#wins',
+      href: '/#wins-ncr-global-hackathon-2021',
     })
   })
 
@@ -354,7 +354,7 @@ describe('lidStickers', () => {
       rank: '1st',
       title: 'Stringer Safety',
       lines: ['AI Hack for Freedom I', 'Austin, 2026'],
-      href: '/#wins',
+      href: '/#wins-stringer-safety',
     })
   })
 
@@ -384,6 +384,10 @@ describe('lidStickers', () => {
   it('names the cities from the hackathons he ran there', () => {
     const cities = stickers.filter((spec) => spec.id.startsWith('city-'))
 
+    expect(cities.flatMap(linksOf)).toHaveLength(8)
+    expect(linksOf(sticker('city-berlin', 'pill'))).toEqual([
+      '/#organized-lightning-pp-berlin-2025',
+    ])
     expect(cities.map((spec) => (spec.kind === 'pill' ? spec.text : null))).toEqual([
       'Nairobi',
       'Taipei',
@@ -404,7 +408,7 @@ describe('lidStickers', () => {
     const bumper = sticker('workshop', 'bumper')
 
     expect(titles).toContain(bumper.lines.join(' '))
-    expect(bumper.href).toBe('/#talks')
+    expect(bumper.href).toBe('/#talks-how-to-win-every-hackathon')
   })
 
   it('project stickers link to their URLs', () => {
@@ -456,7 +460,7 @@ describe('lidStickers', () => {
       kicker: '1st overall',
       title: ['Lightning', 'Welder'],
       foot: 'BTC++ Berlin ’24',
-      href: '/#wins',
+      href: '/#wins-lightning-welder',
     })
   })
 
@@ -480,7 +484,7 @@ describe('lidStickers', () => {
   it('links inside the site only to the plain CV and to sections of this page', () => {
     const internal = stickers.flatMap(linksOf).filter((href) => href.startsWith('/'))
 
-    expect(new Set(internal)).toEqual(
+    expect(new Set(internal.map((url) => url.split('-')[0]))).toEqual(
       new Set([
         '/cv/',
         '/#pile',

@@ -189,20 +189,27 @@ describe('wins', () => {
 })
 
 describe('organized', () => {
-  it('holds seventeen records: sixteen held and one upcoming', () => {
+  it('lists seventeen completed hackathons', () => {
     expect(organized).toHaveLength(17)
-    expect(organized.filter((event) => event.status === 'held')).toHaveLength(16)
-    expect(organized.filter((event) => event.status === 'upcoming')).toHaveLength(1)
+    expect(organized.filter((event) => event.status === 'held')).toHaveLength(17)
+    expect(organized.filter((event) => event.status === 'upcoming')).toHaveLength(0)
   })
 
-  it('flags AI Hack for Freedom IV as upcoming, with the dates and city now announced', () => {
+  it('records the dates, teams and prize pool HRF reported for AI Hack for Freedom IV', () => {
     expect(byId(organized, 'ai-hack-for-freedom-iv')).toMatchObject({
-      status: 'upcoming',
-      date: { start: { year: 2026, month: 12, day: 2 }, end: { year: 2026, month: 12, day: 4 } },
+      status: 'held',
+      date: { start: { year: 2026, month: 12, day: 3 }, end: { year: 2026, month: 12, day: 4 } },
       location: { kind: 'inPerson', city: 'San Francisco', region: 'CA', country: 'USA' },
-      participants: null,
-      prizes: null,
-      source: { kind: 'publicRecord', urls: ['https://www.aihackforfreedom.org/'] },
+      participants: { unit: 'teams', count: 8 },
+      prizes: { kind: 'usd', amount: 25000 },
+      note: null,
+      source: {
+        kind: 'publicRecord',
+        urls: [
+          'https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iv/',
+          'https://hrf.org/latest/hrf-sponsors-the-fourth-ai-hack-for-freedom-in-san-francisco-ca-dec-3-4/',
+        ],
+      },
     })
   })
 

@@ -70,16 +70,14 @@ describe('RecordSticker', () => {
 
 describe('Ghost', () => {
   it('says what the spot is saved for, and for which hackathon', () => {
-    render(
-      <Ghost note="this spot saved for hackathon #17" detail="AI Hack for Freedom IV, upcoming" />,
-    )
+    render(<Ghost note="this spot saved for hackathon #18" detail="Another Hackathon, upcoming" />)
 
-    expect(screen.getByText('this spot saved for hackathon #17')).toBeInTheDocument()
-    expect(screen.getByText('AI Hack for Freedom IV, upcoming')).toBeInTheDocument()
+    expect(screen.getByText('this spot saved for hackathon #18')).toBeInTheDocument()
+    expect(screen.getByText('Another Hackathon, upcoming')).toBeInTheDocument()
   })
 
   it('leaves the small print off when nothing is announced', () => {
-    const { container } = render(<Ghost note="this spot saved for hackathon #17" detail={null} />)
+    const { container } = render(<Ghost note="this spot saved for hackathon #18" detail={null} />)
 
     expect(container.querySelectorAll('p')).toHaveLength(1)
   })

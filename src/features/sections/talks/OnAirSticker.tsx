@@ -6,6 +6,7 @@ import { svgId } from '../../stickers/svgIds'
 import { Vinyl } from '../../stickers/Vinyl'
 import voice from '../../stickers/voice.module.css'
 import { LinkChips } from '../projects/parts/LinkChips'
+import { entryId } from '../sectionIds'
 import { Stuck } from '../Stuck'
 import { talksCopy } from './copy'
 import styles from './OnAirSticker.module.css'
@@ -26,7 +27,12 @@ export function OnAirSticker({ show }: OnAirStickerProps): ReactElement {
   const titleId = svgId('talks', svgId(show.id, 'title'))
 
   return (
-    <article className={styles.onAir} aria-labelledby={titleId} data-talk={show.id}>
+    <article
+      id={entryId('talks', show.id)}
+      className={styles.onAir}
+      aria-labelledby={titleId}
+      data-talk={show.id}
+    >
       <Stuck className={styles.box}>
         <Vinyl as="div" tone="ink" className={styles.case}>
           <p className={cx(voice.display, styles.sign)}>{talksCopy.onAir.sign}</p>

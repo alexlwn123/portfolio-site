@@ -116,7 +116,7 @@ describe('ProjectSticker', () => {
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       'https://plebfm.lwn.lol',
-      '/#wins',
+      '/#wins-pleb-fm',
       'https://plebfm.lwn.lol',
       'https://github.com/PlebFM/PlebFM',
       'https://youtu.be/_AwXSzzc9k0?t=839',
@@ -130,7 +130,7 @@ describe('ProjectSticker', () => {
       within(welder).getByRole('link', {
         name: /^Lightning Welder:\s*1st overall\s+bitcoin\+\+ Berlin, ecash edition 2024$/,
       }),
-    ).toHaveAttribute('href', '/#wins')
+    ).toHaveAttribute('href', '/#wins-lightning-welder')
 
     const kattis = renderSticker(spec('kattis'))
     expect(within(kattis).queryByRole('link', { name: /^kattis:/ })).toBeNull()

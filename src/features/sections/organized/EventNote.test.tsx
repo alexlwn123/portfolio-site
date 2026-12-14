@@ -79,17 +79,20 @@ describe('EventNote', () => {
     expect(renderNote('btcpp-berlin-2024')).not.toHaveTextContent(/awkward|also won/i)
   })
 
-  it('says the next one is upcoming, with its dates, and to save the date', () => {
+  it('shows the completed San Francisco event without a save-the-date message', () => {
     const note = renderNote('ai-hack-for-freedom-iv')
 
-    expect(note).toHaveTextContent(/^San Francisco, CA\s*upcoming · Dec 2–4, 2026 · USA/)
-    expect(note).toHaveTextContent(organizedCopy.blank)
+    expect(note).toHaveTextContent(/^San Francisco, CA\s*Dec 3–4, 2026 · USA/)
+    expect(note).not.toHaveTextContent(organizedCopy.blank)
     expect(screen.queryByRole('list')).toBeNull()
   })
 
   it('says so when an upcoming hackathon has neither a date nor a place', () => {
     const unannounced: EventLabel = {
       ...label('ai-hack-for-freedom-iv'),
+      upcoming: true,
+      scrawl: organizedCopy.blank,
+      about: [],
       place: null,
       date: null,
       where: organizedCopy.notAnnounced,
@@ -97,6 +100,7 @@ describe('EventNote', () => {
     const { container } = render(<EventNote label={unannounced} />)
 
     expect(container).toHaveTextContent(/^upcoming · not announced/)
+    expect(container).toHaveTextContent(organizedCopy.blank)
     expect(container.querySelector('time')).toBeNull()
   })
 

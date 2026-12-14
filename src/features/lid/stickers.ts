@@ -6,7 +6,7 @@ import { deepFreeze } from '../../lib/deepFreeze'
 import { ordinal } from '../../lib/formatNumber'
 import { PATHS } from '../../lib/paths'
 import { firstWeekNote, resultLabel } from '../cv/describe'
-import { sectionAnchor } from '../sections/sectionIds'
+import { entryAnchor, sectionAnchor } from '../sections/sectionIds'
 import { pileAnchor } from './anchor'
 import { employers, introduction } from './career'
 import {
@@ -282,7 +282,7 @@ function counts({ wins }: Content, stats: Stats): readonly Spec[] {
       rank: ordinal(latest.result.place),
       title: winName(latest),
       lines: [latest.event, city === null ? year : `${city}, ${year}`],
-      href: sectionAnchor('wins'),
+      href: entryAnchor('wins', latest.id),
     },
     medal(wins),
     { id: 'bolt-top', kind: 'bolt' },
@@ -305,7 +305,7 @@ function medal(wins: Content['wins']): MedalSpec<StickerId> {
     lines: [words.outOf(field), words.teams],
     rim: [event, words.team(win.team.name)],
     tone: 'hi',
-    href: sectionAnchor('wins'),
+    href: entryAnchor('wins', win.id),
   }
 }
 
@@ -334,6 +334,7 @@ function cities({ organized }: Content): GroupSpec<StickerId> {
       text: inPersonCity(findById(organized, eventId, 'hackathon')),
       tone,
       big: false,
+      href: entryAnchor('organized', eventId),
     })),
   }
 }
@@ -416,7 +417,7 @@ function records(content: Content, stats: Stats): readonly Spec[] {
       kicker: resultLabel(welder.result),
       title: winName(welder).split(' '),
       foot: `${hexWin.series} ${inPersonCity(ownHackathon(welder, content.organized))} ${shortYear(welder.year)}`,
-      href: sectionAnchor('wins'),
+      href: entryAnchor('wins', welder.id),
     },
     { id: 'phrase', kind: 'pill', text: copy.lid.phrase, tone: 'mint', big: true },
     nextSpot(content, stats),
@@ -446,7 +447,7 @@ function workshop({ talks }: Content): Spec {
     kind: 'bumper',
     lines: balanceLines(talk.title),
     note: copy.lid.bumper.note,
-    href: sectionAnchor('talks'),
+    href: entryAnchor('talks', talk.id),
   }
 }
 

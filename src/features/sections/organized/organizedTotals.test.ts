@@ -10,8 +10,8 @@ const totals = organizedTotals(stats.organized)
 describe('organizedTotals', () => {
   it('prints the count of hackathons held, and says what it counts', () => {
     expect(totals.count.figure).toBe(String(stats.organized.count))
-    expect(totals.count.figure).toBe('16')
-    expect(totals.count.summary).toBe('16 hackathons organized')
+    expect(totals.count.figure).toBe('17')
+    expect(totals.count.summary).toBe('17 hackathons organized')
   })
 
   it('counts the countries, with online said apart, and lists them', () => {
@@ -36,9 +36,9 @@ describe('organizedTotals', () => {
 
   it('gives the prize money with the events it covers', () => {
     expect(totals.prizes).toEqual({
-      figure: '$263,525',
+      figure: '$288,525',
       label: organizedCopy.prizes,
-      footnote: '14 events with a public prize figure',
+      footnote: '15 events with a public prize figure',
     })
   })
 

@@ -117,7 +117,7 @@ test.describe('/cv/', () => {
       organized.getByText('The 12 events with a public head count add up to 1,471 participants.'),
     ).toBeVisible()
     await expect(
-      organized.getByText('The 14 events with a public prize figure add up to $263,525 in prizes.'),
+      organized.getByText('The 15 events with a public prize figure add up to $288,525 in prizes.'),
     ).toBeVisible()
   })
 

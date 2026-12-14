@@ -6,13 +6,15 @@ Items marked **(unconfirmed)** or listed under "Unknown" at the end have not bee
 
 Updated 2026-11-11 with a ninth win and four patent filings, both given by Alex, and with corrections and additions found in public sources. The public-source items are marked **(public record)** where they appear and are listed together, each with its source, under "From public sources, not yet confirmed by Alex". In `src/content/` the same records carry `source: fromPublicRecord(...)`.
 
+Updated 2026-12-14 with the results of AI Hack for Freedom IV and revised organizer totals.
+
 ## Summary
 
 - **Name:** Alex Lewin
 - **Based in:** Atlanta, Georgia, USA
 - **Current role:** Minister of Development at Finite Computer (that is the real title, as printed on his business card)
 - **Field:** Software engineering. Bitcoin and Lightning Network development from 2022, AI agents now.
-- **Also:** competes in hackathons (9 wins), organizes hackathons (16 so far), gives talks and workshops, and is a named co-inventor on two granted US patents and one pending application.
+- **Also:** competes in hackathons (9 wins), organizes hackathons (17 so far), gives talks and workshops, and is a named co-inventor on two granted US patents and one pending application.
 
 How he describes himself on his current site and GitHub profile:
 
@@ -81,11 +83,11 @@ Notes:
 
 ## Hackathons organized
 
-Sixteen so far, newest first. "Participants" and "Prizes" are the public Devpost figures where they exist.
+Seventeen so far, newest first. "Participants" and "Prizes" are the public Devpost figures where they exist.
 
 | Date | Hackathon | Where | Participants | Prizes |
 |---|---|---|---|---|
-| Upcoming: Dec 2–4, 2026 **(public record)** | AI Hack for Freedom IV | San Francisco, CA, USA **(public record)** | | |
+| Dec 3–4, 2026 **(public record)** | AI Hack for Freedom IV | San Francisco, CA, USA **(public record)** | 8 teams **(public record)** | $25,000 prize pool, paid in bitcoin **(public record)** |
 | Sep 24–25, 2026 **(public record)** | AI Hack for Freedom III | Washington, DC, USA | 10 teams | $50,000 prize pool, paid in bitcoin **(public record)** |
 | Jul 2026 | bitcoin++ consensus edition | Toronto, Canada | Not public. 16 projects **(public record)** | 17.542M sats **(public record)** |
 | Jun 17–18, 2026 | bitcoin++ open source edition | Nairobi, Kenya | 90 | $6,180 |
@@ -105,9 +107,9 @@ Sixteen so far, newest first. "Participants" and "Prizes" are the public Devpost
 
 Totals. The two figures are over different sets of events, so each names its own:
 
-- 16 hackathons organized, in 8 countries (USA, Canada, Kenya, Brazil, Taiwan, Germany, Türkiye, Latvia) plus online. The upcoming AI Hack for Freedom IV is never counted.
-- **1,471 participants** across the **12 events with an exact public head count**. Left out: AI Hack for Freedom II and III (counted in teams), Toronto 2026 (no head count) and Florianópolis 2026 (about 60, which is approximate and is not added to exact counts).
-- **$263,525 in prizes** across the **14 events with a public prize figure**: the 12 above plus the two $50,000 AI Hack for Freedom pools. Thirteen of the 14 gave a dollar amount; the fourteenth, the AI Turbo Hackathon, gave non-monetary prizes and adds nothing. Left out: Toronto 2026 (17.542M sats, which is not converted or added to dollars) and Florianópolis 2026 (not public).
+- 17 hackathons organized, in 8 countries (USA, Canada, Kenya, Brazil, Taiwan, Germany, Türkiye, Latvia) plus online.
+- **1,471 participants** across the **12 events with an exact public head count**. This excludes AI Hack for Freedom II, III and IV (team counts), Toronto 2026 (no head count) and Florianópolis 2026 (about 60 people).
+- **$288,525 in prizes** across the **15 events with a public prize figure**. This includes $50,000 each for AI Hack for Freedom II and III and $25,000 for IV. Fourteen events gave dollar amounts. AI Turbo offered non-monetary prizes and contributes $0. The total excludes Toronto 2026 (prizes in sats) and Florianópolis 2026 (no public prize figure).
 - Before the 2026-11-11 update both totals were over the same 12 events and the prize total was $163,525.
 
 Notes:
@@ -115,7 +117,7 @@ Notes:
 - At bitcoin++ events Alex runs the hackathon track: kickoff, hacking time, project expo, finals and awards, often co-presenting with Lisa Neigut ("niftynei").
 - Toronto and Florianópolis 2026 come from his bitcoin++ profile, which shows him presenting those sessions **(inferred as organized; Alex has not objected)**.
 - AI Hack for Freedom pairs human rights defenders with software developers. Alex competed in the first one and has helped organize every one since. The first was sponsored by the Human Rights Foundation; the series is presented by the AI Freedom Lab.
-- AI Hack for Freedom II and III **(public record)**: https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-ii/ and https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iii/ . AI Hack for Freedom IV **(public record)**: https://www.aihackforfreedom.org/
+- AI Hack for Freedom II and III **(public record)**: https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-ii/ and https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iii/ . HRF published the [results of AI Hack for Freedom IV](https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iv/) and [prize payment details](https://hrf.org/latest/hrf-sponsors-the-fourth-ai-hack-for-freedom-in-san-francisco-ca-dec-3-4/).
 - bitcoin++ Toronto 2026 figures **(public record)**: https://btcpp.dev/toronto/hackathon . bitcoin++ Florianópolis 2026 figures **(public record)**: https://insider.btcpp.dev/p/bitcoin-exploits-edition-hackathon
 - He attended bitcoin++ Las Vegas 2026 but did not run its hackathon.
 
@@ -214,7 +216,7 @@ The current site is a forked template (Vite, React 18, Tailwind 4, MUI) with fou
 
 ## From public sources, not yet confirmed by Alex
 
-Found by web research on 2026-11-11. Alex has not confirmed any of these yet. Each has `source: fromPublicRecord(...)` on its record in `src/content/`, and `publicRecordItems` in `src/content/review.ts` lists them as a group.
+Researched on 2026-11-11 and updated on 2026-12-14. Alex confirmed that AI Hack for Freedom IV took place and supplied the HRF results. Each has `source: fromPublicRecord(...)` on its record in `src/content/`, and `publicRecordItems` in `src/content/review.ts` lists them as a group.
 
 | Record | What the research added or changed | Source |
 |---|---|---|
@@ -222,7 +224,7 @@ Found by web research on 2026-11-11. Alex has not confirmed any of these yet. Ea
 | Education | Auburn, 2018 to 2021. | https://www.linkedin.com/in/alex-lewin1/ |
 | Win: Stringer Safety | His place on the team is sourced to his own post. The "on his word" caveat is gone. | https://x.com/ALewin/status/2013474336208835045 |
 | Win: AI4All | 2023, not 2024. July 1 to 31. Bitcoin Education Track winner. Announced as "BitDevs Upgraded". Description from the repository. | https://www.fedi.xyz/blog/prizes-and-promise-coming-out-of-the-ai4all-hackathon and https://github.com/atlantabitdevs/bitdevs-upgrade |
-| Organized: AI Hack for Freedom IV | December 2 to 4, 2026, San Francisco. Still upcoming and never counted. | https://www.aihackforfreedom.org/ |
+| Organized: AI Hack for Freedom IV | December 3–4, 2026, San Francisco. 8 teams. $25,000 prize pool paid in bitcoin. | [HRF results](https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iv/) and [prize details](https://hrf.org/latest/hrf-sponsors-the-fourth-ai-hack-for-freedom-in-san-francisco-ca-dec-3-4/) |
 | Organized: AI Hack for Freedom III | September 24 to 25, 2026. 10 teams. $50,000 prize pool. | https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iii/ |
 | Organized: bitcoin++ Toronto 2026 | 16 projects. 17.542M sats in prizes. | https://btcpp.dev/toronto/hackathon |
 | Organized: AI Hack for Freedom II | May 9 to 10, 2026. 8 teams. $50,000 prize pool. | https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-ii/ |

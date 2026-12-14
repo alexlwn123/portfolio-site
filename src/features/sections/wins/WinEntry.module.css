@@ -257,3 +257,8 @@
     font-size: 1.5em;
   }
 }
+
+.entry:target .title {
+  text-decoration: underline var(--cobalt) 0.12em;
+  text-underline-offset: 0.1em;
+}

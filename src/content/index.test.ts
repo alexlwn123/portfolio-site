@@ -14,7 +14,7 @@ describe('content', () => {
 
   it('exposes the derived numbers alongside the records', () => {
     expect(stats.wins.total).toBe(content.wins.length)
-    expect(stats.organized.count).toBe(16)
+    expect(stats.organized.count).toBe(17)
     expect(stats.patents.filings).toBe(content.patents.filter((patent) => patent.shown).length)
   })
 })

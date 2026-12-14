@@ -1,4 +1,5 @@
 import { keepStrapLinksInView } from '../../nav/keepInView'
+import { trackSections } from '../../nav/trackSections'
 import { browserEnv } from './env'
 import { enhanceLid } from './index'
 
@@ -14,6 +15,7 @@ try {
 
 try {
   keepStrapLinksInView(document)
+  trackSections(document)
 } catch {
-  // The strap's links are all reachable without this: it only saves a link from sitting half in view.
+  // The strap still scrolls and all of its links work without the enhancements.
 }

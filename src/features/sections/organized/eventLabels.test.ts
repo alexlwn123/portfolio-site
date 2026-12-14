@@ -45,25 +45,33 @@ describe('eventLabels', () => {
     )
   })
 
-  it('gives the upcoming hackathon the next number', () => {
-    const next = label('ai-hack-for-freedom-iv')
-
-    expect(next.upcoming).toBe(true)
-    expect(next.number).toBe(stats.organized.nextNumber)
-    expect(next.scrawl).toBe(organizedCopy.blank)
+  it('prints AI Hack for Freedom IV as the latest held event', () => {
+    expect(label('ai-hack-for-freedom-iv')).toMatchObject({
+      number: 17,
+      upcoming: false,
+      scrawl: null,
+      about: [],
+    })
   })
 
-  it('numbers a second upcoming hackathon after the first', () => {
-    const later: UpcomingEvent = {
-      ...(record('ai-hack-for-freedom-iv') as UpcomingEvent),
-      id: 'one-more',
+  it('numbers future hackathons after all held events', () => {
+    const next: UpcomingEvent = {
+      ...record('ai-hack-for-freedom-iv'),
+      id: 'next',
+      status: 'upcoming',
       date: null,
       location: null,
+      participants: null,
+      prizes: null,
+      note: null,
     }
-    const numbered = eventLabels({ ...content, organized: [later, ...content.organized] })
+    const later = { ...next, id: 'one-more' }
+    const numbered = eventLabels({ ...content, organized: [later, next, ...content.organized] })
 
     expect(numbered[0]?.number).toBe(stats.organized.nextNumber + 1)
     expect(numbered[1]?.number).toBe(stats.organized.nextNumber)
+    expect(numbered[1]?.upcoming).toBe(true)
+    expect(numbered[1]?.scrawl).toBe(organizedCopy.blank)
     expect(numbered[0]?.place).toBeNull()
     expect(numbered[0]?.date).toBeNull()
     expect(numbered[0]?.where).toBe(organizedCopy.notAnnounced)
@@ -105,7 +113,7 @@ describe('eventLabels', () => {
   it('adds a line more where the record has one: his role, and its own note', () => {
     expect(label('auburnhacks-2021').about).toEqual(['Executive director'])
     expect(label('btcpp-ai-turbo-austin-2025').about).toEqual(['Two hours, during SXSW'])
-    expect(label('ai-hack-for-freedom-iii').about).toEqual(['Prizes paid in bitcoin'])
+    expect(label('ai-hack-for-freedom-iii').about).toEqual([])
     expect(label('btcpp-riga-2025').about).toEqual([])
   })
 

@@ -41,7 +41,7 @@ describe('SectionRibbons', () => {
       nav.getByRole('link', { name: `ORGANIZER ×${String(stats.organized.count)}` }),
     ).toBeVisible()
     expect(nav.getByRole('link', { name: `WINNER ×${String(stats.wins.total)}` })).toBeVisible()
-    expect(stats.organized.count).toBe(16)
+    expect(stats.organized.count).toBe(17)
     expect(stats.wins.total).toBe(content.wins.length)
   })
 

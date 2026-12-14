@@ -233,7 +233,7 @@ test.describe('the "organized" section', () => {
     }
   })
 
-  test('numbers the bands down from the next hackathon to the first', async ({ page }) => {
+  test('numbers the bands down from the latest hackathon to the first', async ({ page }) => {
     const section = await openSection(page, 1440, 'organized')
 
     const numbers = await section
@@ -242,21 +242,19 @@ test.describe('the "organized" section', () => {
     expect(numbers.map(Number)).toEqual(
       Array.from({ length: organized.length }, (_, index) => organized.length - index),
     )
-    expect(Number(numbers[0])).toBe(totals.nextNumber)
-    expect(Number(numbers[1])).toBe(totals.count)
+    expect(Number(numbers[totals.upcomingCount])).toBe(totals.count)
   })
 
-  test('keeps the upcoming hackathon out of the count, on a blank band', async ({ page }) => {
+  test('shows the completed San Francisco hackathon on a printed band', async ({ page }) => {
     const section = await openSection(page, 1440, 'organized')
-    const upcoming = organized.filter(({ status }) => status === 'upcoming')
+    const row = section.locator('#organized-ai-hack-for-freedom-iv')
 
-    await expect(section.locator('[data-band="blank"]')).toHaveCount(upcoming.length)
-    for (const event of upcoming) {
-      const row = section.locator('li[data-side]').filter({ hasText: event.name })
-      await expect(row).toContainText(organizedCopy.upcoming)
-      await expect(row).toContainText(organizedCopy.blank)
-    }
-    expect(organized.length - upcoming.length).toBe(totals.count)
+    await expect(row.locator('[data-band]')).toHaveAttribute('data-band', 'tyvek')
+    await expect(row.locator('time')).toHaveText('Dec 3–4, 2026')
+    await expect(section).not.toContainText(/prizes paid in bitcoin/i)
+    await expect(row).not.toContainText(organizedCopy.upcoming)
+    await expect(row).not.toContainText(organizedCopy.blank)
+    await expect(section.locator('[data-band="blank"]')).toHaveCount(totals.upcomingCount)
   })
 
   test('says a hackathon he helped organize was covered, and no more than that', async ({

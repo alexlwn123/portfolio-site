@@ -42,13 +42,11 @@ function event(id: string): Organized {
 }
 
 describe('organized hackathons', () => {
-  it('16 organized excluding upcoming', () => {
-    expect(stats.organized.count).toBe(16)
-    expect(stats.organized.upcomingCount).toBe(1)
-    expect(heldEvents(content.organized)).toHaveLength(16)
-    expect(upcomingEvents(content.organized).map((event) => event.name)).toEqual([
-      'AI Hack for Freedom IV',
-    ])
+  it('counts all 17 completed events', () => {
+    expect(stats.organized.count).toBe(17)
+    expect(stats.organized.upcomingCount).toBe(0)
+    expect(heldEvents(content.organized)).toHaveLength(17)
+    expect(upcomingEvents(content.organized)).toEqual([])
   })
 
   it('1,471 participants over the 12 events with an exact public head count', () => {
@@ -56,9 +54,9 @@ describe('organized hackathons', () => {
     expect(stats.organized.participants).toBe(1471)
   })
 
-  it('$263,525 in prizes over the 14 events with a public prize figure', () => {
-    expect(stats.organized.prizeEvents).toBe(14)
-    expect(stats.organized.prizeUsd).toBe(263525)
+  it('$288,525 in prizes over the 15 events with a public prize figure', () => {
+    expect(stats.organized.prizeEvents).toBe(15)
+    expect(stats.organized.prizeUsd).toBe(288525)
   })
 
   it('keeps the two totals on their own denominators: they no longer share one', () => {
@@ -88,13 +86,14 @@ describe('organized hackathons', () => {
   it('never counts an upcoming event, even one with figures and a new country', () => {
     const withFuture = organizedStats([upcomingWithFigures, ...content.organized])
 
-    expect(withFuture).toEqual({ ...stats.organized, upcomingCount: 2 })
+    expect(withFuture).toEqual({ ...stats.organized, upcomingCount: 1 })
   })
 
   it('leaves team counts, an approximate head count and an unknown one out of the participants', () => {
     const excluded = heldEvents(content.organized).filter((held) => !hasExactHeadCount(held))
 
     expect(excluded.map((held) => [held.id, held.participants?.unit ?? null])).toEqual([
+      ['ai-hack-for-freedom-iv', 'teams'],
       ['ai-hack-for-freedom-iii', 'teams'],
       ['btcpp-toronto-2026', null],
       ['ai-hack-for-freedom-ii', 'teams'],
@@ -124,14 +123,19 @@ describe('organized hackathons', () => {
     })
   })
 
-  it('adds the two AI Hack for Freedom pools to the prize total and nothing to the participants', () => {
-    const pools = ['ai-hack-for-freedom-ii', 'ai-hack-for-freedom-iii'].map(event)
+  it('adds the three AI Hack for Freedom pools to the prize total and nothing to the participants', () => {
+    const pools = [
+      'ai-hack-for-freedom-ii',
+      'ai-hack-for-freedom-iii',
+      'ai-hack-for-freedom-iv',
+    ].map(event)
 
     expect(pools.every(hasPublicPrizeFigure)).toBe(true)
     expect(pools.some(hasExactHeadCount)).toBe(false)
     expect(pools.map((held) => held.prizes)).toEqual([
       { kind: 'usd', amount: 50000 },
       { kind: 'usd', amount: 50000 },
+      { kind: 'usd', amount: 25000 },
     ])
   })
 
@@ -143,8 +147,8 @@ describe('organized hackathons', () => {
     expect(hasExactHeadCount(turbo)).toBe(true)
   })
 
-  it('numbers the next hackathon 17 and dates the first to 2020', () => {
-    expect(stats.organized.nextNumber).toBe(17)
+  it('numbers the next hackathon 18 and dates the first to 2020', () => {
+    expect(stats.organized.nextNumber).toBe(18)
     expect(stats.organized.sinceYear).toBe(2020)
   })
 

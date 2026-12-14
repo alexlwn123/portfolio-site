@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { content, stats } from '../../content'
 import type { BadgePhotoImage } from '../badge/photoSources'
 import { SECTIONS } from '../cv/labels'
-import { SECTION_IDS } from '../sections/sectionIds'
+import { Sections } from '../sections/Sections'
 import { Lid } from './Lid'
 import { isNoted, lidNotes, NOTED_IDS } from './notes'
 import { flattenStickers, isControl, isDecoration, linksOf } from './stickerSpecs'
@@ -86,10 +86,7 @@ describe('Lid', () => {
     expect(pile.id).toBe('pile')
     expect(pile).toHaveAttribute('data-lid-pile')
     expect(screen.getByRole('heading', { level: 2 }).id).toBe(pile.getAttribute('aria-labelledby'))
-    expect(screen.getByRole('link', { name: 'scroll for the highlights' })).toHaveAttribute(
-      'href',
-      '/#pile',
-    )
+    expect(screen.getByRole('link', { name: 'highlights' })).toHaveAttribute('href', '/#pile')
   })
 
   it('leads from the cover straight to the contact section, in a quieter line', () => {
@@ -222,7 +219,7 @@ describe('Lid', () => {
 
     expect(screen.getByRole('link', { name: '9 hackathon wins' })).toHaveAttribute('href', '/#wins')
     expect(
-      screen.getByRole('link', { name: '16 hackathons organized in 8 countries plus online' }),
+      screen.getByRole('link', { name: '17 hackathons organized in 8 countries plus online' }),
     ).toHaveAttribute('href', '/#organized')
     expect(screen.getByRole('link', { name: /^Last Pay Wins: / })).toHaveAttribute(
       'href',
@@ -267,7 +264,7 @@ describe('Lid', () => {
     const medal = screen.getByRole('link', {
       name: '1st of 300+ teams, NCR Global Hackathon 2021, team Eth Heads',
     })
-    expect(medal).toHaveAttribute('href', '/#wins')
+    expect(medal).toHaveAttribute('href', '/#wins-ncr-global-hackathon-2021')
     expect(medal.closest('[data-sticker]')).toHaveAttribute('data-sticker', 'ncr-win')
     expect(medal.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
@@ -297,7 +294,11 @@ describe('Lid', () => {
     const hrefs = [...container.querySelectorAll('a[href*="#"]')].map(
       (link) => link.getAttribute('href') ?? '',
     )
-    const onThisPage: readonly string[] = ['pile', ...SECTION_IDS].map((id) => `/#${id}`)
+    const sections = render(<Sections content={content} stats={stats} />).container
+    const onThisPage = [
+      '/#pile',
+      ...[...sections.querySelectorAll('[id]')].map(({ id }) => `/#${id}`),
+    ]
     const onTheCv: readonly string[] = SECTIONS.map(({ id }) => `/cv/#${id}`)
 
     expect(hrefs.length).toBeGreaterThan(0)
@@ -312,12 +313,12 @@ describe('Lid', () => {
     const links = screen.getAllByRole('link')
 
     expect(links.filter((link) => link.getAttribute('href')?.startsWith('/cv/#'))).toEqual([])
-    // A note ends with the way to the full story: the section of this page its sticker belongs to.
+    // A note ends with the way to the full story: the entry its sticker names.
     const fullStories = links.filter((link) => link.textContent.startsWith('Full story'))
     expect(fullStories).toHaveLength(NOTED_IDS.length)
     for (const link of fullStories) {
       expect(link.closest('[data-note]')).not.toBeNull()
-      expect(link.getAttribute('href')).toMatch(/^\/#(wins|projects)$/)
+      expect(link.getAttribute('href')).toMatch(/^\/#(wins|projects)-.+$/)
     }
   })
 
@@ -327,7 +328,7 @@ describe('Lid', () => {
     const tags = employers.getAllByRole('link')
 
     expect(tags.map((tag) => tag.getAttribute('href'))).toEqual(
-      content.experience.map(() => '/#work'),
+      content.experience.map(({ id }) => `/#work-${id}`),
     )
     expect(tags.map((tag) => tag.getAttribute('data-sticker'))).toEqual(EMPLOYER_IDS)
     for (const [index, job] of content.experience.entries()) {

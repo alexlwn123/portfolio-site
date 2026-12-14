@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { content } from '../../../content'
 import type { HeldEvent } from '../../../content'
-import { heldEvents, upcomingEvents } from '../../../content/derive'
+import { heldEvents } from '../../../content/derive'
 import { type BandLook, bandLook, FALLBACK_LOOKS, HAND_SET_LOOKS } from './bandLooks'
 
 const held = heldEvents(content.organized)
@@ -15,9 +15,11 @@ function signature(look: BandLook): string {
 
 describe('bandLook', () => {
   it('leaves an upcoming hackathon’s band blank: it is still on the roll', () => {
-    for (const event of upcomingEvents(content.organized)) {
-      expect(bandLook(event, 0)).toEqual({ kind: 'blank' })
+    const [event] = held
+    if (!event) {
+      throw new Error('Expected a held hackathon')
     }
+    expect(bandLook({ ...event, status: 'upcoming' }, 0)).toEqual({ kind: 'blank' })
   })
 
   it('has a hand-set band for every hackathon held, and for nothing else', () => {
