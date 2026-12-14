@@ -7,6 +7,7 @@ import { ChessKnight } from './ChessKnight'
 import type { DrawingProps } from './drawing'
 import { FiniteComputer } from './FiniteComputer'
 import { MintCandy } from './MintCandy'
+import { PatchPanel } from './PatchPanel'
 import { PayTree } from './PayTree'
 import { PlinkoBoard } from './PlinkoBoard'
 import { PostageStamp } from './PostageStamp'
@@ -32,6 +33,7 @@ export const DRAWINGS: Readonly<Record<DrawnKind, FunctionComponent<DrawingProps
     ramp: Ramp,
     shield: Shield,
     stamp: PostageStamp,
+    switch: PatchPanel,
     ticket: Ticket,
     tree: PayTree,
   },

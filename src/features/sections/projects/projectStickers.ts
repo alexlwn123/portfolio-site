@@ -34,6 +34,7 @@ export type DrawnKind =
   | 'bubble'
   | 'shield'
   | 'stamp'
+  | 'switch'
   | 'ticket'
   | 'tree'
 
@@ -145,6 +146,7 @@ const hex: FaceBuilder = (project, win, { organized }) => {
 
 /** Which shape each project is cut in. A project that is not here gets a bumper. */
 const FACES: Readonly<Record<string, FaceBuilder>> = Object.freeze({
+  switchboard: drawn('switch'),
   'finite-computer': drawn('computer'),
   'btc-plinko': drawn('plinko'),
   'cargo-leaderboard': drawn('crate'),

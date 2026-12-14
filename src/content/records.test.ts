@@ -492,9 +492,9 @@ describe('patents', () => {
 })
 
 describe('projects', () => {
-  it('lists the nineteen projects in the order of his profile', () => {
-    expect(projects).toHaveLength(19)
-    expect(projects[0]?.name).toBe('BTC Plinko')
+  it('lists the twenty projects in the order of his profile', () => {
+    expect(projects).toHaveLength(20)
+    expect(projects[0]?.name).toBe('Switchboard')
     expect(projects.at(-1)?.name).toBe('Agent Camp Hack-and-Tell')
   })
 

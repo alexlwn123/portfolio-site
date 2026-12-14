@@ -34,7 +34,7 @@ describe('ProjectsSection', () => {
       .filter((item) => item.hasAttribute('data-project'))
 
     expect(items).toHaveLength(publishable.length)
-    expect(items).toHaveLength(18)
+    expect(items).toHaveLength(19)
     expect(items[0]).toHaveAttribute('data-project', 'finite-computer')
     expect(new Set(items.map((item) => item.getAttribute('data-project')))).toEqual(
       new Set(publishable.map(({ id }) => id)),
