@@ -177,6 +177,7 @@ From his GitHub profile, in the order he lists them. Descriptions are his.
 
 | Project | Description | Link |
 |---|---|---|
+| Switchboard | Change the default macOS app for whole categories of file types at once. | https://switchboard.lwn.lol, https://github.com/alexlwn123/switchboard |
 | BTC Plinko | Plinko with sats. | https://github.com/alexlwn123/btc-plinko |
 | Cargo Leaderboard | A Rust competition for the biggest builds, biggest cleans, and longest compile times. | https://github.com/alexlwn123/cargo-leaderboard |
 | Finite Computer | Open-source AI agent platform spanning chat, private compute, hosted sites, search, and skills. (His employer.) | https://github.com/finitecomputer/fragment |

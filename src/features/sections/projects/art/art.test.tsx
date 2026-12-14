@@ -39,6 +39,7 @@ describe('the drawings', () => {
         'ramp',
         'shield',
         'stamp',
+        'switch',
         'ticket',
         'tree',
       ].sort(),

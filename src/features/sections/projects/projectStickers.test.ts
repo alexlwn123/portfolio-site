@@ -128,6 +128,7 @@ describe('projectStickers', () => {
     expect(sticker('btc-plinko').caption).toBe('hand')
     expect(sticker('stringer-safety').caption).toBe('tape')
     expect(sticker('finite-computer').caption).toBe('tape')
+    expect(sticker('switchboard').caption).toBe('tape')
   })
 
   it('letters a drawn sticker with the project’s name, over two lines when it has the words', () => {
@@ -140,6 +141,7 @@ describe('projectStickers', () => {
       lines: ['Web to SVG', 'Extension'],
     })
     expect(sticker('kattis').face).toEqual({ kind: 'ticket', lines: ['kattis'] })
+    expect(sticker('switchboard').face).toEqual({ kind: 'switch', lines: ['Switchboard'] })
   })
 
   it('reuses the lid’s stickers, filled in from the same records', () => {

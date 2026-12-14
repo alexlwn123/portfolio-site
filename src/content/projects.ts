@@ -51,6 +51,12 @@ function winner(id: string, name: string, links: readonly LinkInput[]): ProjectI
 
 /* From his GitHub profile, in the order he lists them. Descriptions are his. */
 const records: readonly ProjectInput[] = [
+  project(
+    'switchboard',
+    'Switchboard',
+    'Change the default macOS app for whole categories of file types at once.',
+    [site('https://switchboard.lwn.lol'), code('https://github.com/alexlwn123/switchboard')],
+  ),
   project('btc-plinko', 'BTC Plinko', 'Plinko with sats.', [
     code('https://github.com/alexlwn123/btc-plinko'),
   ]),
