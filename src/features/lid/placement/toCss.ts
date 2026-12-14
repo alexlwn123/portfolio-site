@@ -144,6 +144,9 @@ export function toCss(layouts: PileLayouts, frame: Frame): string {
 
   return [
     lidRule,
+    rule(':root', [
+      `--phone-pile-height:calc(100% * ${String(frame.phone.height)} / ${String(frame.phone.width)})`,
+    ]),
     pileRule(frame.desktop),
     ...rulesOf(desktop),
     ...query(frame, `max-width:${String(frame.phoneMaxWidthPx)}px`, [

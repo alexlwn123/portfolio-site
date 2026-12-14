@@ -6,6 +6,7 @@ import { linkTo } from '../../../lib/linkTo'
 import { ArrowRight, Star } from '../../stickers/illustrations/Glyphs'
 import { Lines } from '../../stickers/Lines'
 import voice from '../../stickers/voice.module.css'
+import { entryId } from '../sectionIds'
 import { Stuck } from '../Stuck'
 import { talksCopy } from './copy'
 import {
@@ -74,7 +75,7 @@ function TourLine({ date }: { readonly date: TourDate }): ReactElement {
   const { id, day, iso, venue, title, parts, link, more } = date
 
   return (
-    <li className={styles.date} data-talk={id}>
+    <li className={styles.date} id={entryId('talks', id)} data-talk={id}>
       {day !== null && iso !== null && (
         <time className={cx(voice.label, styles.when)} dateTime={iso}>
           {day}

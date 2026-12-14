@@ -11,7 +11,7 @@ import {
   shortYear,
   siteHost,
 } from '../../lid/facts'
-import { sectionAnchor } from '../sectionIds'
+import { entryAnchor } from '../sectionIds'
 import { projectsCopy } from './copy'
 
 /*
@@ -190,7 +190,7 @@ function winFlag(win: Win): WinFlagSpec {
   return {
     result: resultLabel(win.result),
     event: `${shortEventName(win.event)} ${String(win.year)}`,
-    href: sectionAnchor('wins'),
+    href: entryAnchor('wins', win.id),
   }
 }
 

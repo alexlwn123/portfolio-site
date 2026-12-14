@@ -134,3 +134,123 @@
     transition: none;
   }
 }
+
+.link[aria-current='location'] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.28em;
+}
+
+/* The step buttons are an enhancement for narrow screens. The list itself always scrolls. */
+.step {
+  display: none;
+  border: 0;
+  padding: 0;
+  background: var(--gum);
+  color: var(--ink);
+  cursor: pointer;
+  height: 100%;
+  width: 2rem;
+  place-items: center;
+  box-shadow:
+    inset 0 var(--strap-edge) var(--gum-dark),
+    inset 0 calc(-1 * var(--strap-edge)) var(--gum-dark);
+}
+
+.step svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.step[data-step='back'] svg {
+  rotate: 180deg;
+}
+
+.step:disabled {
+  cursor: default;
+}
+
+.step:disabled svg {
+  opacity: 0.25;
+}
+
+.step:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -0.3rem;
+}
+
+/* Only fade edges that have more links beyond them. Keep the focus ring solid. */
+.run:not(:focus-within) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--start, 0px),
+    black calc(100% - var(--end, 0px)),
+    transparent
+  );
+}
+
+.run[data-more-left] {
+  --start: 0.7rem;
+}
+
+.run[data-more-right] {
+  --end: 0.7rem;
+}
+
+@media (max-width: 42rem) {
+  .run {
+    flex-grow: 1;
+    justify-content: space-evenly;
+    scroll-padding-inline: 0.7rem;
+  }
+
+  .run .link {
+    padding-inline: 0.4em;
+    letter-spacing: 0.08em;
+  }
+
+  .run .link:focus-visible {
+    outline-offset: -0.2rem;
+  }
+
+  .run .item:last-child {
+    padding-right: 0.3em;
+  }
+
+  .run .star {
+    width: 0.55em;
+  }
+
+  .buckle {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .buckle .link {
+    border-right: var(--strap-edge) solid var(--metal-dark);
+    padding-inline: 0.65em;
+  }
+
+  .contact .link {
+    border-left: var(--strap-edge) solid var(--ink);
+    background: var(--hi);
+    padding-inline: 0.65em;
+  }
+
+  .contact .star {
+    display: none;
+  }
+
+  .contact .link:hover {
+    text-decoration: underline;
+  }
+}
+
+/* At 34rem the six middle links fit without scrolling. */
+@media (max-width: 34rem) {
+  .step:not([hidden]) {
+    display: grid;
+  }
+}

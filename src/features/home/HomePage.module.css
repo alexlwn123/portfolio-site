@@ -10,3 +10,28 @@
    */
   --pinned-height: 2.75rem;
 }
+
+/*
+ * The phone layout leaves the space above the pile clear of the ribbons.
+ * Lay the strap in that gap, keeping it a sibling of the lid so sticky
+ * positioning lasts all the way to Contact. The pile's height is a percentage
+ * of the page width, generated from the same artboard that places its stickers.
+ */
+@media (max-width: 560px) {
+  .page [data-lid-pile] {
+    box-sizing: content-box;
+    border-top: var(--pinned-height) solid transparent;
+  }
+
+  .page [data-pinned-strap] {
+    margin-top: calc(-1 * var(--phone-pile-height) - var(--pinned-height));
+  }
+
+  .page [data-pinned-strap] + section {
+    margin-top: var(--phone-pile-height);
+  }
+
+  .page [data-lid-pile] :is(a, button) {
+    scroll-margin-top: calc(var(--pinned-height) + 0.75rem);
+  }
+}

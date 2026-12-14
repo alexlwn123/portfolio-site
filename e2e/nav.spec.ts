@@ -1,15 +1,18 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { MIN_TEXT_PX, NARROW_PHONE_PX } from '../src/features/lid/placement/artboards'
+import {
+  MIN_TEXT_PX,
+  NARROW_PHONE_PX,
+  PHONE_MAX_WIDTH_PX,
+} from '../src/features/lid/placement/artboards'
 import { navCopy } from '../src/features/nav/copy'
 import { SECTION_IDS } from '../src/features/sections/sectionIds'
 import { openLid } from './support'
 
 /*
  * The strap pinned to the top of the home page: the lanyard's strap laid
- * flat, with the way back to the top and a link to each section. It is CSS
- * and nothing else, with one exception: the page's script brings a link the
- * keyboard reaches wholly into view where the links scroll sideways.
+ * flat, with the way back to the top and a link to each section. The page’s
+ * script adds arrows and keeps the current and focused links in view.
  */
 
 const MIN_TARGET_PX = 24
@@ -50,15 +53,16 @@ test('the strap is a landmark of its own, named differently from the ribbons', a
 })
 
 for (const width of WIDTHS) {
-  test(`the strap lies under the lid, then stays at the top of the screen, at ${String(width)} wide`, async ({
+  test(`the strap clears the cover, then stays at the top of the screen, at ${String(width)} wide`, async ({
     page,
   }) => {
     await openLid(page, width)
     const lid = await edgesOf(page, '[data-lid]')
+    const pile = await edgesOf(page, '[data-lid-pile]')
     const atRest = await edgesOf(page, '[data-pinned-strap]')
 
-    // Before any scrolling it is not in the way: it lies where the lid ends.
-    expect(atRest.top).toBeCloseTo(lid.bottom, 1)
+    // Before any scrolling it is not in the way: on phones it starts just before the pile.
+    expect(atRest.top).toBeCloseTo(width <= PHONE_MAX_WIDTH_PX ? pile.top : lid.bottom, 0)
 
     for (const id of SECTION_IDS) {
       await page.locator(`section#${id}`).evaluate((section) => {
@@ -144,7 +148,10 @@ test('on a phone the links scroll sideways inside the strap, and the way back st
   })
   const run = strap(page).getByRole('list')
   const top = strap(page).getByRole('link', { name: navCopy.top })
-  const last = strap(page).locator(`a[data-to="${SECTION_IDS.at(-1) ?? ''}"]`)
+  const last = run.getByRole('link').last()
+  const contact = strap(page).locator('a[data-to="contact"]')
+  await expect(contact).toBeInViewport({ ratio: 1 })
+  const right = await contact.boundingBox()
 
   const before = await run.evaluate((list) => ({
     scrolls: list.scrollWidth > list.clientWidth,
@@ -157,6 +164,8 @@ test('on a phone the links scroll sideways inside the strap, and the way back st
 
   await expect(last).toBeInViewport({ ratio: 1 })
   await expect(top).toBeInViewport({ ratio: 1 })
+  await expect(contact).toBeInViewport({ ratio: 1 })
+  expect(await contact.boundingBox()).toEqual(right)
   expect(await page.evaluate(() => window.scrollX)).toBe(0)
   expect((await top.boundingBox())?.x).toBe(0)
 })
@@ -200,6 +209,8 @@ test('on a phone, a strap link reached by keyboard is brought wholly into view',
   // The buckle is beside the list, not over it: nothing in the list can be under it.
   expect((buckle?.x ?? 0) + (buckle?.width ?? 0)).toBeLessThanOrEqual(list?.x ?? 0)
   await strap(page).getByRole('link').last().focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(strap(page).getByRole('button', { name: navCopy.forward })).toBeFocused()
 
   const cutOff: string[] = []
   for (const id of SECTION_IDS.toReversed().slice(1)) {
@@ -218,7 +229,7 @@ test('on a phone, a strap link reached by keyboard is brought wholly into view',
   expect(cutOff).toEqual([])
 })
 
-test('on a phone, a strap link pressed while half in view stays put and is followed', async ({
+test('a half-visible link stays under the pointer until release, then comes into view', async ({
   page,
 }) => {
   await openLid(page, NARROW_PHONE_PX)
@@ -247,10 +258,15 @@ test('on a phone, a strap link pressed while half in view stays put and is follo
   const box = await strap(page).getByRole('list').boundingBox()
   const before = await list.evaluate((run) => run.scrollLeft)
 
-  await page.mouse.click(half.right - 2, (box?.y ?? 0) + (box?.height ?? 0) / 2)
+  await page.mouse.move(half.right - 2, (box?.y ?? 0) + (box?.height ?? 0) / 2)
+  await page.mouse.down()
+  expect(await list.evaluate((run) => run.scrollLeft)).toBe(before)
+  await page.mouse.up()
 
   await expect(page).toHaveURL(new RegExp(`/#${half.id ?? ''}$`))
-  expect(await list.evaluate((run) => run.scrollLeft)).toBe(before)
+  const current = list.locator('[aria-current="location"]')
+  await expect(current).toHaveAttribute('data-to', half.id ?? '')
+  await expect(current).toBeInViewport({ ratio: 1 })
 })
 
 test('every strap link is a full-height target, in type no smaller than the lid allows', async ({
@@ -319,5 +335,96 @@ test('the strap works with JavaScript disabled', async ({ browser }) => {
   await expect(plain.locator('section#organized h2')).toBeInViewport({ ratio: WHOLE })
   await expect(strap(plain)).toBeInViewport({ ratio: 1 })
   expect((await strap(plain).boundingBox())?.y).toBe(0)
+  await context.close()
+})
+
+test('on a phone the arrows expose every section while Top and Contact stay in reach', async ({
+  page,
+}) => {
+  await openLid(page, NARROW_PHONE_PX)
+  await page.goto('/#pile')
+  const nav = strap(page)
+  const back = nav.getByRole('button', { name: navCopy.back })
+  const forward = nav.getByRole('button', { name: navCopy.forward })
+  const links = await nav.getByRole('list').getByRole('link').all()
+  const last = nav.locator('[data-to="patents"]')
+  const start = await page.evaluate(() => window.scrollY)
+  await expect(nav).toBeInViewport({ ratio: 1 })
+  await expect(back).toBeDisabled()
+  await expect(forward).toBeEnabled()
+  await expect(last).not.toBeInViewport()
+
+  for (const arrow of [forward, back]) {
+    for (const link of arrow === forward ? links : links.toReversed()) {
+      const clipped = await link.evaluate((el) => {
+        const row = el.closest('ul')?.getBoundingClientRect()
+        const box = el.getBoundingClientRect()
+        return row && (box.left < row.left - 1 || box.right > row.right + 1)
+      })
+      if (clipped) {
+        await arrow.click()
+      }
+      await expect(link).toBeInViewport({ ratio: 1 })
+    }
+    await expect(arrow).toBeDisabled()
+    await expect(nav.getByRole('link', { name: navCopy.top })).toBeInViewport({ ratio: 1 })
+    await expect(nav.locator('[data-to="contact"]')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => window.scrollY)).toBe(start)
+  }
+
+  await nav.locator('[data-to="contact"]').click()
+  await expect(page).toHaveURL(/\/#contact$/)
+  await expect(nav.locator('[aria-current="location"]')).toHaveText(navCopy.sections.contact)
+})
+
+test('scrolling a phone keeps the current section visible in the strap', async ({ page }) => {
+  await openLid(page, NARROW_PHONE_PX)
+  const current = strap(page).locator('[aria-current="location"]')
+  for (const id of [...SECTION_IDS, 'work'] as const) {
+    await page.locator(`section#${id}`).evaluate((section) => {
+      section.scrollIntoView()
+    })
+    await expect(current).toHaveText(navCopy.sections[id])
+    await expect(current).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('a shared project link and its win both land clear of the strap on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#projects-pleb-fm')
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+  const project = page.locator('#projects-pleb-fm')
+  const current = strap(page).locator('[aria-current="location"]')
+  await expect(project).toBeInViewport({ ratio: WHOLE })
+  await expect(current).toHaveText(navCopy.sections.projects)
+  const pinned = await edgesOf(page, '[data-pinned-strap]')
+  const flag = '#projects-pleb-fm a[href="/#wins-pleb-fm"]'
+  expect((await edgesOf(page, flag)).top).toBeGreaterThanOrEqual(pinned.bottom)
+  await page.locator(flag).click()
+  await expect(page).toHaveURL(/\/#wins-pleb-fm$/)
+  await expect(current).toHaveText(navCopy.sections.wins)
+  expect((await edgesOf(page, '#wins-pleb-fm')).top).toBeGreaterThanOrEqual(pinned.bottom)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/#projects-pleb-fm$/)
+  await expect(project).toBeInViewport({ ratio: WHOLE })
+})
+
+test('the phone strap and city links work without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#pile')
+  await expect(strap(page)).toBeInViewport({ ratio: 1 })
+  await expect(strap(page).getByRole('button')).toHaveCount(0)
+  await page.locator('[data-sticker="city-nairobi"]').click()
+  await expect(page).toHaveURL(/\/#organized-btcpp-nairobi-2026$/)
+  await expect(page.locator('#organized-btcpp-nairobi-2026')).toBeInViewport({ ratio: 1 })
+  await strap(page).locator('[data-to="contact"]').click()
+  await expect(page.locator('section#contact h2')).toBeInViewport({ ratio: WHOLE })
   await context.close()
 })

@@ -33,7 +33,7 @@ export const copy = deepFreeze({
       now: (employer: string) => `I build AI agents at ${employer}.`,
     },
     /** The cover's cue to scroll, in his handwriting. Its arrow is drawn. */
-    cue: { text: 'scroll for the highlights' },
+    cue: { text: 'highlights' },
     /** The cover's quieter line, under the hello tag: straight to the contact section. Its arrow is drawn. */
     contact: { text: 'contact me' },
     /** The pile under the cover: its heading sticker and the line under it. */

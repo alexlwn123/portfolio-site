@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { content } from '../../../content'
 import type { Content, Project } from '../../../content'
 import { publishableProjects } from '../../../content/derive'
-import { sectionAnchor } from '../sectionIds'
+import { entryAnchor } from '../sectionIds'
 import { LEAD_PROJECT, projectStickers, type ProjectSticker } from './projectStickers'
 
 const stickers = projectStickers(content)
@@ -97,7 +97,7 @@ describe('projectStickers', () => {
     expect(sticker('pleb-fm').flag).toEqual({
       result: '1st',
       event: 'SatsxSW 2022',
-      href: sectionAnchor('wins'),
+      href: entryAnchor('wins', 'pleb-fm'),
     })
     expect(sticker('treepay-ux').flag?.result).toBe('2nd (tied)')
     expect(sticker('lightning-welder').flag).toMatchObject({

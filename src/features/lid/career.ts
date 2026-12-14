@@ -1,6 +1,6 @@
 import type { Content } from '../../content'
 import { copy } from '../../content/copy'
-import { sectionAnchor } from '../sections/sectionIds'
+import { entryAnchor } from '../sections/sectionIds'
 import { currentJob, findById, introOpening } from './facts'
 import type { GroupSpec, PropertyTagCut, PropertyTagSpec } from './stickerSpecs'
 import type { StickerId } from './stickers'
@@ -64,7 +64,7 @@ export function employers({ experience }: Content): GroupSpec<StickerId> {
         organization: job.organization,
         issued: tagSmallPrint(job),
         cut,
-        href: sectionAnchor('work'),
+        href: entryAnchor('work', job.id),
       }
     }),
   }

@@ -4,6 +4,7 @@ import type { Organized } from '../../../content'
 import { cx } from '../../../lib/classNames'
 import { ArrowDown } from '../../stickers/illustrations/Glyphs'
 import voice from '../../stickers/voice.module.css'
+import { entryId } from '../sectionIds'
 import { bandLook } from './bandLooks'
 import { organizedCopy } from './copy'
 import { EventBand } from './EventBand'
@@ -44,6 +45,7 @@ export function Wristbands({ events, labels }: WristbandsProps): ReactElement {
           return (
             <li
               key={label.id}
+              id={entryId('organized', label.id)}
               className={cx(styles.row, styles[side], label.upcoming && styles.upcoming)}
               data-side={side}
             >

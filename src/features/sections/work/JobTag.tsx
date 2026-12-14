@@ -8,6 +8,7 @@ import metal from '../../stickers/metal.module.css'
 import { toneClass } from '../../stickers/tones'
 import { Vinyl } from '../../stickers/Vinyl'
 import voice from '../../stickers/voice.module.css'
+import { entryId } from '../sectionIds'
 import { Stuck } from '../Stuck'
 import { workCopy } from './copy'
 import { assetCode, startedLabel } from './describe'
@@ -90,6 +91,7 @@ export function JobTag({ job: { role, assetNumber }, barcode }: JobTagProps): Re
   return (
     <article
       className={styles.job}
+      id={entryId('work', role.id)}
       data-job={role.id}
       data-current={role.current ? '' : undefined}
       aria-labelledby={headingId}

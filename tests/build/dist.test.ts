@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { content } from '../../src/content'
 import { PERSONAL_MAIL_DOMAINS } from '../../src/content/schema'
 import { SECTIONS } from '../../src/features/cv/labels'
+import { type NotedId, NOTED_IDS } from '../../src/features/lid/notes'
 import { COVER_IDS, PILE_IDS, STICKER_IDS } from '../../src/features/lid/stickers'
 import { SECTION_IDS } from '../../src/features/sections/sectionIds'
 import { executableScripts, listDistFiles, readDistFile, readPage } from './dist'
@@ -148,17 +149,25 @@ describe('/', () => {
     expect(css).toMatch(/container:\s*lid\s*\/\s*inline-size/)
   })
 
-  it('links to no part of the CV: the note under a sticker leads on to a section of this page', async () => {
+  it('links to no part of the CV: each note leads to its own entry', async () => {
     const home = await readPage('/')
-    const notes = [...home.querySelectorAll('[data-note]')]
-    const fullStories = notes.map((note) => [...note.querySelectorAll('a')].at(-1))
+    const destinations: Record<NotedId, string> = {
+      'latest-win': 'wins-stringer-safety',
+      'ncr-win': 'wins-ncr-global-hackathon-2021',
+      'lightning-welder': 'wins-lightning-welder',
+      'last-pay-wins': 'projects-last-pay-wins',
+      'arion-parking': 'projects-arion-parking',
+      'clawthing-store': 'projects-clawthing-store',
+      'pleb-fm': 'projects-pleb-fm',
+    }
 
     expect(home.querySelectorAll('a[href^="/cv/#"]')).toHaveLength(0)
-    expect(notes.length).toBeGreaterThan(0)
-    for (const link of fullStories) {
-      const href = link?.getAttribute('href') ?? ''
-      expect(href).toMatch(/^\/#(wins|projects)$/)
-      expect(home.getElementById(href.split('#')[1] ?? ''), href).not.toBeNull()
+    expect(home.querySelectorAll('[data-note]')).toHaveLength(NOTED_IDS.length)
+    for (const id of NOTED_IDS) {
+      const links = home.querySelectorAll(`[data-sticker="${id}"] [data-note] a`)
+      const link = [...links].at(-1)
+      expect(link?.getAttribute('href'), id).toBe(`/#${destinations[id]}`)
+      expect(home.getElementById(destinations[id]), id).not.toBeNull()
       expect(link?.textContent).toMatch(/^Full story/)
     }
     expect(home.querySelector('a[href^="#"]')).toBeNull()
@@ -193,7 +202,9 @@ describe('/', () => {
       (link) => link.getAttribute('href')?.split('#')[1] ?? '',
     )
 
-    expect(new Set(anchors)).toEqual(new Set(['top', 'pile', ...SECTION_IDS]))
+    expect(anchors).toEqual(expect.arrayContaining(['top', 'pile', ...SECTION_IDS]))
+    const ids = [...home.querySelectorAll('[id]')].map(({ id }) => id)
+    expect(new Set(ids).size).toBe(ids.length)
     for (const anchor of anchors) {
       expect(home.getElementById(anchor), anchor).not.toBeNull()
     }
@@ -434,7 +445,7 @@ describe('the additions to the lid', () => {
     const tags = [...page.querySelectorAll('ul[aria-label="Where I have worked"] a')]
 
     expect(tags.map((tag) => tag.getAttribute('href'))).toEqual(
-      content.experience.map(() => '/#work'),
+      content.experience.map(({ id }) => `/#work-${id}`),
     )
     for (const [index, job] of content.experience.entries()) {
       expect(tags[index]?.textContent, job.id).toContain(job.organization)
@@ -460,7 +471,7 @@ describe('the additions to the lid', () => {
     const page = await readPage('/')
     const medal = page.querySelector('[data-sticker="ncr-win"] a')
 
-    expect(medal?.getAttribute('href')).toBe('/#wins')
+    expect(medal?.getAttribute('href')).toBe('/#wins-ncr-global-hackathon-2021')
     expect(medal?.getAttribute('aria-label')).toBe(
       '1st of 300+ teams, NCR Global Hackathon 2021, team Eth Heads',
     )

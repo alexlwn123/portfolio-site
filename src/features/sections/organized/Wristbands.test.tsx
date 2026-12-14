@@ -39,12 +39,11 @@ describe('Wristbands', () => {
     }
   })
 
-  it('numbers the bands down from the next one to the first', () => {
+  it('numbers the bands down from the newest held event to the first', () => {
     renderArm()
 
     const numbers = rows().map((row) => row.querySelector('[aria-hidden="true"]')?.textContent)
-    expect(numbers[0]).toBe(String(stats.organized.nextNumber))
-    expect(numbers[1]).toBe(String(stats.organized.count))
+    expect(numbers[0]).toBe(String(stats.organized.count))
     expect(numbers.at(-1)).toBe('1')
   })
 
@@ -56,12 +55,12 @@ describe('Wristbands', () => {
     expect(new Set(sides)).toEqual(new Set(['left', 'right']))
   })
 
-  it('leaves the next hackathon’s band blank and gives every held one a printed band', () => {
+  it('gives every held hackathon a printed band', () => {
     renderArm()
 
     const kinds = rows().map((row) => row.querySelector('[data-band]')?.getAttribute('data-band'))
-    expect(kinds[0]).toBe('blank')
-    expect(kinds.slice(1)).not.toContain('blank')
+    expect(kinds[0]).toBe('tyvek')
+    expect(kinds).not.toContain('blank')
     expect(kinds.filter((kind) => kind === 'foil')).toHaveLength(1)
   })
 

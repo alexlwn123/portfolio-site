@@ -45,6 +45,7 @@ const cloth = (tone: BandTone, weave: BandWeave): BandLook => ({ kind: 'woven', 
 
 /** The bands of the approved mockup, by the hackathon that wears each. */
 export const HAND_SET_LOOKS: Readonly<Record<string, BandLook>> = Object.freeze({
+  'ai-hack-for-freedom-iv': paper('hi', 'stripes'),
   'ai-hack-for-freedom-iii': paper('mint', 'stripes'),
   'btcpp-toronto-2026': paper('tang', 'checker'),
   'btcpp-nairobi-2026': cloth('hi', 'inkTang'),

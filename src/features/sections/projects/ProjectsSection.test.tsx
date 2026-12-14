@@ -76,13 +76,15 @@ describe('ProjectsSection', () => {
     }
   })
 
-  it('flags the seven winners, each leading to the wins section', () => {
+  it('flags the seven winners, each leading to its own result', () => {
     const section = renderSection()
     const flags = within(section)
       .getAllByRole('link')
-      .filter((link) => link.getAttribute('href') === '/#wins')
+      .filter((link) => link.getAttribute('href')?.startsWith('/#wins-'))
 
-    expect(flags).toHaveLength(publishable.filter(({ winId }) => winId !== null).length)
+    expect(flags.map((link) => link.getAttribute('href'))).toEqual(
+      publishable.flatMap(({ winId }) => (winId ? [`/#wins-${winId}`] : [])),
+    )
     expect(flags).toHaveLength(7)
   })
 

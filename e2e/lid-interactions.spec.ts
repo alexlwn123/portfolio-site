@@ -33,6 +33,8 @@ const OFF_THE_LID = { x: 4, y: 4 } as const
 /** Things that hang and swing, so are never in the same place twice while motion is welcome. */
 const SWINGING = ['lanyard', 'badge']
 const SAMPLES_PER_SIDE = 12
+/** A turned sticker can lose a fraction of a pixel to rounding. */
+const WHOLE_STICKER = 0.999
 
 /** Counts the animation frames and timers the page asks for, from before its script runs. */
 async function countWork(page: Page): Promise<void> {
@@ -357,7 +359,7 @@ test.describe('pick up, throw, re-stick', () => {
     await noteOf(page, 'lightning-welder')
       .getByRole('link', { name: /^Full story/ })
       .click()
-    await expect(page).toHaveURL(/\/#wins$/)
+    await expect(page).toHaveURL(/\/#wins-lightning-welder$/)
   })
 
   test('a sticker cannot leave the lid', async ({ page }) => {
@@ -656,8 +658,8 @@ test.describe('peel to reveal', () => {
     await expect(site).toHaveAttribute('href', notes['pleb-fm'].links[0]?.href ?? '')
     await expect(site).toHaveAttribute('target', '_blank')
     await note.getByRole('link', { name: /^Full story/ }).click()
-    await expect(page).toHaveURL(/\/#projects$/)
-    await expect(page.locator('section#projects')).toBeInViewport()
+    await expect(page).toHaveURL(/\/#projects-pleb-fm$/)
+    await expect(page.locator('[data-project="pleb-fm"]')).toBeInViewport({ ratio: WHOLE_STICKER })
   })
 
   test('with no script the face is the link it always was', async ({ browser }) => {
@@ -667,9 +669,9 @@ test.describe('peel to reveal', () => {
     const face = plain.locator('[data-sticker="lightning-welder"] [data-peel-face]')
 
     await expect(face).not.toHaveAttribute('role')
-    await expect(face).toHaveAttribute('href', '/#wins')
+    await expect(face).toHaveAttribute('href', '/#wins-lightning-welder')
     await face.click()
-    await expect(plain).toHaveURL(/\/#wins$/)
+    await expect(plain).toHaveURL(/\/#wins-lightning-welder$/)
     await context.close()
   })
 

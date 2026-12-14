@@ -46,7 +46,7 @@ describe('Totals', () => {
       /^1,471\s*participants\s*12 events with a public head count$/,
     )
     expect(prizes).toHaveTextContent(
-      /^\$263,525\s*in prizes\s*14 events with a public prize figure$/,
+      /^\$288,525\s*in prizes\s*15 events with a public prize figure$/,
     )
   })
 

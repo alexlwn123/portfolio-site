@@ -162,8 +162,8 @@ for (const width of [1440, 728, 390] as const) {
     }
     await tags.nth(1).click()
 
-    await expect(page).toHaveURL(/\/#work$/)
-    await expect(page.locator('section#work')).toBeInViewport()
+    await expect(page).toHaveURL(/\/#work-fedi$/)
+    await expect(page.locator('[data-job="fedi"]')).toBeInViewport({ ratio: WHOLE })
   })
 
   test(`the compliance label lists every filing and reaches the patents at ${String(width)} wide`, async ({
@@ -203,8 +203,10 @@ for (const width of [1440, 728, 390] as const) {
       .getByRole('link', { name: /^Full story/ })
       .click()
 
-    await expect(page).toHaveURL(/\/#wins$/)
-    await expect(page.locator('section#wins')).toBeInViewport()
+    await expect(page).toHaveURL(/\/#wins-ncr-global-hackathon-2021$/)
+    await expect(page.locator('[data-win="ncr-global-hackathon-2021"]')).toBeInViewport({
+      ratio: WHOLE,
+    })
   })
 }
 

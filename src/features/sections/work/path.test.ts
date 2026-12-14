@@ -132,7 +132,7 @@ describe('careerPath', () => {
     expect(markOf('2025', 'wins')).toBeUndefined()
   })
 
-  it('counts the hackathons he ran each year, oldest first, and never the upcoming one', () => {
+  it('lists the hackathons he ran each year, oldest first', () => {
     const counts = Object.fromEntries(
       path.flatMap((stop) => {
         const mark = stop.marks.find((candidate) => candidate.kind === 'organized')
@@ -140,17 +140,16 @@ describe('careerPath', () => {
       }),
     )
 
-    expect(counts).toEqual({ '2026': 5, '2025': 8, '2024': 1, '2021': 1, '2020': 1 })
+    expect(counts).toEqual({ '2026': 6, '2025': 8, '2024': 1, '2021': 1, '2020': 1 })
     expect(ids(markOf('2026', 'organized')?.events ?? [])).toEqual([
       'btcpp-florianopolis-2026',
       'ai-hack-for-freedom-ii',
       'btcpp-nairobi-2026',
       'btcpp-toronto-2026',
       'ai-hack-for-freedom-iii',
-    ])
-    expect(allMarks('organized').flatMap((mark) => ids(mark.events))).not.toContain(
       'ai-hack-for-freedom-iv',
-    )
+    ])
+    expect(allMarks('organized').flatMap((mark) => mark.events)).toHaveLength(stats.organized.count)
   })
 
   it('marks a patent filing once, in the year it was filed, the earliest first', () => {

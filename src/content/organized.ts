@@ -40,8 +40,6 @@ const UNRECORDED = {
   source: fromOwner(),
 } satisfies Partial<OrganizedInput>
 
-const PAID_IN_BITCOIN = 'Prizes paid in bitcoin'
-
 /*
  * Newest first. Participant and prize figures are the public Devpost figures
  * where they exist. Null means the figure is not public. An approximate head
@@ -52,16 +50,17 @@ const records: readonly OrganizedInput[] = [
   {
     ...UNRECORDED,
     id: 'ai-hack-for-freedom-iv',
-    status: 'upcoming',
+    status: 'held',
     name: 'AI Hack for Freedom IV',
-    date: { start: on(2026, 12, 2), end: on(2026, 12, 4) },
+    date: { start: on(2026, 12, 3), end: on(2026, 12, 4) },
     location: place('San Francisco', 'CA', 'USA'),
-    participants: null,
-    prizes: null,
+    participants: teams(8),
+    prizes: usd(25000),
     basis: 'stated',
     source: fromPublicRecord(
-      'The dates and the city were added. Nothing had been announced when he listed it.',
-      'https://www.aihackforfreedom.org/',
+      'HRF reported eight teams in San Francisco on December 3–4 and a $25,000 prize pool paid in bitcoin.',
+      'https://hrf.org/latest/announcing-the-winners-of-ai-hack-for-freedom-iv/',
+      'https://hrf.org/latest/hrf-sponsors-the-fourth-ai-hack-for-freedom-in-san-francisco-ca-dec-3-4/',
     ),
   },
   {
@@ -73,7 +72,6 @@ const records: readonly OrganizedInput[] = [
     location: place('Washington', 'DC', 'USA'),
     participants: teams(10),
     prizes: usd(50000),
-    note: PAID_IN_BITCOIN,
     basis: 'stated',
     source: fromPublicRecord(
       'The exact dates and the $50,000 prize pool were added. The amount had been recorded as not public.',
@@ -117,7 +115,6 @@ const records: readonly OrganizedInput[] = [
     location: place('Nashville', 'TN', 'USA'),
     participants: teams(8),
     prizes: usd(50000),
-    note: PAID_IN_BITCOIN,
     basis: 'stated',
     source: fromPublicRecord(
       'The exact dates and the $50,000 prize pool were added. The amount had been recorded as not public.',

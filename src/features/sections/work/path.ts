@@ -53,15 +53,15 @@ export interface PathStop {
 
 export const NOW_KEY = 'now'
 
-const MARK_SECTIONS: Readonly<Record<PathMark['kind'], HomeSectionId>> = Object.freeze({
+const MARK_SECTIONS = Object.freeze({
   wins: 'wins',
   organized: 'organized',
   filed: 'patents',
   firstTalk: 'talks',
-})
+} as const satisfies Record<PathMark['kind'], HomeSectionId>)
 
 /** The section of the page that tells the rest of what a mark stands for. */
-export function markSection(kind: PathMark['kind']): HomeSectionId {
+export function markSection(kind: PathMark['kind']) {
   return MARK_SECTIONS[kind]
 }
 

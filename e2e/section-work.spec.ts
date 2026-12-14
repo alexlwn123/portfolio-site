@@ -357,18 +357,18 @@ test.describe('the career path', () => {
   })
 
   for (const [kind, target] of [
-    ['wins', 'wins'],
+    ['wins', 'wins-stringer-safety'],
     ['organized', 'organized'],
     ['filed', 'patents'],
-    ['firstTalk', 'talks'],
+    ['firstTalk', 'talks-extending-bitcoin-with-zk-proofs'],
   ] as const) {
-    test(`a ${kind} sticker leads to the ${target} section`, async ({ page }) => {
+    test(`the first ${kind} sticker leads to #${target}`, async ({ page }) => {
       const section = await openSection(page, PHONE_WIDTH, 'work')
 
       await section.locator(`li[data-mark="${kind}"] a`).first().click()
 
       await expect(page).toHaveURL(new RegExp(`/#${target}$`))
-      await expect(page.locator(`section#${target}`)).toBeInViewport()
+      await expect(page.locator(`#${target}`)).toBeInViewport()
     })
   }
 

@@ -8,6 +8,7 @@ import { ArrowRight } from '../../stickers/illustrations/Glyphs'
 import { Lines } from '../../stickers/Lines'
 import metal from '../../stickers/metal.module.css'
 import voice from '../../stickers/voice.module.css'
+import { entryId } from '../sectionIds'
 import { Stuck } from '../Stuck'
 import { patentsCopy } from './copy'
 import { numberField, type PlateCount, plateCount, plateFilings } from './plate'
@@ -41,7 +42,7 @@ function PlateRow({ patent }: { readonly patent: Patent }): ReactElement {
   const number = numberField(patent)
 
   return (
-    <li className={styles.row} data-patent={patent.id}>
+    <li className={styles.row} id={entryId('patents', patent.id)} data-patent={patent.id}>
       <h3 className={styles.title}>{patent.title}</h3>
       <dl className={cx(voice.label, styles.fields)}>
         <Field label={number.label} className={styles.numberField}>

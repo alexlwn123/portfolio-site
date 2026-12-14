@@ -4,6 +4,7 @@ import { cx } from '../../../lib/classNames'
 import { formatDateSpan, isoDate } from '../../../lib/formatDate'
 import { linkTo } from '../../../lib/linkTo'
 import voice from '../../stickers/voice.module.css'
+import { entryId } from '../sectionIds'
 import { winsCopy } from './copy'
 import { PrizeSticker } from './PrizeSticker'
 import type { StickerLook } from './stickerLooks'
@@ -94,7 +95,13 @@ function Links({ win }: { readonly win: WinFacts }): ReactElement | null {
  */
 export function WinEntry({ win, look }: WinEntryProps): ReactElement {
   return (
-    <li className={styles.entry} data-win={win.id} data-shape={look.shape} data-finish={win.finish}>
+    <li
+      className={styles.entry}
+      id={entryId('wins', win.id)}
+      data-win={win.id}
+      data-shape={look.shape}
+      data-finish={win.finish}
+    >
       <div className={styles.slot}>
         <PrizeSticker win={win} look={look} />
       </div>

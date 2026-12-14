@@ -82,7 +82,7 @@ describe('copy', () => {
   })
 
   it('words the cover and the pile under it: a cue in his hand, a heading over two lines', () => {
-    expect(copy.lid.cue.text).toBe('scroll for the highlights')
+    expect(copy.lid.cue.text).toBe('highlights')
     expect(copy.lid.contact.text).toBe('contact me')
     expect(copy.lid.pile.title).toEqual(['At a', 'glance'])
     expect(copy.lid.pile.kicker).toMatch(/^the short version\./)

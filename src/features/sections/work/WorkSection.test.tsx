@@ -64,7 +64,7 @@ describe('WorkSection', () => {
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'))
 
-    expect(new Set(hrefs)).toEqual(
+    expect(new Set(hrefs.map((href) => href?.split('-')[0]))).toEqual(
       new Set(['/#wins', '/#organized', '/#talks', '/#projects', '/#patents']),
     )
   })

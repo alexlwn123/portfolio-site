@@ -80,11 +80,11 @@ describe('EventBand', () => {
   })
 
   it('is blank for a hackathon still to come', () => {
-    const band = renderBand({ kind: 'blank' }, 'AI Hack for Freedom IV', 17)
+    const band = renderBand({ kind: 'blank' }, 'Another Hackathon', 18)
 
     expect(band).toHaveAttribute('data-band', 'blank')
     expect(band).toHaveClass(styles.blank ?? '')
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('AI Hack for Freedom IV')
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Another Hackathon')
   })
 
   it('draws the clasp for the eye only', () => {

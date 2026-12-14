@@ -68,6 +68,7 @@ describe('PathMarks', () => {
   it('puts the NCR win in 2021, with the field it was chosen from', () => {
     const link = within(renderMark('2021', 'wins')).getByRole('link')
 
+    expect(link).toHaveAttribute('href', '/#wins-ncr-global-hackathon-2021')
     expect(link).toHaveTextContent(/^1 hackathon win /)
     expect(link).toHaveTextContent('Team Eth Heads 1st of 300+ teams, NCR Global Hackathon')
   })
@@ -98,6 +99,7 @@ describe('PathMarks', () => {
   it('words a single filing as one', () => {
     const link = within(renderMark('2021', 'filed')).getByRole('link')
 
+    expect(link).toHaveAttribute('href', '/#patents-us-12536579')
     expect(link).toHaveTextContent(/^1 patent filing Jul 2, 2021$/)
   })
 
@@ -114,7 +116,7 @@ describe('PathMarks', () => {
   it('names his first talk on record, where it was and when', () => {
     const link = within(renderMark('2023', 'firstTalk')).getByRole('link')
 
-    expect(link).toHaveAttribute('href', '/#talks')
+    expect(link).toHaveAttribute('href', '/#talks-extending-bitcoin-with-zk-proofs')
     expect(link).toHaveTextContent(/^First talk on record/)
     expect(link).toHaveTextContent('Extending Bitcoin with Zero-knowledge Proofs')
     expect(link).toHaveTextContent('Atlanta BitDevs')

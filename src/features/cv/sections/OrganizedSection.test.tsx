@@ -35,7 +35,7 @@ const bare: Organized = {
 }
 
 describe('OrganizedSection', () => {
-  it('lists the sixteen hackathons held, newest first', () => {
+  it('lists the seventeen hackathons held, newest first', () => {
     const section = renderSection()
 
     const items = within(section.getByRole('list', { name: 'Hackathons held' })).getAllByRole(
@@ -50,27 +50,37 @@ describe('OrganizedSection', () => {
   it('prints each total with its own number of events', () => {
     const section = renderSection()
 
-    expect(section.getByText(/^16 hackathons in 8 countries \(USA, Canada/)).toBeVisible()
+    expect(section.getByText(/^17 hackathons in 8 countries \(USA, Canada/)).toBeVisible()
     expect(
       section.getByText('The 12 events with a public head count add up to 1,471 participants.'),
     ).toBeVisible()
     expect(
-      section.getByText('The 14 events with a public prize figure add up to $263,525 in prizes.'),
+      section.getByText('The 15 events with a public prize figure add up to $288,525 in prizes.'),
     ).toBeVisible()
     expect(screen.getByRole('region')).not.toHaveTextContent(/events with public figures|163,525/)
   })
 
-  it('shows the upcoming hackathon apart from the counted list, flagged as upcoming', () => {
+  it('lists AI Hack for Freedom IV as held, with the San Francisco results', () => {
     const section = renderSection()
-
     const held = section.getByRole('list', { name: 'Hackathons held' })
-    const upcoming = section.getByRole('list', { name: 'Upcoming' })
-    expect(held).not.toHaveTextContent('AI Hack for Freedom IV')
-    expect(within(upcoming).getAllByRole('listitem')).toHaveLength(1)
-    expect(upcoming).toHaveTextContent('AI Hack for Freedom IV')
-    expect(upcoming).toHaveTextContent('Dec 2–4, 2026')
-    expect(upcoming).toHaveTextContent('San Francisco, CA, USA')
-    expect(section.getByText(/not counted/i)).toBeVisible()
+    const event = within(held).getAllByRole('listitem')[0]
+
+    expect(event).toHaveTextContent('AI Hack for Freedom IV')
+    expect(event).toHaveTextContent('Dec 3–4, 2026')
+    expect(event).toHaveTextContent('San Francisco, CA, USA')
+    expect(event).toHaveTextContent('8 teams')
+    expect(event).toHaveTextContent('$25,000 in prizes')
+    expect(held).not.toHaveTextContent(/prizes paid in bitcoin/i)
+    expect(section.queryByRole('heading', { name: 'Upcoming' })).toBeNull()
+  })
+
+  it('separates a future event from the counted list', () => {
+    const future: Organized = { ...bare, status: 'upcoming' }
+    render(<OrganizedSection organized={[future, ...content.organized]} stats={stats.organized} />)
+
+    expect(screen.getByRole('list', { name: 'Hackathons held' })).not.toHaveTextContent(future.name)
+    expect(screen.getByRole('list', { name: 'Upcoming' })).toHaveTextContent(future.name)
+    expect(screen.getByText(/not counted/i)).toBeVisible()
   })
 
   it('shows dates, places and public figures', () => {

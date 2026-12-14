@@ -195,3 +195,7 @@
     font-size: 2.1em;
   }
 }
+
+.item:target .face {
+  filter: drop-shadow(0 0 0.28rem var(--hi)) drop-shadow(0 0 0.65rem rgba(238, 255, 65, 0.5));
+}

@@ -27,6 +27,17 @@ export function titleId(id: HomeSectionId): string {
   return `${id}-title`
 }
 
+/** A project and its win can share a record ID, but need distinct destinations. */
+type EntrySection = Exclude<HomeSectionId, 'contact'>
+
+export function entryId(section: EntrySection, id: string): string {
+  return `${section}-${id}`
+}
+
+export function entryAnchor(section: EntrySection, id: string): string {
+  return `${PATHS.home}#${entryId(section, id)}`
+}
+
 /** A section's address, from any page of the site. */
 export function sectionAnchor(id: HomeSectionId): string {
   return `${PATHS.home}#${id}`
