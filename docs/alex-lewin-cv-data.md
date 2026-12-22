@@ -201,7 +201,7 @@ From his GitHub profile, in the order he lists them. Descriptions are his.
 ## Assets in the current repository
 
 - `src/assets/alex-lewin.png`: the portrait used in the current site's sidebar.
-- `src/assets/alex-lewin-wide.png`: Alex standing in front of a "Bitcoin Market" wall of hex-dump text at a Cash App booth, with rows of tulips in the foreground.
+- `src/assets/alex-lewin-badge.png`: the part of that portrait the badge shows, cut from it without loss.
 - Favicons and touch icons in `public/`.
 
 The current site is a forked template (Vite, React 18, Tailwind 4, MUI) with four sections: Home, Projects, Timeline and Contact. It is out of date: it lists six projects and its timeline stops at Fedi.

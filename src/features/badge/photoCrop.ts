@@ -3,12 +3,13 @@
  *
  * The approved mockup carried a 300px square cut from src/assets/alex-lewin.png
  * (420 source pixels square, from x 265, y 300) and showed the band of it from
- * 18% down. BADGE_CROP is that band in source pixels.
+ * 18% down. BADGE_CROP is that band in the portrait's pixels.
  *
- * Astro's image pipeline can resize and trim towards the centre, but cannot
- * cut out an arbitrary rectangle. So the pipeline trims the portrait to a
- * centred column just wide enough to hold the crop, and the stylesheet slides
- * that column up behind the photo's frame (see BadgePhoto.module.css).
+ * Astro's image pipeline cannot cut out an arbitrary rectangle, so the cut was
+ * made once, by hand and without loss: src/assets/alex-lewin-badge.png is
+ * PHOTO_CUT of the portrait. It is the band with a few pixels to spare all
+ * round, and each side divides by four, so every published scale is exact. The
+ * stylesheet sets it behind the photo's frame (see BadgePhoto.module.css).
  */
 
 export interface Size {
@@ -23,7 +24,10 @@ export interface Region extends Size {
 
 export const BADGE_CROP: Region = Object.freeze({ x: 265, y: 321.2, width: 420, height: 302.4 })
 
-/** The widths the column is published at. The largest is the portrait's own resolution. */
+/** What src/assets/alex-lewin-badge.png is of the portrait. */
+export const PHOTO_CUT: Region = Object.freeze({ x: 261, y: 318, width: 424, height: 308 })
+
+/** The scales the cut is published at. The largest is the portrait's own resolution. */
 export const PHOTO_SCALES: readonly number[] = Object.freeze([0.5, 0.75, 1])
 
 /**
@@ -36,27 +40,18 @@ export const PHOTO_SIZES = '(max-width: 560px) 56vw, (max-width: 1099px) 30vw, m
 const PERCENT = 100
 const PERCENT_DECIMALS = 2
 
-/** The width of the narrowest centred column of the source that contains the crop. */
-export function columnWidth(source: Size, crop: Region): number {
-  const centre = source.width / 2
-  const reach = Math.max(centre - crop.x, crop.x + crop.width - centre)
-  return Math.ceil(reach) * 2
-}
-
 function percent(ratio: number): string {
   return `${String(Number((ratio * PERCENT).toFixed(PERCENT_DECIMALS)))}%`
 }
 
-/** Where the column sits behind a frame the size of the crop, as CSS percentages. */
-export function columnPlacement(
-  source: Size,
+/** Where a cut of the portrait sits behind a frame the size of the crop, as CSS percentages. */
+export function photoPlacement(
+  cut: Region,
   crop: Region,
 ): { readonly left: string; readonly top: string; readonly width: string } {
-  const column = columnWidth(source, crop)
-  const columnLeft = (source.width - column) / 2
   return {
-    left: percent((columnLeft - crop.x) / crop.width),
-    top: percent(-crop.y / crop.height),
-    width: percent(column / crop.width),
+    left: percent((cut.x - crop.x) / crop.width),
+    top: percent((cut.y - crop.y) / crop.height),
+    width: percent(cut.width / crop.width),
   }
 }

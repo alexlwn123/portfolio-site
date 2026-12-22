@@ -10,37 +10,54 @@ import {
   UNITS_PER_EM,
   WIDE_MIN_WIDTH_PX,
 } from '../lid/placement/artboards'
-import { BADGE_CROP, columnPlacement, columnWidth, PHOTO_SIZES } from './photoCrop'
+import { BADGE_CROP, PHOTO_CUT, PHOTO_SCALES, PHOTO_SIZES, photoPlacement } from './photoCrop'
 
-const PORTRAIT = { width: 946, height: 1154 }
 const FRAME_WIDTH_EM = 21.5
 
 const css = readFileSync(resolve(import.meta.dirname, 'BadgePhoto.module.css'), 'utf8')
+const ASSETS = resolve(import.meta.dirname, '../../assets')
+
+/** The size a PNG says it is, in its first chunk. */
+function pngSize(name: string): { readonly width: number; readonly height: number } {
+  const file = readFileSync(resolve(ASSETS, name))
+  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) }
+}
 
 describe('the badge photo’s crop', () => {
   it('keeps the frame’s own shape: 1 to 0.72', () => {
     expect(BADGE_CROP.height / BADGE_CROP.width).toBeCloseTo(0.72)
   })
 
-  it('trims the portrait to the narrowest centred column that holds the crop', () => {
-    const column = columnWidth(PORTRAIT, BADGE_CROP)
-    const left = (PORTRAIT.width - column) / 2
+  it('is cut from inside the portrait, and holds all the frame shows with little to spare', () => {
+    const portrait = pngSize('alex-lewin.png')
+    const right = PHOTO_CUT.x + PHOTO_CUT.width
+    const bottom = PHOTO_CUT.y + PHOTO_CUT.height
 
-    expect(column).toBe(424)
-    expect(left).toBeLessThanOrEqual(BADGE_CROP.x)
-    expect(left + column).toBeGreaterThanOrEqual(BADGE_CROP.x + BADGE_CROP.width)
+    expect(PHOTO_CUT.x).toBeLessThan(BADGE_CROP.x)
+    expect(PHOTO_CUT.y).toBeLessThan(BADGE_CROP.y)
+    expect(right).toBeGreaterThanOrEqual(BADGE_CROP.x + BADGE_CROP.width)
+    expect(bottom).toBeGreaterThan(BADGE_CROP.y + BADGE_CROP.height)
+    expect(right).toBeLessThanOrEqual(portrait.width)
+    expect(bottom).toBeLessThanOrEqual(portrait.height)
+    expect(PHOTO_CUT.width * PHOTO_CUT.height).toBeLessThan(
+      BADGE_CROP.width * BADGE_CROP.height * 1.05,
+    )
   })
 
-  it('handles a crop that sits left of centre', () => {
-    expect(
-      columnWidth({ width: 1000, height: 500 }, { x: 100, y: 0, width: 300, height: 200 }),
-    ).toBe(800)
+  it('is the file the page hands to the pipeline, and comes out whole at every scale', () => {
+    const { width, height } = PHOTO_CUT
+
+    expect(pngSize('alex-lewin-badge.png')).toEqual({ width, height })
+    for (const scale of PHOTO_SCALES) {
+      expect(Number.isInteger(width * scale)).toBe(true)
+      expect(Number.isInteger(height * scale)).toBe(true)
+    }
   })
 
-  it('slides the column behind the frame by the amounts the stylesheet uses', () => {
-    const { left, top, width } = columnPlacement(PORTRAIT, BADGE_CROP)
+  it('sets the cut behind the frame by the amounts the stylesheet uses', () => {
+    const { left, top, width } = photoPlacement(PHOTO_CUT, BADGE_CROP)
 
-    expect({ left, top, width }).toEqual({ left: '-0.95%', top: '-106.22%', width: '100.95%' })
+    expect({ left, top, width }).toEqual({ left: '-0.95%', top: '-1.06%', width: '100.95%' })
     expect(css).toContain(`left: ${left};`)
     expect(css).toContain(`top: ${top};`)
     expect(css).toContain(`width: ${width};`)

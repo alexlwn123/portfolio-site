@@ -1,8 +1,8 @@
 /*
- * The badge photo, printed in three inks. The image is a tall centred column
- * of the portrait (see photoCrop.ts): the frame shows one band of it, and the
- * left, top and width below slide that band into view. photoCrop.test.ts
- * checks them against the crop.
+ * The badge photo, printed in three inks. The image is cut a few pixels wider
+ * and taller than the frame shows (see photoCrop.ts), and the left, top and
+ * width below set it behind the frame. photoCrop.test.ts checks them against
+ * the crop.
  */
 .photo {
   position: relative;
@@ -14,7 +14,7 @@
 /* The gradient map is the #lid-tritone filter in SharedDefs. */
 .image {
   position: absolute;
-  top: -106.22%;
+  top: -1.06%;
   left: -0.95%;
   display: block;
   width: 100.95%;
