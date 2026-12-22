@@ -66,7 +66,7 @@ const MARKUP = `
             </h1>
             ${LANYARD}
             <div data-sticker="badge">
-              <div data-badge-card><img alt="" src="photo.jpg"><nav><a href="/cv/#wins">Winner</a></nav></div>
+              <div data-badge-card><ul data-foil></ul><img alt="" src="photo.jpg"><nav><a href="/cv/#wins">Winner</a></nav></div>
             </div>
           </div>
         </div>
@@ -250,19 +250,17 @@ export function seen(element: Element, onScreen: boolean, at: Partial<Sighting> 
   return { element, showing: onScreen, onScreen, left: 0, top: 0, ...at }
 }
 
-/** The two watchers of the screen, each holding what it was asked to watch and whom to tell. */
+/** The watchers of the screen, each holding what it was asked to watch and whom to tell. */
 function fakeWatchers() {
-  let report: ScreenReport = () => undefined
-  let watched: readonly Element[] = []
+  let watches: readonly { readonly element: Element; readonly report: ScreenReport }[] = []
   let sight: SightReport = () => undefined
   let sighted: readonly Element[] = []
 
   return {
     onScreen: (callback: ScreenReport) => {
-      report = callback
       return {
         watch: (element: Element) => {
-          watched = [...watched, element]
+          watches = [...watches, { element, report: callback }]
         },
       }
     },
@@ -278,9 +276,11 @@ function fakeWatchers() {
       }
     },
     report: (element: Element, onScreen: boolean) => {
-      report(element, onScreen)
+      for (const { report } of watches.filter((watch) => watch.element === element)) {
+        report(element, onScreen)
+      }
     },
-    watched: () => watched,
+    watched: (): readonly Element[] => watches.map(({ element }) => element),
     sight: (batch: readonly Sighting[]) => {
       sight(batch)
     },

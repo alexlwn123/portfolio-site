@@ -20,12 +20,14 @@ interface CueProps {
  * quiet one points on.
  */
 export function Cue({ text, quiet = false }: CueProps): ReactElement {
-  const Arrow = quiet ? ArrowRight : ArrowDown
-
   return (
     <span className={cx(voice.marker, styles.cue, quiet && styles.quiet)}>
       {text}
-      <Arrow className={styles.arrow} />
+      {quiet ? (
+        <ArrowRight className={styles.arrow} />
+      ) : (
+        <ArrowDown className={styles.arrow} loops />
+      )}
     </span>
   )
 }

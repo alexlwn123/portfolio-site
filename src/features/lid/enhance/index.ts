@@ -3,6 +3,7 @@ import { installBadge } from './badgeDom'
 import { installDrag } from './dragDom'
 import type { Env } from './env'
 import { installLight } from './lightDom'
+import { installLoops } from './loopsDom'
 import { installPeel } from './peelDom'
 import { installSound } from './soundDom'
 import { createTicker } from './ticker'
@@ -13,7 +14,8 @@ import { installTilt } from './tiltDom'
  * follows the pointer or a tilted phone, stickers that can be picked up,
  * thrown and peeled back, a badge that hangs, swings and stretches its
  * lanyard, and three quiet sounds. It also sticks the pile down as it
- * scrolls into view, and presses on each section's stickers as they do.
+ * scrolls into view, presses on each section's stickers as they do, and
+ * rests what loops for ever while it is off the screen.
  * Without the script the page is the static page it always was.
  */
 
@@ -35,6 +37,7 @@ export function enhanceLid(doc: Document, env: Env): boolean {
   const peel = installPeel(lid, env, ticker, { onPeel: sound.crackle })
   installDrag(lid, env, ticker, { onLift: peel.close, onDrop: sound.slap })
   installArrivals(doc, lid, env, { onLand: sound.slap })
+  installLoops(doc, env)
   lid.setAttribute('data-enhanced', '')
   return true
 }

@@ -39,6 +39,17 @@ a:hover {
   border-radius: var(--radius-sm);
 }
 
+/*
+ * What loops for ever rests while it is off the screen. Only the home page's
+ * script says so (src/features/lid/enhance/loopsDom.ts), and it goes on from
+ * where it stopped. It is important because the animation shorthand of
+ * whatever is resting would set it running again.
+ */
+[data-loops='resting'],
+[data-loops='resting'] * {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

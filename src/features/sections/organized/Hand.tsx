@@ -116,6 +116,7 @@ export function Hand({ stamp }: HandProps): ReactElement {
       role="img"
       aria-label={organizedCopy.hand(lettered)}
       focusable="false"
+      data-loops=""
     >
       <defs>
         <Shape id={shape} />

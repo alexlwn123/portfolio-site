@@ -38,7 +38,7 @@ function Chin(): ReactElement {
 /** A chunky desktop computer with a foil case: the name is what is on its screen. */
 export function FiniteComputer({ id, lines }: DrawingProps): ReactElement {
   return (
-    <DieCut id={id} viewBox="0 0 300 266">
+    <DieCut id={id} viewBox="0 0 300 266" loops>
       <Stand />
       <rect
         className={paint.inkLine}

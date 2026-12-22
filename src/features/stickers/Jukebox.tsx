@@ -17,7 +17,7 @@ const BARS = ['first', 'second', 'third', 'fourth', 'fifth'] as const
 export function Jukebox({ name, lines }: JukeboxProps): ReactElement {
   return (
     <Vinyl className={styles.case} tone="ink">
-      <span className={styles.equaliser} aria-hidden="true">
+      <span className={styles.equaliser} aria-hidden="true" data-loops="">
         {BARS.map((bar) => (
           <span key={bar} className={styles.bar} />
         ))}

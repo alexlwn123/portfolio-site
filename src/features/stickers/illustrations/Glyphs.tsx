@@ -36,14 +36,20 @@ export function ArrowRight({ className }: GlyphProps): ReactElement {
   )
 }
 
+interface ArrowDownProps extends GlyphProps {
+  /** True where the arrow nods for ever, so that it can rest while it is off the screen. */
+  readonly loops?: boolean
+}
+
 /** Drawn with a marker, a little off the vertical. */
-export function ArrowDown({ className }: GlyphProps): ReactElement {
+export function ArrowDown({ className, loops = false }: ArrowDownProps): ReactElement {
   return (
     <svg
       className={cx(styles.glyph, styles.stroked, className)}
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
+      data-loops={loops ? '' : undefined}
     >
       <path d="M12.5 3q-1.5 8-.5 17M5.5 13.5l6.5 6.5 6-7" strokeWidth="2.8" />
     </svg>
