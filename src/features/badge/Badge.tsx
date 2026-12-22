@@ -78,7 +78,7 @@ function Card(props: CardProps): ReactElement {
 
   return (
     <div className={styles.card}>
-      <ul className={cx(voice.label, foil.foil, styles.roles)} role="list">
+      <ul className={cx(voice.label, foil.foil, styles.roles)} role="list" data-foil="">
         {roles.map((role) => (
           <li key={role}>{role}</li>
         ))}

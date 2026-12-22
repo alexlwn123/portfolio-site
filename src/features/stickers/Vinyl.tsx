@@ -37,5 +37,10 @@ export function Vinyl({
     peel === 'topLeft' && styles.peelTopLeft,
     className,
   )
-  return createElement(as, { className: classes }, children)
+  // On the lid the script turns foil itself: see lightDom.ts.
+  return createElement(
+    as,
+    { className: classes, 'data-foil': holographic ? '' : undefined },
+    children,
+  )
 }

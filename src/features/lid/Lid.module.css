@@ -16,8 +16,9 @@
    * The lamp: the one light the whole lid is lit by, across and down, from 0
    * to 1. It rests here, where the mockup started it, and geometry/foil.ts
    * holds the same two numbers. The page's script moves --lamp-x and --lamp-y
-   * and nothing else. Shadows, peeling corners and foil all follow from them,
-   * in the stylesheets of the things themselves.
+   * and nothing else here. Shadows and peeling corners follow from them, in
+   * the stylesheets of the things themselves, and the script turns the foil by
+   * the same lamp.
    */
   --lamp-rest-x: 0.35;
   --lamp-rest-y: 0.3;

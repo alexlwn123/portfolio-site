@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { fakeEnv, lidFixture, type LidFixture, pointer } from '../../../test/lidFixture'
 import { installLight } from './lightDom'
+import { DRIFT_INTERVAL_MS } from './lightLoop'
 import { createTicker } from './ticker'
 
 let fixture: LidFixture
@@ -131,6 +132,39 @@ describe('lighting the lid', () => {
     expect(foil).toHaveAttribute('gradientTransform', 'translate(130 0) rotate(20 240 140)')
     expect(glow).toHaveAttribute('cx', '480')
     expect(glow).toHaveAttribute('cy', '300')
+  })
+
+  it('turns each piece of CSS foil by itself, between the times the lid is written', () => {
+    const env = fakeEnv()
+    installLight(fixture.lid, env, createTicker(env.frames))
+    const roles = fixture.sticker('badge').querySelector<HTMLElement>('[data-foil]')
+    env.report(fixture.sticker('badge'), true)
+    env.frames.flush(600)
+    const onLid = lampOf(fixture.lid)
+
+    const seen = [1, 2, 3].map(() => {
+      env.timers.fire()
+      env.frames.step(env.frames.now() + DRIFT_INTERVAL_MS)
+      return roles?.style.getPropertyValue('--lx')
+    })
+
+    expect(new Set(seen).size).toBe(seen.length)
+    expect(lampOf(fixture.lid)).toEqual(onLid)
+  })
+
+  it('leaves CSS foil alone while its sticker is off screen, and catches it up after', () => {
+    const env = fakeEnv()
+    installLight(fixture.lid, env, createTicker(env.frames))
+    const roles = fixture.sticker('badge').querySelector<HTMLElement>('[data-foil]')
+    env.report(fixture.sticker('cv'), true)
+
+    pointer(fixture.lid, 'pointermove', { x: 800, y: 450 })
+    env.frames.flush(600)
+    expect(roles?.getAttribute('style')).toBeNull()
+
+    env.report(fixture.sticker('badge'), true)
+    expect(roles?.style.getPropertyValue('--lx')).toBe('0.8')
+    expect(roles?.style.getPropertyValue('--ly')).toBe('0.25')
   })
 
   it('leaves the SVG foil alone while nothing cut from it is on screen, and catches it up after', () => {

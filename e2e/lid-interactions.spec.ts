@@ -237,6 +237,38 @@ test.describe('one lamp for the whole lid', () => {
     expect(after.frames - before.frames).toBeLessThan(40)
   })
 
+  test('the drifting lamp turns the foil a little at a time, and the lid now and then', async ({
+    page,
+  }) => {
+    await openLivelyLid(page, 1280)
+    const WATCH_MS = 4000
+
+    const writes = await page.evaluate(async (watchMs) => {
+      const timesWritten = (element: Element | null, attribute: string): (() => number) => {
+        const seen = new Set<string | null>()
+        if (element) {
+          new MutationObserver(() => {
+            seen.add(element.getAttribute(attribute))
+          }).observe(element, { attributeFilter: [attribute] })
+        }
+        return () => seen.size
+      }
+      const lid = timesWritten(document.querySelector('[data-lid]'), 'style')
+      const css = timesWritten(
+        document.querySelector('[data-sticker="badge"] [data-foil]'),
+        'style',
+      )
+      const svg = timesWritten(document.getElementById('lid-foil'), 'gradientTransform')
+      await new Promise((done) => setTimeout(done, watchMs))
+      return { lid: lid(), css: css(), svg: svg() }
+    }, WATCH_MS)
+
+    // Shadows shift by half a pixel in a second. The foil's stripes would be seen to jump.
+    expect(writes.lid).toBeLessThanOrEqual(WATCH_MS / 1000)
+    expect(writes.css).toBeGreaterThan(WATCH_MS / 500)
+    expect(writes.svg).toBeGreaterThan(WATCH_MS / 500)
+  })
+
   test('reduced motion leaves no running animations and peel still toggles', async ({ page }) => {
     await countWork(page)
     await openLid(page, 728)

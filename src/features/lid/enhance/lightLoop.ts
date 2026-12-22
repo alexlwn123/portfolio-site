@@ -3,6 +3,7 @@ import {
   driftAt,
   LAMP_REST,
   lampValue,
+  lidMayWait,
   type Point,
   stepLamp,
 } from './lightMath'
@@ -15,6 +16,12 @@ import type { Task, Ticker, Timers } from './ticker'
  * With nothing to follow it drifts, so slowly that it needs a frame only a
  * few times a second: one frame, then a rest on a timer. Off screen it does
  * nothing at all. Under reduced motion this loop is never made.
+ *
+ * It lights two things. Foil shows the smallest step of the lamp, so it is
+ * turned at every one. The lid is what every other sticker on screen reads
+ * its shadow from, so writing it has the browser draw them all again. While
+ * the lamp drifts, that waits until a shadow would have moved by about half a
+ * pixel, which takes a second or more. Shadows ease from one place to the next.
  */
 
 /** How long the drifting lamp rests between frames. */
@@ -23,7 +30,9 @@ export const DRIFT_INTERVAL_MS = 200
 export interface LightLoopDeps {
   readonly ticker: Ticker
   readonly timers: Timers
-  /** Puts the lamp into the page. Called only when it has moved by something that shows. */
+  /** Turns the foil to the lamp. Called only when it has moved by something that shows. */
+  readonly turn: (lamp: Point) => void
+  /** Puts the lamp on the lid. The same, but only now and then while the lamp drifts. */
   readonly write: (lamp: Point) => void
 }
 
@@ -48,8 +57,8 @@ interface Model {
   readonly settled: boolean
   /** The timer a drifting lamp is resting on, if it is. */
   readonly nap: number | null
-  /** The lamp as it was last put into the page. */
-  readonly written: string
+  /** The lamp as it was last put on the lid. */
+  readonly onLid: Point
   /** When the lamp last moved, by the frame clock. Null when that says nothing. */
   readonly steppedAt: number | null
 }
@@ -61,12 +70,13 @@ const AT_REST: Model = Object.freeze({
   visible: false,
   settled: true,
   nap: null,
-  written: asWritten(LAMP_REST),
+  onLid: LAMP_REST,
   steppedAt: null,
 })
 
-function asWritten({ x, y }: Point): string {
-  return `${lampValue(x)} ${lampValue(y)}`
+/** Says whether two places of the lamp come out the same in the page. */
+function looksTheSame(one: Point, other: Point): boolean {
+  return lampValue(one.x) === lampValue(other.x) && lampValue(one.y) === lampValue(other.y)
 }
 
 interface Context {
@@ -86,7 +96,7 @@ function advance(model: Model, dtMs: number, nowMs: number): Model {
   const { at, settled } = model.drifting
     ? stepLamp(model.lamp, driftAt(nowMs), sinceMs, DRIFT_CAUGHT_WITHIN)
     : stepLamp(model.lamp, model.target, sinceMs)
-  return { ...model, lamp: at, settled, written: asWritten(at), steppedAt: nowMs }
+  return { ...model, lamp: at, settled, steppedAt: nowMs }
 }
 
 /** Ends a rest, if the lamp is on one. */
@@ -108,10 +118,10 @@ function wake(context: Context): void {
   }
 }
 
-/** One frame: the lamp moves, is written if that shows, and rests if it has caught its drift. */
+/** One frame: the lamp moves, lights what shows it, and rests if it has caught its drift. */
 function frame(
   context: Context,
-  write: LightLoopDeps['write'],
+  { turn, write }: Pick<LightLoopDeps, 'turn' | 'write'>,
   dtMs: number,
   nowMs: number,
 ): boolean {
@@ -124,9 +134,13 @@ function frame(
         wake(context)
       }, DRIFT_INTERVAL_MS)
     : null
-  model.set({ ...next, nap })
-  if (next.written !== before.written) {
-    write(next.lamp)
+  const onLid = rests && lidMayWait(next.lamp, before.onLid) ? before.onLid : next.lamp
+  model.set({ ...next, nap, onLid })
+  if (!looksTheSame(next.lamp, before.lamp)) {
+    turn(next.lamp)
+  }
+  if (!looksTheSame(onLid, before.onLid)) {
+    write(onLid)
   }
   return !next.settled
 }
@@ -154,13 +168,13 @@ function show(context: Context, visible: boolean): void {
   ticker.drop(task)
 }
 
-export function createLightLoop({ ticker, timers, write }: LightLoopDeps): LightLoop {
+export function createLightLoop({ ticker, timers, turn, write }: LightLoopDeps): LightLoop {
   const model = createStore(AT_REST)
   const context: Context = {
     model,
     ticker,
     timers,
-    task: { update: (dtMs, nowMs) => frame(context, write, dtMs, nowMs) },
+    task: { update: (dtMs, nowMs) => frame(context, { turn, write }, dtMs, nowMs) },
   }
 
   return {

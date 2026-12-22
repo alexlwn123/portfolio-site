@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createLightLoop, DRIFT_INTERVAL_MS } from './lightLoop'
-import { LAMP_REST, type Point } from './lightMath'
+import { LAMP_REST, LID_LAG, type Point } from './lightMath'
 import { fakeFrames, fakeTimers } from '../../../test/fakeClock'
 import { createTicker } from './ticker'
 
@@ -9,14 +9,24 @@ function setUp() {
   const frames = fakeFrames()
   const timers = fakeTimers()
   let written: readonly Point[] = []
+  let turned: readonly Point[] = []
   const loop = createLightLoop({
     ticker: createTicker(frames),
     timers,
+    turn: (lamp) => {
+      turned = [...turned, lamp]
+    },
     write: (lamp) => {
       written = [...written, lamp]
     },
   })
-  return { frames, timers, loop, written: () => written }
+  const rest = (times: number): void => {
+    for (let count = 0; count < times; count += 1) {
+      timers.fire()
+      frames.step(frames.now() + DRIFT_INTERVAL_MS)
+    }
+  }
+  return { frames, timers, loop, rest, written: () => written, turned: () => turned }
 }
 
 describe('the light loop', () => {
@@ -142,6 +152,63 @@ describe('the light loop', () => {
     expect(frames.pending()).toBe(0)
     expect(timers.pending()).toBe(1)
     expect(written().length).toBeLessThan(600)
+  })
+
+  it('turns the foil at every step of the drift, and lets the lid fall a little behind', () => {
+    const { frames, loop, rest, written, turned } = setUp()
+    const SECONDS = 60
+    const STEPS_A_SECOND = 1000 / DRIFT_INTERVAL_MS
+
+    loop.show(true)
+    loop.drift()
+    frames.flush(600)
+    const [onLid, onFoil] = [written().length, turned().length]
+    const behind = Array.from({ length: SECONDS * STEPS_A_SECOND }, () => {
+      rest(1)
+      const [lid, foil] = [written().at(-1) ?? LAMP_REST, turned().at(-1) ?? LAMP_REST]
+      return Math.hypot(lid.x - foil.x, lid.y - foil.y)
+    })
+
+    expect(Math.max(...behind)).toBeLessThan(LID_LAG)
+    expect(turned().length - onFoil).toBeGreaterThan(SECONDS * STEPS_A_SECOND * 0.9)
+    expect(written().length - onLid).toBeGreaterThan(SECONDS / 4)
+    expect(written().length - onLid).toBeLessThanOrEqual(SECONDS)
+  })
+
+  it('puts the lamp on the lid at once after a long rest, as when a tab is come back to', () => {
+    const { frames, timers, loop, rest, written, turned } = setUp()
+
+    loop.show(true)
+    loop.drift()
+    frames.flush(600)
+    for (const awayMs of [20_000, 9_000, 33_000, 14_000]) {
+      rest(2)
+      timers.fire()
+      frames.step(frames.now() + awayMs)
+
+      expect(written().at(-1)).toEqual(turned().at(-1))
+    }
+  })
+
+  it('puts every step on the lid while it follows, and while it eases back to its drift', () => {
+    const { frames, loop, rest, written, turned } = setUp()
+
+    loop.show(true)
+    loop.drift()
+    frames.flush(600)
+    rest(2)
+    const [onLid, onFoil] = [written().length, turned().length]
+    loop.follow({ x: 0.9, y: 0.9 })
+    frames.flush(600)
+    expect(written().slice(onLid)).toEqual(turned().slice(onFoil))
+    expect(written().at(-1)).toEqual({ x: 0.9, y: 0.9 })
+
+    const followed = written().length
+    loop.drift()
+    const ran = frames.flush(600)
+    // All but the last of them, which is the first step of the drift.
+    expect(ran).toBeGreaterThan(5)
+    expect(written().length - followed).toBeGreaterThanOrEqual(ran - 1)
   })
 
   it('catches the drift up and rests, where easing after it would trail it for ever', () => {
