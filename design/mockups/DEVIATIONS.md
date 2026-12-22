@@ -145,8 +145,9 @@ Each word is given its length from a table of the label face's widths
   the flap has zero size and is never drawn. The lid matches the render: the corner is cut, and
   the cut grows on hover and on focus.
 - **The photo is the same crop, sharper.** The mockup carried a 300px JPEG. The lid cuts the same
-  rectangle from `src/assets/alex-lewin.png` through Astro's image pipeline (AVIF 9 to 21 kB, WebP
-  16 to 36 kB) and tints it with the same SVG filter and halftone.
+  rectangle from `src/assets/alex-lewin.png` (since 2026-12-21 it is kept as a file of its own,
+  `alex-lewin-badge.png`, pixel for pixel) through Astro's image pipeline (AVIF 3 to 7 kB, WebP 5 to
+  11 kB) and tints it with the same SVG filter and halftone.
 - **The sixteenth tally mark is full height.** The marks are generated from the count. The first
   fifteen are the mockup's strokes exactly; the mockup's last one was 6 units shorter.
 - **Links.** The mockup's count stickers and ribbons pointed at anchors on a page that did not
@@ -323,7 +324,7 @@ Three things changed in the markup, and none of them shows:
 
 | Behaviour | What it does | Where it is decided |
 | --------- | ------------ | ------------------- |
-| One lamp | The script writes two custom properties on the lid, `--lamp-x` and `--lamp-y`, and nothing else on the lid. Every sticker's shadow falls away from the lamp and lengthens with distance, the silver flap of a peeling corner catches it, and the foil turns with it. The pointer moves the lamp. With no pointer it drifts. | `lightMath.ts`, `lightLoop.ts`, `lightDom.ts`, and the stylesheets of the stickers |
+| One lamp | The script writes two custom properties on the lid, `--lamp-x` and `--lamp-y`, and nothing else on the lid. Every sticker's shadow falls away from the lamp and lengthens with distance, the silver flap of a peeling corner catches it, and the foil turns with it (the script turns that itself: see "The light"). The pointer moves the lamp. With no pointer it drifts. | `lightMath.ts`, `lightLoop.ts`, `lightDom.ts`, and the stylesheets of the stickers |
 | Tilt | On a touch screen that reports its orientation, a "TILT ME" sticker asks for motion and then a tilted phone moves the same lamp. | `tilt.ts`, `tiltDom.ts` |
 | Pick up, throw, re-stick | With a mouse or a pen a sticker can be picked up. It hangs from where it was pinched, swings as it is carried, keeps half its speed when let go, bounces off the lid's edges and sticks with a squash. "TIDY THE LID" puts everything back. | `dragMachine.ts`, `dragDom.ts`, `resetControl.ts` |
 | Peel to reveal | Each of the seven stickers peels back to show the note under it: by its corner (a button), by dragging the corner past halfway, or with the arrow keys on the corner. One is open at a time. | `peelMachine.ts`, `peelDom.ts`, `src/features/lid/notes.ts` |
@@ -337,13 +338,16 @@ Three things changed in the markup, and none of them shows:
   and a mistake in it kept the flap from ever showing (see "What else differs"). It is drawn now, on
   the hello tag, the bumper and the foil win, but only while the corner is lifting under the pointer
   or the keyboard, and only with the script running: at rest the corner is the plain cut it was.
-- **The SVG foil is the one exception to "two properties".** The gradient of the name and the hex
-  badge, and the name's hot spot, are SVG attributes, which a stylesheet cannot set in every
-  browser. The script writes those three attributes from the same lamp.
+- **Foil is the one exception to "two properties".** The gradient of the name and the hex badge, and
+  the name's hot spot, are SVG attributes, which a stylesheet cannot set in every browser. The
+  script writes those three attributes from the same lamp. Since 2026-12-21 it also gives the CSS
+  foil (the badge's roles and the foil win) the lamp directly, as `--lx` and `--ly`.
 - **Only what is on screen is lit.** A sticker follows the lamp while it carries `data-lit`, which
   an IntersectionObserver sets. Off-screen stickers keep the resting light and do not repaint.
 - **The drift is slow and cheap.** The lamp wanders 0.15 either side of its resting place over 47
-  and 61 seconds. It takes one frame every 200ms, not sixty a second.
+  and 61 seconds. It takes one frame every 200ms, not sixty a second. Foil is turned at each of
+  those frames. The lid, which every shadow on screen is redrawn for, is written only once a shadow
+  would have moved by about half a pixel: once a second at the most.
 - **When it stops.** The loop asks for no frame once the lamp has settled on the pointer, none
   while the lid is off screen, and it is never started under reduced motion.
 
@@ -1055,6 +1059,31 @@ lines on the tour shirt, and its recording is still linked from there. On a lapt
 the shirt is the sign, the stamp card and the press, spread down to the hem as before. On a tablet
 the sign now shares the first row with the stamp card, as it does on a laptop, so the card has
 three stamps to a row there instead of five. A phone has one column, as before.
+
+### Lighter, and drawn the same
+
+Since 2026-12-21, at the owner's request, the site sends less and does less while nothing is being
+touched. It is meant to look exactly as it did, so what was measured and left alone is here too.
+
+- **What loops for ever rests off the screen.** The cue's arrow, the jukebox's bars, the cursor, the
+  hand and the "on air" sign are marked `data-loops`, and the script pauses each while it is out of
+  sight (`loopsDom.ts`). Each goes on from where it stopped. One left running anywhere on the page
+  had the browser drawing sixty frames a second for as long as the page was open.
+- **The drifting lamp is put on the lid once a second at the most**, where it was five times. The
+  lid waits until a shadow would have moved by about half a pixel, and shadows ease there. Foil is
+  still turned five times a second: its stripes would be seen to jump at anything slower.
+- **Two of the three fonts are cut down** to the characters the site prints, with the whole font
+  behind each. Permanent Marker is not: the subsetter drops its kerning, and the handwriting then
+  sets wider and wraps elsewhere.
+- **The badge's photo is cut before it is compressed**, where the whole picture used to be sent and
+  most of it hidden.
+- **Class names are five characters long** in the published site. The dev server keeps the long ones.
+- **Browsers keep what is under `/_astro/` for a year**, since a file that changes there changes its
+  name.
+
+Tried and not done, because each was seen or was slower: `content-visibility` on the sections (a
+link to one lands thousands of pixels away from it), shadows without their transition (six times the
+work), and narrower ranges for the body font's axes (it moves the text).
 
 ### What could not be checked here
 

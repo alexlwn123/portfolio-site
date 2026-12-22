@@ -31,6 +31,13 @@ const SETTLED_WITHIN = 0.0015
  */
 export const DRIFT_CAUGHT_WITHIN = 0.012
 
+/**
+ * How far the lamp may drift from where the lid last had it before the lid is
+ * written again: about half a pixel of shadow. At its fastest the drift takes
+ * a second to go that far.
+ */
+export const LID_LAG = 0.025
+
 /** The idle lamp wanders this far either side of its resting place. */
 const DRIFT_REACH = 0.15
 /** How long one sweep across and one sweep down take. They never line up. */
@@ -65,6 +72,11 @@ export function stepLamp(at: Point, target: Point, dtMs: number, within = SETTLE
   return length(subtract(target, next)) <= within
     ? { at: target, settled: true }
     : { at: next, settled: false }
+}
+
+/** Says whether a drifting lamp is still so near to where the lid has it that no shadow shows it. */
+export function lidMayWait(lamp: Point, onLid: Point): boolean {
+  return length(subtract(lamp, onLid)) < LID_LAG
 }
 
 /** Where the idle lamp is at a given time: a slow loop round its resting place. */

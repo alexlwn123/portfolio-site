@@ -35,7 +35,9 @@ export function OnAirSticker({ show }: OnAirStickerProps): ReactElement {
     >
       <Stuck className={styles.box}>
         <Vinyl as="div" tone="ink" className={styles.case}>
-          <p className={cx(voice.display, styles.sign)}>{talksCopy.onAir.sign}</p>
+          <p className={cx(voice.display, styles.sign)} data-loops="">
+            {talksCopy.onAir.sign}
+          </p>
           <h3 id={titleId} className={cx(voice.display, styles.show)}>
             {show.title}
           </h3>

@@ -1,0 +1,35 @@
+/*
+ * The site's three typefaces. The packages declare each one whole. The rules
+ * under them declare two of them again, cut down to the characters the site
+ * prints (see fontSubset.ts, and why Permanent Marker is left whole), and
+ * where two rules of one face cover a character the later rule wins. So the
+ * order here matters: a page fetches the cut fonts, and the whole ones behind
+ * them only for a character they leave out.
+ *
+ * `pnpm fonts` makes the cut fonts. fontSubset.test.ts checks them, and the
+ * ranges below, against the characters they were cut to.
+ */
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource/bowlby-one/latin-400.css';
+@import '@fontsource/permanent-marker/latin-400.css';
+
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url('./fonts/bricolage-grotesque.woff2') format('woff2-variations');
+  unicode-range:
+    U+20-7E, U+A0, U+B7, U+D3, U+D7, U+DC, U+F3, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: 'Bowlby One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./fonts/bowlby-one.woff2') format('woff2');
+  unicode-range:
+    U+20-7E, U+A0, U+B7, U+D3, U+D7, U+DC, U+F3, U+FC, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}

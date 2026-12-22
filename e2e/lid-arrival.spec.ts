@@ -299,9 +299,10 @@ test.describe('the pile arriving', () => {
         { timeout: LANDED_MS },
       )
       .toEqual([])
-    // The marks are taken off again: no attribute and no style is left behind.
+    // The marks are taken off again: no attribute and no style is left behind. (Foil keeps its lamp.)
     await expect(page.locator('[data-lid-pile] [data-land="slap"]')).toHaveCount(0)
-    expect(await page.locator('[data-lid-pile] [style]').evaluateAll((left) => left.length)).toBe(0)
+    const styled = page.locator('[data-lid-pile] [style]:not([data-foil])')
+    expect(await styled.evaluateAll((left) => left.length)).toBe(0)
   })
 
   test('a sticker that has landed stays landed', async ({ page }) => {

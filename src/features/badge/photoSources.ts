@@ -1,7 +1,7 @@
-import { BADGE_CROP, columnWidth, PHOTO_SCALES, PHOTO_SIZES, type Size } from './photoCrop'
+import { PHOTO_SCALES, PHOTO_SIZES, type Size } from './photoCrop'
 
 /*
- * Turns the portrait into the files the badge needs, through whatever image
+ * Turns the badge's photo into the files the badge needs, through whatever image
  * pipeline it is handed. The page passes Astro's getImage. Nothing here
  * imports Astro, so this is plain code that the unit tests can run.
  */
@@ -14,12 +14,11 @@ type Format = 'avif' | 'webp'
  */
 const QUALITY: Readonly<Record<Format, number>> = { avif: 40, webp: 55 }
 
-/** The one request this module makes of a pipeline: trim to a centred box, in a format. */
+/** The one request this module makes of a pipeline: a size, in a format. */
 export interface PhotoTransform<Source> {
   readonly src: Source
   readonly width: number
   readonly height: number
-  readonly fit: 'cover'
   readonly format: Format
   readonly quality: number
 }
@@ -43,25 +42,21 @@ export interface BadgePhotoImage {
   readonly sizes: string
 }
 
-function columnAt(portrait: Size, scale: number): Size {
-  return {
-    width: Math.round(columnWidth(portrait, BADGE_CROP) * scale),
-    height: Math.round(portrait.height * scale),
-  }
+function sizeAt({ width, height }: Size, scale: number): Size {
+  return { width: Math.round(width * scale), height: Math.round(height * scale) }
 }
 
 async function sourceSet<Source extends Size>(
   transform: TransformImage<Source>,
-  portrait: Source,
+  photo: Source,
   format: Format,
 ): Promise<string> {
   const candidates = await Promise.all(
     PHOTO_SCALES.map(async (scale) => {
-      const size = columnAt(portrait, scale)
+      const size = sizeAt(photo, scale)
       const { src } = await transform({
-        src: portrait,
+        src: photo,
         ...size,
-        fit: 'cover',
         format,
         quality: QUALITY[format],
       })
@@ -74,14 +69,14 @@ async function sourceSet<Source extends Size>(
 /** The badge photo in AVIF and WebP at each published width. */
 export async function resolveBadgePhoto<Source extends Size>(
   transform: TransformImage<Source>,
-  portrait: Source,
+  photo: Source,
 ): Promise<BadgePhotoImage> {
-  const full = columnAt(portrait, 1)
+  const full = sizeAt(photo, 1)
   const [avif, webp, fallback] = await Promise.all([
-    sourceSet(transform, portrait, 'avif'),
-    sourceSet(transform, portrait, 'webp'),
+    sourceSet(transform, photo, 'avif'),
+    sourceSet(transform, photo, 'webp'),
     // The same file as the largest WebP candidate. The pipeline makes it once.
-    transform({ src: portrait, ...full, fit: 'cover', format: 'webp', quality: QUALITY.webp }),
+    transform({ src: photo, ...full, format: 'webp', quality: QUALITY.webp }),
   ])
   return {
     sources: [

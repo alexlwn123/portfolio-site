@@ -226,6 +226,23 @@ describe('/', () => {
     expect(css).toMatch(/scroll-behavior:\s*smooth/)
   })
 
+  it('marks whatever loops for ever, so that its script can rest it off the screen', async () => {
+    const page = await readPage('/')
+    const css = await homeCss()
+    const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*\binfinite\b[^{}]*\}/g)].map(
+      ([, selector = '']) => selector.trim(),
+    )
+    const looping = selectors.flatMap((selector) => [...page.querySelectorAll(selector)])
+    // The badge and its lanyard sway only until the script hangs them on their physics.
+    const unmarked = looping
+      .filter((element) => !element.matches('[data-sticker="badge"], [data-sticker="lanyard"]'))
+      .filter((element) => element.closest('[data-loops]') === null)
+
+    expect(looping.length).toBeGreaterThan(0)
+    expect(unmarked.map(({ outerHTML }) => outerHTML.slice(0, 120))).toEqual([])
+    expect(css).toMatch(/\[data-loops="?resting"?\][^{]*\{animation-play-state:paused!important/)
+  })
+
   it('embeds nothing as a data: URI, in the page or in its stylesheets', async () => {
     const page = await readPage('/')
 

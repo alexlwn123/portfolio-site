@@ -51,6 +51,26 @@ test('the home page is the lid, headed by his name', async ({ page }) => {
   await expect(page.locator('[data-sticker]').first()).toBeVisible()
 })
 
+/** Permanent Marker is served whole. The others have a whole font behind the cut one, for a stray. */
+const FONTS = {
+  '/': ['bowlby-one', 'bricolage-grotesque', 'permanent-marker-latin-400-normal'],
+  '/cv/': ['bricolage-grotesque'],
+} as const
+
+for (const path of PAGES) {
+  test(`${path} fetches the fonts cut for it, and no whole one behind them`, async ({ page }) => {
+    const requests = collectRequests(page)
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForLoadState('networkidle')
+
+    const files = requests()
+      .map((request) => new URL(request.url()).pathname.split('/').at(-1) ?? '')
+      .filter((file) => file.endsWith('.woff2'))
+    expect(files.map((file) => file.split('.')[0]).toSorted()).toEqual(FONTS[path])
+  })
+}
+
 test('home reaches /cv/ through the asset-tag sticker, and the CV leads back', async ({ page }) => {
   await openLid(page, 1440)
   const tag = page.locator('a[data-sticker="cv"]')

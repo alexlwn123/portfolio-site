@@ -1,7 +1,9 @@
 /*
  * Holographic foil in CSS: fine diagonal stripes, a hot spot and a rainbow
  * that slide with the lamp (0 to 1 across and down). --lx and --ly are the
- * lamp as the sticker the foil is on sees it: see Sticker.module.css.
+ * lamp as the sticker the foil is on sees it: see Sticker.module.css. What
+ * wears foil on the lid is marked data-foil, and the script gives it those
+ * two directly, more often than it moves the lid's own lamp (lightDom.ts).
  */
 .foil {
   background:

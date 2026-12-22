@@ -8,6 +8,8 @@ interface DieCutProps {
   /** The sticker this drawing belongs to. Its filter's id is built from it. */
   readonly id: string
   readonly viewBox: string
+  /** True when something inside moves for ever, so that it can rest while it is off the screen. */
+  readonly loops?: boolean
   readonly children: ReactNode
 }
 
@@ -16,11 +18,17 @@ interface DieCutProps {
  * border a die-cut leaves, grown from the drawing's own outline, as the lid's
  * crab is. A drawing: the caller names it.
  */
-export function DieCut({ id, viewBox, children }: DieCutProps): ReactElement {
+export function DieCut({ id, viewBox, loops = false, children }: DieCutProps): ReactElement {
   const border = svgId(id, 'die-cut')
 
   return (
-    <svg className={paint.art} viewBox={viewBox} aria-hidden="true" focusable="false">
+    <svg
+      className={paint.art}
+      viewBox={viewBox}
+      aria-hidden="true"
+      focusable="false"
+      data-loops={loops ? '' : undefined}
+    >
       <defs>
         <filter id={border} x="-12%" y="-12%" width="124%" height="124%">
           <feMorphology in="SourceAlpha" operator="dilate" radius="6" />
