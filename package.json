@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "fonts": "node scripts/subset-fonts.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
@@ -45,6 +46,7 @@
     "jsdom": "31.0.0",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.2",
+    "subset-font": "2.10.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vitest": "5.1.0"

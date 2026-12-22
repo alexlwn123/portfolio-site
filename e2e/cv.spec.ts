@@ -164,9 +164,13 @@ test.describe('/cv/', () => {
     })
     expect(body.size).toBeGreaterThanOrEqual(MIN_BODY_FONT_PX)
     expect(body.family).toContain('Bricolage Grotesque')
-    expect(
-      await page.evaluate(() => document.fonts.check('1rem "Bricolage Grotesque Variable"')),
-    ).toBe(true)
+    // One of its faces, and not all: the whole font stands unused behind the cut one.
+    const loaded = await page.evaluate(() =>
+      [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family),
+    )
+    expect(loaded.map((family) => family.replaceAll('"', ''))).toEqual([
+      'Bricolage Grotesque Variable',
+    ])
   })
 
   test('fits a phone screen without sideways scrolling', async ({ page }) => {
