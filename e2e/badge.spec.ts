@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { labelWidth } from '../src/features/stickers/geometry/labelFace'
 import { STRAP_LETTERING } from '../src/features/stickers/geometry/lanyard'
-import { boxOf, type Box, openLid, openLivelyLid, sticker } from './support'
+import { boxOf, type Box, openLid, openLivelyLid, sticker, styleLeftOn } from './support'
 
 /*
  * The badge on its lanyard, worked by hand in a real browser: picked up,
@@ -57,7 +57,7 @@ for (const width of WIDTHS) {
       await openLivelyLid(page, width)
       await asleep(page)
 
-      expect(await sticker(page, 'badge').getAttribute('style')).toBeNull()
+      expect(await styleLeftOn(sticker(page, 'badge'))).toEqual([])
       expect(await strapPath(page)).toMatch(/^M-?\d+ -?\d+L-?\d+ -?\d+$/)
     })
 

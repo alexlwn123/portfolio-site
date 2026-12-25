@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { content } from '../../../content'
+import { castClass } from '../../stickers/castShadow'
 import { careerPath, type PathMark, type PathStop } from './path'
 import { PathMarks } from './PathMarks'
 
@@ -131,6 +132,23 @@ describe('PathMarks', () => {
 
     expect(screen.getByRole('link')).not.toHaveTextContent('Atlanta BitDevs')
     expect(screen.getByRole('link')).toHaveTextContent('Dec 13, 2023')
+  })
+
+  it('casts the shadow of a plain box from every mark but the ribbon, which is cut to a tail', () => {
+    const casts = path.flatMap(({ marks, year }) => {
+      const { container, unmount } = render(<PathMarks marks={marks} year={year ?? 0} />)
+      const found = [...container.querySelectorAll('li')].map((item) => ({
+        ribbon: item.dataset.mark === 'firstTalk',
+        cut: item.querySelector('a')?.classList.contains(castClass('cut') ?? '') === true,
+      }))
+      unmount()
+      return found
+    })
+
+    expect(casts.some(({ ribbon }) => ribbon)).toBe(true)
+    for (const { ribbon, cut } of casts) {
+      expect(cut).toBe(ribbon)
+    }
   })
 
   it('keeps everything inside a link to phrasing content, with no inline style', () => {

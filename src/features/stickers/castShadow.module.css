@@ -1,0 +1,113 @@
+/*
+ * The shadow under a sticker, on the lid and in a section alike. It falls the
+ * way the sticker says (--cast-x and --cast-y, from the lamp), and is two
+ * shadows: a hard one tight under the edge, and a soft one further off, which
+ * lengthens while the sticker is raised (--raised, 0 or 1).
+ *
+ * It is drawn in one of two ways, and which one matters to a page that is
+ * scrolling. A filter follows any outline: the browser draws the sticker to
+ * one side, blurs a copy and puts the two together, and does it all again for
+ * every tile of the page the sticker is on. A box-shadow is worked out from
+ * four corners. So a sticker that is a plain box (.box) has the second, and
+ * the first is kept for the ones that are cut to a shape (.cut).
+ *
+ * Only the box itself knows its corners. So a boxed sticker's face ends its
+ * own box-shadow with var(--box-cast, 0 0 #0000), and that is the shadow.
+ */
+
+/*
+ * The box's shadow is measured in the sticker's em and drawn by its face,
+ * which may be set in a larger one. As lengths these are worked out where they
+ * are set. A browser that does not know @property works them out on the face.
+ */
+@property --near-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --near-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --far-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --far-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --far-soft {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.cut,
+.box {
+  --cut-cast: drop-shadow(
+      calc(var(--cast-x) * 0.2) calc(var(--cast-y) * 0.2) 0 rgba(var(--shadow-rgb), 0.5)
+    )
+    drop-shadow(
+      calc(var(--cast-x) * (1 + var(--raised, 0) * 1.6))
+        calc(var(--cast-y) * (1 + var(--raised, 0) * 1.6)) calc(0.5em + var(--raised, 0) * 0.5em)
+        rgba(var(--shadow-rgb), calc(0.38 + var(--raised, 0) * 0.04))
+    );
+}
+
+.cut {
+  filter: var(--cut-cast);
+}
+
+/*
+ * The same two shadows. A box-shadow's blur is twice a filter's for the same
+ * softness. The filter's soft shadow is cast by the sticker and its hard
+ * shadow together, so this one falls a little further, by half of that.
+ * A face with an edge drawn outside its box says how wide it is, as --rim.
+ */
+.box {
+  --near-x: calc(var(--cast-x) * 0.2);
+  --near-y: calc(var(--cast-y) * 0.2);
+  --far-x: calc(var(--cast-x) * (1.1 + var(--raised, 0) * 1.6));
+  --far-y: calc(var(--cast-y) * (1.1 + var(--raised, 0) * 1.6));
+  --far-soft: calc(1em + var(--raised, 0) * 1em);
+  --box-cast:
+    var(--near-x) var(--near-y) 0 var(--rim, 0em) rgba(var(--shadow-rgb), 0.5),
+    var(--far-x) var(--far-y) var(--far-soft) var(--rim, 0em)
+      rgba(var(--shadow-rgb), calc(0.38 + var(--raised, 0) * 0.04));
+
+  /* As a filter does, so that what is stacked in the sticker stays in it. */
+  isolation: isolate;
+}
+
+/* The face casts it, so it is the face's that eases. */
+.box :where([data-sticker-face], [data-stuck-face], [data-peel-face]) > * {
+  transition: box-shadow var(--duration-hover);
+}
+
+/* In the hand it follows the pointer exactly, so nothing eases. */
+.box:is([data-carry='held'], [data-carry='thrown'])
+  :where([data-sticker-face], [data-stuck-face], [data-peel-face])
+  > * {
+  transition: none;
+}
+
+/* Peeled back it is no longer a box, and what is under it shows. */
+.box[data-peel] {
+  --box-cast: 0 0 #0000;
+
+  filter: var(--cut-cast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box :where([data-sticker-face], [data-stuck-face], [data-peel-face]) > * {
+    transition: none;
+  }
+}

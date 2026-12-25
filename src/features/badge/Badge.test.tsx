@@ -77,6 +77,16 @@ describe('Badge', () => {
     expect(within(nav).getAllByRole('link')).toHaveLength(6)
   })
 
+  it('lays the glare over the sleeve and not in it, so that sliding it draws nothing else again', () => {
+    const { container } = renderBadge()
+    const glare = container.querySelector('[data-glare]')
+
+    expect(glare).toHaveAttribute('aria-hidden', 'true')
+    expect(glare).toBeEmptyDOMElement()
+    expect(glare?.previousElementSibling).toContainElement(screen.getByRole('img'))
+    expect(glare?.parentElement).not.toContainElement(screen.getByRole('navigation'))
+  })
+
   it('marks the card, sleeve and ribbons together, as what a hand takes hold of', () => {
     const { container } = renderBadge()
     const card = container.querySelector('[data-badge-card]')

@@ -48,6 +48,9 @@
 }
 
 .item[data-mark='filed'] {
+  /* The label's white edge is drawn outside its box, and casts the shadow (castShadow.module.css). */
+  --rim: 0.36em;
+
   flex-basis: 16.5em;
 }
 
@@ -66,6 +69,7 @@
   border: 0.36em solid var(--white);
   border-radius: 1.1em;
   background: var(--c, var(--white));
+  box-shadow: var(--box-cast, 0 0 #0000);
   color: var(--ink);
 }
 
@@ -132,7 +136,7 @@
 .filed {
   border: 0.2em dashed var(--ink);
   border-radius: 0.4em;
-  outline: 0.36em solid var(--white);
+  outline: var(--rim) solid var(--white);
 }
 
 /* A ribbon, cut to a swallowtail at one end. */

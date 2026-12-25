@@ -70,12 +70,26 @@ svg.clip {
  * its upright axis, --tip-y about its top edge) and lifts off the lid by --raise,
  * from 0 to 1: it comes a little closer and its shadow falls further and
  * softer (see .sleeve).
+ *
+ * It swings for some seconds after the page opens, which is when a visitor
+ * starts to scroll. So the card is drawn once and that picture is moved: were
+ * it not, every little change of its size would have it all drawn again.
  */
 [data-hang-moving] > .badge {
+  will-change: transform;
   transform: rotateX(calc(var(--tip-y, 0) * -1deg)) rotateY(calc(var(--tip-x, 0) * 1deg))
     translateZ(calc(var(--raise, 0) * 3em));
 }
 
+.front {
+  position: relative;
+  width: 100%;
+}
+
+/*
+ * The shadow goes by --shade, which is --raise in a few steps: each step has
+ * the browser draw the card, its photo and both shadows again.
+ */
 .sleeve {
   position: relative;
   width: 100%;
@@ -92,9 +106,9 @@ svg.clip {
       calc(var(--cast-x) * 0.2) calc(var(--cast-y) * 0.2) 0 rgba(var(--shadow-rgb), 0.5)
     )
     drop-shadow(
-      calc(var(--cast-x) * (1.8 + var(--raise, 0) * 2.4))
-        calc(var(--cast-y) * (1.8 + var(--raise, 0) * 2.4)) calc(0.9em + var(--raise, 0) * 1.3em)
-        rgba(var(--shadow-rgb), calc(0.45 - var(--raise, 0) * 0.13))
+      calc(var(--cast-x) * (1.8 + var(--shade, 0) * 2.4))
+        calc(var(--cast-y) * (1.8 + var(--shade, 0) * 2.4)) calc(0.9em + var(--shade, 0) * 1.3em)
+        rgba(var(--shadow-rgb), calc(0.45 - var(--shade, 0) * 0.13))
     );
 }
 
@@ -114,11 +128,11 @@ svg.clip {
   content: '';
 }
 
-/* Glare across the plastic. */
-.sleeve::after {
+/* Glare across the plastic, inside the sleeve's edge. */
+.glare {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  inset: 0.15em;
+  border-radius: 1.6em;
   background: linear-gradient(
     105deg,
     transparent 0 18%,
@@ -128,10 +142,16 @@ svg.clip {
     transparent 68%
   );
 
-  /* The glare slides across the plastic as the card turns. */
+  /*
+   * It slides across the plastic as the card turns. It lies over the sleeve
+   * and is no part of it, so that only the glare is drawn again as it does.
+   */
   background-position: calc(var(--tip-x, 0) * -0.5em) 0;
   pointer-events: none;
-  content: '';
+}
+
+[data-hang-moving] .glare {
+  will-change: transform;
 }
 
 .card {

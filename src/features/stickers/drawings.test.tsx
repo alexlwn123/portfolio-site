@@ -58,6 +58,12 @@ describe('every drawing', () => {
 })
 
 describe('DieCutText', () => {
+  it('is marked as something that moves by itself, so its sparks rest while it is off the screen', () => {
+    const { container } = render(<DieCutText id="name" lines={['Alex', 'Lewin']} />)
+
+    expect(container.querySelector('svg')).toHaveAttribute('data-loops', '')
+  })
+
   const LETTERS = ['A', 'l', 'e', 'x', 'L', 'e', 'w', 'i', 'n']
 
   it('sets two lines a letter at a time, each letter a piece of its own', () => {

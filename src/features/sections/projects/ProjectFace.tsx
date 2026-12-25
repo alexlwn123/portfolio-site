@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 
 import { cx } from '../../../lib/classNames'
+import type { Cast } from '../../stickers/castShadow'
 import { HexBadge } from '../../stickers/HexBadge'
 import { ArcadeButton } from '../../stickers/illustrations/ArcadeButton'
 import { Crab } from '../../stickers/illustrations/Crab'
@@ -17,6 +18,13 @@ interface ProjectFaceProps {
   /** An id no other drawing on the page has. Ids inside the drawing are built from it. */
   readonly id: string
   readonly face: Face
+}
+
+/** The faces that are plain boxes, and cast the shadow of one. */
+const BOXES: readonly Face['kind'][] = ['jukebox', 'bumper']
+
+export function castOf({ kind }: Face): Cast {
+  return BOXES.includes(kind) ? 'box' : 'cut'
 }
 
 /**

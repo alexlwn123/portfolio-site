@@ -42,7 +42,7 @@ export function PathTotals({ totals }: PathTotalsProps): ReactElement | null {
           const tone = TONES[kind]
           return (
             <li key={kind} className={styles.item} data-total={kind}>
-              <Stuck href={sectionAnchor(section)}>
+              <Stuck href={sectionAnchor(section)} cast="box">
                 <span className={cx(styles.dot, tone === null ? metal.brushed : toneClass(tone))}>
                   <span className={cx(voice.display, styles.figure)} data-figure="">
                     {count}

@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { pileAnchor } from '../src/features/lid/anchor'
 import { SECTION_IDS, sectionAnchor } from '../src/features/sections/sectionIds'
 import { diffScreenshots } from './pixelDiff'
-import { boxOf, openCover, type Screen } from './support'
+import { boxOf, openCover, type Screen, styleLeftOn, THROUGH_FILTERS } from './support'
 
 /*
  * How the page arrives, when motion is welcome: the cover's name goes on a
@@ -299,10 +299,9 @@ test.describe('the pile arriving', () => {
         { timeout: LANDED_MS },
       )
       .toEqual([])
-    // The marks are taken off again: no attribute and no style is left behind. (Foil keeps its lamp.)
+    // The marks are taken off again: no attribute and no style is left behind, the lamp aside.
     await expect(page.locator('[data-lid-pile] [data-land="slap"]')).toHaveCount(0)
-    const styled = page.locator('[data-lid-pile] [style]:not([data-foil])')
-    expect(await styled.evaluateAll((left) => left.length)).toBe(0)
+    expect(await styleLeftOn(page.locator('[data-lid-pile] [style]'))).toEqual([])
   })
 
   test('a sticker that has landed stays landed', async ({ page }) => {
@@ -492,6 +491,12 @@ test.describe('with motion reduced, or without the script', () => {
       await expect
         .poll(async () => (await plain.locator('[data-lid-pile]').boundingBox())?.y)
         .toBe(0)
+      // Not addStyleTag, which waits for an event that a page without scripts never gives.
+      await plain.evaluate((css) => {
+        const sheet = document.createElement('style')
+        sheet.textContent = css
+        document.head.append(sheet)
+      }, THROUGH_FILTERS)
       return plain
     }
     const still = await openPlain('reduce')

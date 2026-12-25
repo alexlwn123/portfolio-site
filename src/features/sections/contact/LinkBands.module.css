@@ -42,13 +42,15 @@
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0) 0 0.5em,
-      rgba(255, 255, 255, 0.13) 0.5em 0.56em
+      rgba(255, 255, 255, 0) 0 calc(0.5em - var(--feather)),
+      rgba(255, 255, 255, 0.13) 0.5em 0.56em,
+      rgba(255, 255, 255, 0) calc(0.56em + var(--feather))
     ),
     var(--c);
   box-shadow:
     inset 0 0.4em 0 rgba(255, 255, 255, 0.35),
-    inset 0 -0.4em 0 rgba(0, 0, 0, 0.14);
+    inset 0 -0.4em 0 rgba(0, 0, 0, 0.14),
+    var(--box-cast, 0 0 #0000);
   color: var(--ink);
 }
 
@@ -80,7 +82,12 @@
   width: 5.4em;
   border-left: 0.18em dashed rgba(23, 18, 43, 0.7);
   background:
-    repeating-linear-gradient(-58deg, transparent 0 0.6em, rgba(23, 18, 43, 0.5) 0.6em 0.74em),
+    repeating-linear-gradient(
+      -58deg,
+      transparent 0 calc(0.6em - var(--feather)),
+      rgba(23, 18, 43, 0.5) 0.6em calc(0.74em - var(--feather)),
+      transparent 0.74em
+    ),
     rgba(255, 255, 255, 0.72);
 }
 

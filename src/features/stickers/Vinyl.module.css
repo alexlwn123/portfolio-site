@@ -1,14 +1,18 @@
 /*
  * The vinyl skin: a white die-cut edge around a colour, with a gloss on top.
  * The shape is wrapped in :where() so that a sticker's own class can change
- * its padding, corners, edge or surface whichever stylesheet loads last.
+ * its padding, corners, edge or surface whichever stylesheet loads last. A
+ * class that changes the edge ends it with the sticker's shadow, as this does
+ * (castShadow.module.css).
  */
 :where(.vinyl) {
   display: block;
   padding: 0.5em;
   border-radius: 1.5em;
   background: var(--c, var(--white));
-  box-shadow: inset 0 0 0 0.5em var(--white);
+  box-shadow:
+    inset 0 0 0 0.5em var(--white),
+    var(--box-cast, 0 0 #0000);
 }
 
 .vinyl {

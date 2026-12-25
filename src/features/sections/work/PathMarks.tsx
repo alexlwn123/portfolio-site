@@ -158,7 +158,7 @@ export function PathMarks({
     >
       {marks.map((mark) => (
         <li key={mark.kind} className={styles.item} data-mark={mark.kind}>
-          <Stuck href={markAnchor(mark)}>
+          <Stuck href={markAnchor(mark)} cast={mark.kind === 'firstTalk' ? 'cut' : 'box'}>
             <MarkFace mark={mark} />
           </Stuck>
         </li>

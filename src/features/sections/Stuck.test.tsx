@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { castClass } from '../stickers/castShadow'
 import { Stuck } from './Stuck'
 import styles from './Stuck.module.css'
 
@@ -51,6 +52,19 @@ describe('Stuck', () => {
     expect(item.tagName).toBe('LI')
     expect(item).toHaveClass(styles.stuck ?? '', 'tilted')
     expect(item).not.toHaveClass(styles.lifts ?? '')
+  })
+
+  it('casts the shadow of whatever outline it is cut to, unless its face is a plain box', () => {
+    render(
+      <>
+        <Stuck>Emoji</Stuck>
+        <Stuck cast="box">Asset tag</Stuck>
+      </>,
+    )
+
+    expect(screen.getByText('Emoji')).toHaveClass(castClass('cut') ?? '')
+    expect(screen.getByText('Asset tag')).toHaveClass(castClass('box') ?? '')
+    expect(screen.getByText('Asset tag')).not.toHaveClass(castClass('cut') ?? '')
   })
 
   it('says it is pressed on, so the page’s script can press it on as it scrolls into view', () => {

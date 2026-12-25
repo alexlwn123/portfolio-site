@@ -1,5 +1,13 @@
 /* An event wristband with its links printed along it and a tear-off tab. */
 .band {
+  /* One of the two bars printed at the wrist end. */
+  --snap: linear-gradient(
+    90deg,
+    transparent,
+    var(--ink) var(--feather) 0.3em,
+    transparent calc(0.3em + var(--feather))
+  );
+
   position: relative;
   display: flex;
   align-items: center;
@@ -7,17 +15,19 @@
   padding: 0 6.4em 0 5em;
   border-radius: 2.2em 0.5em 0.5em 2.2em;
   background:
-    linear-gradient(90deg, var(--ink) 0 0.3em, transparent 0.3em) 3.1em 0 / 0.7em 100% no-repeat,
-    linear-gradient(90deg, var(--ink) 0 0.3em, transparent 0.3em) 3.8em 0 / 0.7em 100% no-repeat,
+    var(--snap) 3.1em 0 / 0.7em 100% no-repeat,
+    var(--snap) 3.8em 0 / 0.7em 100% no-repeat,
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0) 0 0.5em,
-      rgba(255, 255, 255, 0.13) 0.5em 0.56em
+      rgba(255, 255, 255, 0) 0 calc(0.5em - var(--feather)),
+      rgba(255, 255, 255, 0.13) 0.5em 0.56em,
+      rgba(255, 255, 255, 0) calc(0.56em + var(--feather))
     ),
     var(--c);
   box-shadow:
     inset 0 0.3em 0 rgba(255, 255, 255, 0.35),
-    inset 0 -0.3em 0 rgba(0, 0, 0, 0.14);
+    inset 0 -0.3em 0 rgba(0, 0, 0, 0.14),
+    var(--box-cast, 0 0 #0000);
 }
 
 .links,
@@ -79,7 +89,12 @@
   width: 5.4em;
   border-left: 0.16em dashed rgba(23, 18, 43, 0.7);
   background:
-    repeating-linear-gradient(-58deg, transparent 0 0.55em, rgba(23, 18, 43, 0.5) 0.55em 0.68em),
+    repeating-linear-gradient(
+      -58deg,
+      transparent 0 calc(0.55em - var(--feather)),
+      rgba(23, 18, 43, 0.5) 0.55em calc(0.68em - var(--feather)),
+      transparent 0.68em
+    ),
     rgba(255, 255, 255, 0.72);
 }
 

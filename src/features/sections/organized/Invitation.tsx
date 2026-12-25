@@ -19,7 +19,7 @@ export function Invitation(): ReactElement {
 
   return (
     <p className={styles.invitation} data-invitation="">
-      <Stuck href={sectionAnchor('contact')} className={styles.link}>
+      <Stuck href={sectionAnchor('contact')} cast="box" className={styles.link}>
         <span className={styles.label}>
           <span className={cx(voice.display, styles.question)}>{question}</span>{' '}
           <span className={styles.offer}>{offer}</span>{' '}

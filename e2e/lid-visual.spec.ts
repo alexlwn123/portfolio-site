@@ -15,7 +15,7 @@ import {
   mockupArrangementCss,
 } from './mockupArrangement'
 import { diffScreenshots, OUTSIDE, type Region } from './pixelDiff'
-import { fitWindowToLid, openLid } from './support'
+import { fitWindowToLid, openLid, THROUGH_FILTERS } from './support'
 
 /*
  * The lid's own screenshots for review, and the comparison with the approved
@@ -212,7 +212,8 @@ async function printAsMockup(page: Page): Promise<void> {
 /** Opens the lid at the mockup's width and dresses it as the mockup. */
 async function openLidAsMockup(page: Page): Promise<void> {
   await openLid(page, COMPARED_WIDTH)
-  await page.addStyleTag({ content: mockupArrangementCss() })
+  // The mockup draws every sticker's shadow with a filter, and its edges are softer for it.
+  await page.addStyleTag({ content: mockupArrangementCss() + THROUGH_FILTERS })
   await printAsMockup(page)
   // Under reduced motion a sticker that is not a link still eases for 0.01ms, which a busy
   // machine can leave unfinished: the move to the mockup's place is waited for.

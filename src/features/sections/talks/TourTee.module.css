@@ -25,19 +25,22 @@
   rotate: -1.2deg;
 }
 
-.cloth {
-  isolation: isolate;
-}
-
+/*
+ * The shirt is most of a screen across and several long, so its shadow is not
+ * drawn from its outline all at once (castShadow.module.css): the body casts
+ * the shadow of the box it is, and only the shoulders that of their drawing.
+ * The body lies over the shoulders, so neither shadow falls on the shirt.
+ */
 .yoke {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: -1;
+  z-index: -2;
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+  filter: var(--cut-cast);
 }
 
 .cut {
@@ -64,6 +67,10 @@
   border-width: 0 var(--edge) var(--edge);
   border-radius: 0 0 1.6em 1.6em;
   background: var(--ink);
+  box-shadow: var(--box-cast);
+
+  /* Nothing of its shadow above it, where the shoulders are. */
+  clip-path: inset(0 -4em -4em);
   content: '';
 }
 

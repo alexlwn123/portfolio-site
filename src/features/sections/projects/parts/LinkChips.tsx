@@ -28,7 +28,7 @@ export function LinkChips({ links, context, className }: LinkChipsProps): ReactE
     <ul className={cx(styles.chips, className)} role="list">
       {links.map(({ label, url }) => (
         <li key={url} className={styles.item}>
-          <Stuck href={url} className={styles.chip}>
+          <Stuck href={url} cast="box" className={styles.chip}>
             <span className={cx(voice.label, styles.face)}>
               <span>
                 {label}

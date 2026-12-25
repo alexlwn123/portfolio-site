@@ -36,7 +36,7 @@ export function EditionCard({ record, stats }: EditionCardProps): ReactElement {
 
   return (
     <article className={styles.card} aria-labelledby={TITLE_ID}>
-      <Stuck className={styles.sheet}>
+      <Stuck cast="box" className={styles.sheet}>
         <Vinyl as="div" tone="white" className={styles.paper}>
           <h3 id={TITLE_ID} className={cx(voice.display, styles.name)}>
             {LABELS.bitcoinPlusPlus}
@@ -60,7 +60,7 @@ export function EditionCard({ record, stats }: EditionCardProps): ReactElement {
           </ul>
         </Vinyl>
       </Stuck>
-      <Stuck href={record.profileUrl} className={styles.record}>
+      <Stuck href={record.profileUrl} cast="box" className={styles.record}>
         <RecordSticker
           mark={words.mark}
           lines={[

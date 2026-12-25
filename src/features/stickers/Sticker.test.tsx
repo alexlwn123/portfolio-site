@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { castClass } from './castShadow'
 import { Sticker } from './Sticker'
 import styles from './Sticker.module.css'
 
@@ -130,6 +131,28 @@ describe('Sticker', () => {
     expect(stickerOf('drawn')).not.toHaveClass(styles.sticker ?? '')
     expect(stickerOf('sized')).toHaveClass(styles.selfSized ?? '')
     expect(stickerOf('stuck')).not.toHaveClass(styles.selfSized ?? '')
+  })
+
+  it('casts the shadow of whatever outline it is cut to, unless its face is a plain box', () => {
+    render(
+      <>
+        <Sticker id="hello">cut</Sticker>
+        <Sticker id="cv" cast="box">
+          boxed
+        </Sticker>
+        <Sticker id="tally" flat>
+          drawn
+        </Sticker>
+      </>,
+    )
+
+    expect(stickerOf('cut')).toHaveClass(castClass('cut') ?? '')
+    expect(stickerOf('cut')).not.toHaveClass(castClass('box') ?? '')
+    expect(stickerOf('boxed')).toHaveClass(castClass('box') ?? '')
+    expect(stickerOf('boxed')).not.toHaveClass(castClass('cut') ?? '')
+    // What is drawn straight onto the lid has no edge to cast one.
+    expect(stickerOf('drawn')).not.toHaveClass(castClass('cut') ?? '')
+    expect(stickerOf('drawn')).not.toHaveClass(castClass('box') ?? '')
   })
 
   it('lifts by its face, so that the sticker itself never moves under the pointer', () => {

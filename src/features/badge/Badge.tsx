@@ -103,8 +103,11 @@ export function Badge({ id, ribbonsLabel, ribbons, ...card }: BadgeProps): React
     <>
       <Clip id={id} />
       <div className={styles.badge} data-badge-card="">
-        <div className={styles.sleeve}>
-          <Card {...card} />
+        <div className={styles.front}>
+          <div className={styles.sleeve}>
+            <Card {...card} />
+          </div>
+          <span className={styles.glare} aria-hidden="true" data-glare="" />
         </div>
         <SectionRibbons label={ribbonsLabel} ribbons={ribbons} />
       </div>

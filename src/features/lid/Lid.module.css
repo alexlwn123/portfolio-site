@@ -15,15 +15,13 @@
   /*
    * The lamp: the one light the whole lid is lit by, across and down, from 0
    * to 1. It rests here, where the mockup started it, and geometry/foil.ts
-   * holds the same two numbers. The page's script moves --lamp-x and --lamp-y
-   * and nothing else here. Shadows and peeling corners follow from them, in
-   * the stylesheets of the things themselves, and the script turns the foil by
-   * the same lamp.
+   * holds the same two numbers. The page's script moves it, and tells each
+   * sticker on the screen where it is (enhance/lightDom.ts): shadows and
+   * peeling corners follow from that, in the stylesheets of the things
+   * themselves, and the script turns the foil by the same lamp.
    */
   --lamp-rest-x: 0.35;
   --lamp-rest-y: 0.3;
-  --lamp-x: var(--lamp-rest-x);
-  --lamp-y: var(--lamp-rest-y);
 
   /* How far a shadow swings as the lamp crosses the lid. */
   --cast-reach: 1.8em;
@@ -37,7 +35,15 @@
    * bottom edge would slide every sticker up with it.
    */
   overflow: clip;
+
+  /*
+   * The first is the grain of anodised metal, laid into the metal by the
+   * blend. It is one of the lid's own backgrounds, and not a sheet laid over
+   * them, because a blend between two elements has to be made again for every
+   * frame that anything on the lid moves in.
+   */
   background:
+    url('./noise.svg'),
     radial-gradient(
       130px 70px at 100% 0%,
       rgba(226, 231, 255, 0.38),
@@ -66,21 +72,12 @@
       transparent 2px 4px
     ),
     var(--cobalt);
+
+  /* One to a layer: a shorter list would start again from the first. */
+  background-blend-mode: soft-light, normal, normal, normal, normal, normal, normal, normal;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: normal;
-}
-
-/* The grain of anodised metal. */
-.lid::before {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: url('./noise.svg');
-  mix-blend-mode: soft-light;
-  opacity: 0.5;
-  pointer-events: none;
-  content: '';
 }
 
 /* The two blocks, one under the other, and the scuffs drawn across both. */

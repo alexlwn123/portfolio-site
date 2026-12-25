@@ -10,8 +10,6 @@
   /* The lamp at rest, as on the lid. Shadows and foil read these. */
   --lamp-rest-x: 0.35;
   --lamp-rest-y: 0.3;
-  --lamp-x: var(--lamp-rest-x);
-  --lamp-y: var(--lamp-rest-y);
   --cast-reach: 1.8em;
 
   position: relative;

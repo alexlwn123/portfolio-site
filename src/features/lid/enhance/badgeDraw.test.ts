@@ -59,6 +59,26 @@ describe('drawing the badge', () => {
     expect(parts.badge).toHaveAttribute('data-hang-moving')
   })
 
+  it('lets the shadow follow the lift in a few steps, so that most frames leave the card as drawn', () => {
+    const lifted = (raise: number): string => {
+      const sim = moved({ x: 20, y: -35 }, 0)
+      drawHang(parts, hang, measured, { ...sim, depth: { ...sim.depth, raise } })
+      return parts.badge.style.getPropertyValue('--shade')
+    }
+    const lifts = Array.from({ length: 101 }, (_, index) => index / 100)
+
+    expect(new Set(lifts.map(lifted)).size).toBe(9)
+    expect([0, 0.5, 0.53, 1].map(lifted)).toEqual(['0', '0.5', '0.5', '1'])
+  })
+
+  it('says the straps are bent while they are, so that they are kept apart from the lid', () => {
+    drawHang(parts, hang, measured, moved({ x: 20, y: -35 }, 0))
+    expect(parts.lanyard).toHaveAttribute('data-hang-bent')
+
+    clearHang(parts)
+    expect(parts.lanyard).not.toHaveAttribute('data-hang-bent')
+  })
+
   it('bends each strap from where it is fixed to where it meets the clip, the right one drawn from the clip', () => {
     const sim = moved({ x: 0, y: -200 }, 0)
     drawHang(parts, hang, measured, sim)

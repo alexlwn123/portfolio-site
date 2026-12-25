@@ -34,6 +34,13 @@
   /* every sticker shadow is this navy at a different strength */
   --shadow-rgb: 9, 6, 60;
 
+  /*
+   * How long one colour of a printed stripe takes to turn into the next. A
+   * gradient's hard stop is not smoothed as the edge of a shape is, so on a
+   * sticker that sits at a tilt it would come out in steps.
+   */
+  --feather: 0.6px;
+
   /* ---------- semantic colours for plain pages ---------- */
   --color-surface: var(--white);
   --color-surface-sunken: #f4f5f9;

@@ -324,7 +324,7 @@ Three things changed in the markup, and none of them shows:
 
 | Behaviour | What it does | Where it is decided |
 | --------- | ------------ | ------------------- |
-| One lamp | The script writes two custom properties on the lid, `--lamp-x` and `--lamp-y`, and nothing else on the lid. Every sticker's shadow falls away from the lamp and lengthens with distance, the silver flap of a peeling corner catches it, and the foil turns with it (the script turns that itself: see "The light"). The pointer moves the lamp. With no pointer it drifts. | `lightMath.ts`, `lightLoop.ts`, `lightDom.ts`, and the stylesheets of the stickers |
+| One lamp | The script writes two custom properties, `--lx` and `--ly`, on each sticker that is on the screen (on the lid itself until 2026-12-24). Every sticker's shadow falls away from the lamp and lengthens with distance, the silver flap of a peeling corner catches it, and the foil turns with it (the script turns that itself: see "The light"). The pointer moves the lamp. With no pointer it drifts. | `lightMath.ts`, `lightLoop.ts`, `lightDom.ts`, and the stylesheets of the stickers |
 | Tilt | On a touch screen that reports its orientation, a "TILT ME" sticker asks for motion and then a tilted phone moves the same lamp. | `tilt.ts`, `tiltDom.ts` |
 | Pick up, throw, re-stick | With a mouse or a pen a sticker can be picked up. It hangs from where it was pinched, swings as it is carried, keeps half its speed when let go, bounces off the lid's edges and sticks with a squash. "TIDY THE LID" puts everything back. | `dragMachine.ts`, `dragDom.ts`, `resetControl.ts` |
 | Peel to reveal | Each of the seven stickers peels back to show the note under it: by its corner (a button), by dragging the corner past halfway, or with the arrow keys on the corner. One is open at a time. | `peelMachine.ts`, `peelDom.ts`, `src/features/lid/notes.ts` |
@@ -342,14 +342,15 @@ Three things changed in the markup, and none of them shows:
   the name's hot spot, are SVG attributes, which a stylesheet cannot set in every browser. The
   script writes those three attributes from the same lamp. Since 2026-12-21 it also gives the CSS
   foil (the badge's roles and the foil win) the lamp directly, as `--lx` and `--ly`.
-- **Only what is on screen is lit.** A sticker follows the lamp while it carries `data-lit`, which
-  an IntersectionObserver sets. Off-screen stickers keep the resting light and do not repaint.
+- **Only what is on screen is lit.** An IntersectionObserver says which stickers are, and those are
+  the ones the script tells of the lamp. The others keep the light they had and do not repaint.
 - **The drift is slow and cheap.** The lamp wanders 0.15 either side of its resting place over 47
   and 61 seconds. It takes one frame every 200ms, not sixty a second. Foil is turned at each of
-  those frames. The lid, which every shadow on screen is redrawn for, is written only once a shadow
+  those frames. The shadows, which are far more to draw, are moved only once one of them
   would have moved by about half a pixel: once a second at the most.
 - **When it stops.** The loop asks for no frame once the lamp has settled on the pointer, none
-  while the lid is off screen, and it is never started under reduced motion.
+  while the lid is off screen, none while the page scrolls, and it is never started under reduced
+  motion.
 
 #### The three buttons
 
@@ -1069,8 +1070,8 @@ touched. It is meant to look exactly as it did, so what was measured and left al
   hand and the "on air" sign are marked `data-loops`, and the script pauses each while it is out of
   sight (`loopsDom.ts`). Each goes on from where it stopped. One left running anywhere on the page
   had the browser drawing sixty frames a second for as long as the page was open.
-- **The drifting lamp is put on the lid once a second at the most**, where it was five times. The
-  lid waits until a shadow would have moved by about half a pixel, and shadows ease there. Foil is
+- **The drifting lamp moves the shadows once a second at the most**, where it was five times. They
+  wait until a shadow would have moved by about half a pixel, and shadows ease there. Foil is
   still turned five times a second: its stripes would be seen to jump at anything slower.
 - **Two of the three fonts are cut down** to the characters the site prints, with the whole font
   behind each. Permanent Marker is not: the subsetter drops its kerning, and the handwriting then
@@ -1085,9 +1086,51 @@ Tried and not done, because each was seen or was slower: `content-visibility` on
 link to one lands thousands of pixels away from it), shadows without their transition (six times the
 work), and narrower ranges for the body font's axes (it moves the text).
 
+### Smooth while it scrolls
+
+Since 2026-12-24, at the owner's request, the page has far less to draw as it is scrolled, above all
+the first time down, right after it opens. Opened and scrolled at once from top to bottom, it took
+7.8 seconds of processor time to draw on a laptop's screen and takes 2.3; on a phone's it took 5.0
+and takes 1.9. (Chromium without a graphics card, the middle of five runs each way.)
+
+- **A sticker that is a plain box casts a box's shadow.** Every shadow was a `drop-shadow` filter,
+  which the browser works out from the drawing, again for every tile of the page the sticker is on.
+  That is kept for stickers cut to a shape (`cast="cut"`). A label, a pill, a tag or a wristband
+  (`cast="box"`) has the same two shadows as a `box-shadow` on its face, and goes back to the filter
+  while it is peeled (`castShadow.module.css`). The soft edge differs by a shade that has to be
+  measured to be seen.
+- **The tour shirt and the wins sheet are not filtered whole.** The shirt is taller than the screen.
+  Its cloth casts a box's shadow and only its yoke, which is cut to a shape, is filtered.
+- **What would fill half the screen or more is not pressed on.** That is the shirt and the patents'
+  plate: they are there when they are scrolled to, and what is on them is still pressed on.
+- **The lid's grain is part of its background** (`background-blend-mode`), where it was a layer over
+  the lid that everything under it had to be drawn with.
+- **Stripes have a soft edge** of about half a pixel (`--feather`). The filter used to smooth the
+  bars and the ribs of a tilted sticker, and without it they came out jagged.
+- **A sticker waiting to land has its own layer from the start**, so landing moves it and draws
+  nothing. The marks of a landing are taken off once the page has stopped scrolling, all at once:
+  taking one off draws that part of the page again.
+- **Nothing is lit during a scroll.** The lamp holds still and moves on when the page does stop.
+- **The swinging badge is moved, not drawn again.** It swings for some seconds after the page opens,
+  and every frame of that drew the whole card, its photo and its two shadows, and the lid behind the
+  straps. Now the card is one picture and the straps another. The glare lies over the sleeve on a
+  layer of its own, and the shadow lifts in eight steps (`--shade`), where it changed at every frame.
+- **The badge comes to rest, and the sparks on the name pause,** once the cover is out of sight.
+
+`e2e/scroll.spec.ts` holds the page to the shadows, the landings, the light and the badge. The mockup's
+own shadows are filters, which soften every edge a little, so `e2e/lid-visual.spec.ts` draws the page's
+stickers through one too before it compares them.
+
+What it costs: a computer with no graphics card at all, at a laptop's size, drops more frames than it
+did, because putting the waiting stickers' layers together falls to its processor. With a graphics card
+imitated in software, the middle of ten runs fell from 131 frames dropped to 79.
+
+Tried and not done: leaving the landings out altogether, which saves nothing more than the layers do,
+and moving the filters inside the stickers, which saves nothing.
+
 ### What could not be checked here
 
-Safari and Firefox, a real phone's small viewport as its bars come and go, and the sounds as heard
+Safari and Firefox, how smoothly a computer with a graphics card scrolls, a real phone's small viewport as its bars come and go, and the sounds as heard
 have not been tried. The lid's own review screenshots (`design/screenshots/lid-*.png`) show the
 cover as one screen of a 900px-tall window with the pile under it.
 

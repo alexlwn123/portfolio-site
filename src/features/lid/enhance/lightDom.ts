@@ -7,22 +7,22 @@ import { paintRef, SHARED_IDS } from '../../stickers/svgIds'
 import type { Env } from './env'
 import { createLightLoop, type LightLoop } from './lightLoop'
 import { lampUnder, lampValue, type Point } from './lightMath'
+import { setVars } from './style'
 import type { Ticker } from './ticker'
 
 /*
- * Puts the lamp into the page. On the lid that is two custom properties,
- * --lamp-x and --lamp-y. The stylesheets turn those into every shadow and
- * every peeling corner's highlight.
+ * Puts the lamp into the page: two custom properties, --lx and --ly, on each
+ * sticker that is on the screen. The stylesheets turn those into its shadow
+ * and its peeling corner's highlight.
  *
- * Foil is given the lamp itself, because it is turned more often than the lid
- * is written (see lightLoop.ts). For CSS foil, marked data-foil, that is the
- * lamp as its own sticker sees it, --lx and --ly. For SVG foil it is the
- * vector of the gradient and the centre of the name's glow, attributes that
- * a stylesheet cannot reach in every browser. Either is written only while
- * its sticker is on screen.
+ * Foil is turned more often than its sticker is told of the lamp (see
+ * lightLoop.ts). CSS foil, marked data-foil, is given the same two properties
+ * for itself. SVG foil is given the vector of the gradient and the centre of
+ * the name's glow, attributes that a stylesheet cannot reach in every browser.
+ * Either is written only while its sticker is on screen.
  *
- * A sticker follows the lamp only while it carries data-lit, which it does
- * while it is on screen: see Sticker.module.css.
+ * A scroll lights nothing: whatever comes on the screen or back to it is as
+ * it was, and all of it is told where the lamp is when the scroll stops.
  */
 
 /** A piece of CSS foil, and the sticker it is on. */
@@ -62,14 +62,11 @@ function writeSheen({ sheen, glow }: Foil, lamp: Point): void {
   glow?.setAttribute('cy', cy)
 }
 
-function writeLamp(lid: HTMLElement, { x, y }: Point): void {
-  lid.style.setProperty('--lamp-x', lampValue(x))
-  lid.style.setProperty('--lamp-y', lampValue(y))
-}
-
-function writeSheet({ element }: Sheet, { x, y }: Point): void {
-  element.style.setProperty('--lx', lampValue(x))
-  element.style.setProperty('--ly', lampValue(y))
+/** Tells an element where the lamp is. */
+function tell(element: Element, { x, y }: Point): void {
+  if (element instanceof HTMLElement) {
+    setVars(element, { '--lx': lampValue(x), '--ly': lampValue(y) })
+  }
 }
 
 /** Turns the foil on the stickers given, and no other. */
@@ -79,7 +76,7 @@ function turnFoil(foil: Foil, on: readonly Element[], lamp: Point): void {
   }
   for (const sheet of foil.sheets) {
     if (sheet.sticker !== null && on.includes(sheet.sticker)) {
-      writeSheet(sheet, lamp)
+      tell(sheet.element, lamp)
     }
   }
 }
@@ -94,6 +91,7 @@ export function installLight(lid: HTMLElement, env: Env, ticker: Ticker): LightL
   }
   const foil = foilOf(lid)
   let lit: readonly Element[] = []
+  let scrolling = false
 
   const loop = createLightLoop({
     ticker,
@@ -102,15 +100,17 @@ export function installLight(lid: HTMLElement, env: Env, ticker: Ticker): LightL
       turnFoil(foil, lit, lamp)
     },
     write: (lamp) => {
-      writeLamp(lid, lamp)
+      for (const sticker of lit) {
+        tell(sticker, lamp)
+      }
     },
   })
 
   const screen = env.onScreen((sticker, onScreen) => {
     lit = onScreen ? [...lit, sticker] : lit.filter((other) => other !== sticker)
-    sticker.toggleAttribute('data-lit', onScreen)
-    if (onScreen) {
+    if (onScreen && !scrolling) {
       turnFoil(foil, [sticker], loop.lamp())
+      tell(sticker, loop.lamp())
     }
     loop.show(lit.length > 0)
   })
@@ -126,6 +126,10 @@ export function installLight(lid: HTMLElement, env: Env, ticker: Ticker): LightL
   }
   lid.addEventListener('pointermove', onMove, { passive: true })
   lid.addEventListener('pointerleave', loop.drift, { passive: true })
+  env.onScrolling((moving) => {
+    scrolling = moving
+    loop.hold(moving)
+  })
   loop.drift()
   return loop
 }

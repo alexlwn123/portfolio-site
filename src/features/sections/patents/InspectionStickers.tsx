@@ -42,7 +42,7 @@ export function InspectionStickers({ initials }: InspectionStickersProps): React
           {emoji.glyph}
         </span>
       </Stuck>
-      <Stuck as="li" className={styles.quality}>
+      <Stuck as="li" cast="box" className={styles.quality}>
         <span className={styles.qualityFace}>
           <span className={cx(voice.display, styles.stamp)}>{quality.stamp}</span>{' '}
           <span className={styles.signedOff}>

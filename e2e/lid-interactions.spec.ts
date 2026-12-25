@@ -16,6 +16,7 @@ import {
   setDown,
   sticker,
   stickerPlaces,
+  styleLeftOn,
 } from './support'
 
 /*
@@ -68,11 +69,22 @@ async function work(page: Page): Promise<{ frames: number; timers: number; audio
   )
 }
 
-/** The lamp as the script last wrote it on the lid, or null where it never has. */
+/** The lamp as the script last told it to the stickers in view, or null where it never has. */
 async function lampOf(page: Page): Promise<{ x: number; y: number } | null> {
-  return page.locator('[data-lid]').evaluate((lid: HTMLElement) => {
-    const [x, y] = [lid.style.getPropertyValue('--lamp-x'), lid.style.getPropertyValue('--lamp-y')]
-    return x === '' ? null : { x: Number(x), y: Number(y) }
+  return page.locator('[data-lid] [data-sticker]').evaluateAll((stickers) => {
+    const inView = stickers.filter((sticker) => {
+      const { top, height } = sticker.getBoundingClientRect()
+      const middle = top + height / 2
+      return height > 0 && middle > 0 && middle < window.innerHeight
+    })
+    const [told] = inView.flatMap((sticker) =>
+      sticker instanceof HTMLElement && sticker.style.getPropertyValue('--lx') !== ''
+        ? [sticker.style]
+        : [],
+    )
+    return told
+      ? { x: Number(told.getPropertyValue('--lx')), y: Number(told.getPropertyValue('--ly')) }
+      : null
   })
 }
 
@@ -174,7 +186,7 @@ test.describe('one lamp for the whole lid', () => {
     expect((await work(page)).frames).toBeGreaterThan(rested.frames)
   })
 
-  test('the lamp is two custom properties on the lid, and every sticker on screen reads them', async ({
+  test('the lamp is two custom properties on every sticker on screen, and on no other', async ({
     page,
   }) => {
     await openLivelyLid(page, 1280)
@@ -191,13 +203,11 @@ test.describe('one lamp for the whole lid', () => {
     const fromRight = await shadowOf()
 
     expect(fromTopLeft).not.toBe(fromRight)
-    const written = await page
-      .locator('[data-lid]')
-      .evaluate((element: HTMLElement) => [...element.style])
-    expect(written).toEqual(['--lamp-x', '--lamp-y'])
-    await expect(sticker(page, 'hello')).toHaveAttribute('data-lit', '')
-    // What is far off screen is not lit, so it does not repaint as the lamp moves.
-    await expect(sticker(page, 'more-elsewhere')).not.toHaveAttribute('data-lit')
+    const writtenOn = (id: string): Promise<readonly string[]> =>
+      sticker(page, id).evaluate((element: HTMLElement) => [...element.style])
+    expect(await writtenOn('hello')).toEqual(['--lx', '--ly'])
+    // What is far off screen is told nothing, so it does not repaint as the lamp moves.
+    expect(await writtenOn('more-elsewhere')).toEqual([])
   })
 
   test('the foil turns with the lamp: the CSS foil and the SVG foil alike', async ({ page }) => {
@@ -237,7 +247,7 @@ test.describe('one lamp for the whole lid', () => {
     expect(after.frames - before.frames).toBeLessThan(40)
   })
 
-  test('the drifting lamp turns the foil a little at a time, and the lid now and then', async ({
+  test('the drifting lamp turns the foil a little at a time, and the shadows now and then', async ({
     page,
   }) => {
     await openLivelyLid(page, 1280)
@@ -253,18 +263,18 @@ test.describe('one lamp for the whole lid', () => {
         }
         return () => seen.size
       }
-      const lid = timesWritten(document.querySelector('[data-lid]'), 'style')
+      const shadow = timesWritten(document.querySelector('[data-sticker="hello"]'), 'style')
       const css = timesWritten(
         document.querySelector('[data-sticker="badge"] [data-foil]'),
         'style',
       )
       const svg = timesWritten(document.getElementById('lid-foil'), 'gradientTransform')
       await new Promise((done) => setTimeout(done, watchMs))
-      return { lid: lid(), css: css(), svg: svg() }
+      return { shadow: shadow(), css: css(), svg: svg() }
     }, WATCH_MS)
 
     // Shadows shift by half a pixel in a second. The foil's stripes would be seen to jump.
-    expect(writes.lid).toBeLessThanOrEqual(WATCH_MS / 1000)
+    expect(writes.shadow).toBeLessThanOrEqual(WATCH_MS / 1000)
     expect(writes.css).toBeGreaterThan(WATCH_MS / 500)
     expect(writes.svg).toBeGreaterThan(WATCH_MS / 500)
   })
@@ -277,7 +287,7 @@ test.describe('one lamp for the whole lid', () => {
 
     await page.mouse.move(lid.x + 600, lid.y + 300, { steps: 5 })
     expect(await lampOf(page)).toBeNull()
-    await expect(page.locator('[data-lit]')).toHaveCount(0)
+    await expect(page.locator('[data-sticker][style*="--lx"]')).toHaveCount(0)
 
     await (await cornerOf(page, 'latest-win')).click()
     await expect(noteOf(page, 'latest-win')).toBeVisible()
@@ -478,7 +488,7 @@ test.describe('pick up, throw, re-stick', () => {
 
     await expect.poll(async () => withoutSwingers(await stickerPlaces(page))).toEqual(before)
     await expect(page.locator('[data-carry]')).toHaveCount(0)
-    await expect(page.locator('[data-sticker][style]')).toHaveCount(0)
+    expect(await styleLeftOn(page.locator('[data-sticker]'))).toEqual([])
   })
 
   test('every link is still reachable by keyboard and its centre still hit-tests to itself after a new arrangement', async ({

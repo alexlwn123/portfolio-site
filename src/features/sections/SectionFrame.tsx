@@ -49,7 +49,7 @@ export function SectionFrame(props: SectionFrameProps): ReactElement {
       >
         <header className={styles.header}>
           <h2 id={titleId(id)} className={styles.title}>
-            <Stuck as="span">
+            <Stuck as="span" cast="box">
               <HeadingLabel lines={title} />
             </Stuck>
           </h2>

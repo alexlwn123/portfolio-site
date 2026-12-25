@@ -25,7 +25,7 @@ export function LinkBands({ bands }: LinkBandsProps): ReactElement | null {
     <ul className={styles.bands} role="list" aria-label={contactCopy.bands.list} data-bands="">
       {bands.map(({ id, label, href, tone }) => (
         <li key={id} className={styles.item} data-band={id}>
-          <Stuck href={href} className={styles.link}>
+          <Stuck href={href} cast="box" className={styles.link}>
             <span className={cx(styles.band, toneClass(tone))}>
               <span className={styles.snaps} aria-hidden="true" />
               <span className={cx(voice.label, styles.label)}>{label}</span>

@@ -5,6 +5,7 @@ import { content, stats } from '../../content'
 import type { BadgePhotoImage } from '../badge/photoSources'
 import { SECTIONS } from '../cv/labels'
 import { Sections } from '../sections/Sections'
+import { castClass } from '../stickers/castShadow'
 import { Lid } from './Lid'
 import { isNoted, lidNotes, NOTED_IDS } from './notes'
 import { flattenStickers, isControl, isDecoration, linksOf } from './stickerSpecs'
@@ -481,6 +482,27 @@ describe('Lid', () => {
       'pile-kicker',
       'next-spot',
       'tally',
+    ])
+  })
+
+  it('casts a drawing’s shadow only from what is cut to a shape: the rest are plain boxes', () => {
+    const cut = [...renderLid().querySelectorAll(`.${castClass('cut') ?? ''}`)]
+
+    expect(cut.map((sticker) => sticker.getAttribute('data-sticker'))).toEqual([
+      'name',
+      'hello',
+      'wins-count',
+      'organized-count',
+      'latest-win',
+      'ncr-win',
+      'bolt-top',
+      'workshop',
+      'last-pay-wins',
+      'arion-parking',
+      'clawthing-store',
+      'lightning-welder',
+      'bolt-bottom',
+      'sound',
     ])
   })
 

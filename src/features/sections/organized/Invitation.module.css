@@ -4,6 +4,9 @@
  * stuck across the end of the arm, on the arm's centre line, a little askew.
  */
 .invitation {
+  /* The label's white edge is drawn outside its box, and casts the shadow (castShadow.module.css). */
+  --rim: 0.3em;
+
   position: relative;
   left: var(--cx);
   z-index: 4;
@@ -36,7 +39,9 @@
   border: 0.4em solid var(--tang);
   border-radius: 1.3em;
   background: var(--white);
-  box-shadow: 0 0 0 0.3em var(--white);
+  box-shadow:
+    0 0 0 var(--rim) var(--white),
+    var(--box-cast, 0 0 #0000);
 }
 
 .question {

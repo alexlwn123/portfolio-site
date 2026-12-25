@@ -132,12 +132,19 @@ describe('what the browser can do', () => {
       readonly isIntersecting: boolean
       readonly intersectionRatio: number
       readonly intersectionRect: { readonly height: number }
-      readonly rootBounds: { readonly height: number } | null
-      readonly boundingClientRect: { readonly left: number; readonly top: number }
+      readonly rootBounds: { readonly width: number; readonly height: number } | null
+      readonly boundingClientRect: Box
     }
-    const SCREEN = { height: 800 }
+    interface Box {
+      readonly left: number
+      readonly top: number
+      readonly width: number
+      readonly height: number
+    }
+    const SCREEN = { width: 1000, height: 800 }
+    const SMALL = { left: 0, top: 0, width: 200, height: 120 }
 
-    function entry(target: Element, ratio: number, shown: number, at = { left: 0, top: 0 }): Entry {
+    function entry(target: Element, ratio: number, shown: number, at: Box = SMALL): Entry {
       return {
         target,
         isIntersecting: ratio > 0 || shown > 0,
@@ -182,8 +189,8 @@ describe('what the browser can do', () => {
       const watch = browserEnv(window).onSight?.(report)
       watch?.watch(one)
       observer.send([
-        entry(one, 1, 120, { left: 12, top: 340 }),
-        entry(other, 0, 0, { left: 0, top: 2000 }),
+        entry(one, 1, 120, { ...SMALL, left: 12, top: 340 }),
+        entry(other, 0, 0, { ...SMALL, left: 0, top: 2000 }),
       ])
       watch?.forget(one)
 
@@ -192,8 +199,8 @@ describe('what the browser can do', () => {
       expect(report.mock.calls).toEqual([
         [
           [
-            { element: one, showing: true, onScreen: true, left: 12, top: 340 },
-            { element: other, showing: false, onScreen: false, left: 0, top: 2000 },
+            { element: one, showing: true, onScreen: true, fills: false, left: 12, top: 340 },
+            { element: other, showing: false, onScreen: false, fills: false, left: 0, top: 2000 },
           ],
         ],
       ])
@@ -232,7 +239,22 @@ describe('what the browser can do', () => {
       expect(report.mock.calls[0]?.[0][0]).toMatchObject({ showing: shown > 0, onScreen })
     })
 
-    it('takes the window’s height where the browser does not say how tall the screen is', () => {
+    it.each([
+      ['a sticker', { width: 400, height: 300 }, false],
+      ['a surface as large as half the screen', { width: 800, height: 500 }, true],
+      ['a surface taller than the screen', { width: 700, height: 2500 }, true],
+    ])('says whether a thing would fill the screen: %s', (_, size, fills) => {
+      stubMedia()
+      const observer = stubObserver()
+      const report = vi.fn<(seen: readonly { fills: boolean }[]) => void>()
+
+      browserEnv(window).onSight?.(report)
+      observer.send([entry(document.body, 0, 0, { left: 0, top: 2000, ...size })])
+
+      expect(report.mock.calls[0]?.[0][0]).toMatchObject({ fills })
+    })
+
+    it('takes the window’s size where the browser does not say how large the screen is', () => {
       stubMedia()
       const observer = stubObserver()
       const report = vi.fn<(seen: readonly { onScreen: boolean }[]) => void>()
@@ -243,6 +265,26 @@ describe('what the browser can do', () => {
 
       expect(report.mock.calls[0]?.[0][0]).toMatchObject({ onScreen: true })
     })
+  })
+
+  it('says when the page starts to scroll, and when it has been still for a moment', () => {
+    stubMedia()
+    vi.useFakeTimers()
+    const report = vi.fn()
+    browserEnv(window).onScrolling(report)
+
+    window.dispatchEvent(new Event('scroll'))
+    vi.advanceTimersByTime(100)
+    window.dispatchEvent(new Event('scroll'))
+    vi.advanceTimersByTime(100)
+    expect(report.mock.calls).toEqual([[true]])
+
+    vi.advanceTimersByTime(100)
+    expect(report.mock.calls).toEqual([[true], [false]])
+
+    window.dispatchEvent(new Event('scroll'))
+    expect(report.mock.calls).toEqual([[true], [false], [true]])
+    vi.useRealTimers()
   })
 
   it('tells the time by the clock the frames keep', () => {

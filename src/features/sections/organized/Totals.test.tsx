@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { stats } from '../../../content'
+import { castClass } from '../../stickers/castShadow'
 import { organizedCopy } from './copy'
 import { Totals } from './Totals'
 import { organizedTotals } from './organizedTotals'
@@ -48,6 +49,14 @@ describe('Totals', () => {
     expect(prizes).toHaveTextContent(
       /^\$288,525\s*in prizes\s*15 events with a public prize figure$/,
     )
+  })
+
+  it('casts the shadow of a plain box from the pill and the tile that is not peeling', () => {
+    const boxed = renderTotals().map(
+      (total) => total.querySelector(`.${castClass('box') ?? ''}`) !== null,
+    )
+
+    expect(boxed).toEqual([false, true, true, false])
   })
 
   it('marks which total is which, so each can be found and styled apart', () => {

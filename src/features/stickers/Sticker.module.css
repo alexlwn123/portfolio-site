@@ -1,16 +1,18 @@
 /*
  * Anything on the lid is placed: where it sits (left, top, width, rotate,
  * z-index) comes from the placement stylesheet, which finds it by its
- * data-sticker attribute. A sticker is also shadowed, slaps down on load and
- * lifts when touched: that part is the mockup's .s rule. What is drawn
- * straight onto the lid (the tally, the saved spot) is placed and no more.
+ * data-sticker attribute. A sticker is also shadowed (castShadow.module.css),
+ * slaps down on load and lifts when touched: that part is the mockup's .s
+ * rule. What is drawn straight onto the lid (the tally, the saved spot) is
+ * placed and no more.
  */
 .placed {
   /*
    * The lamp as this sticker sees it. It rests where the lid's lamp rests
-   * until the page's script marks the sticker as lit, which it does only
-   * while the sticker is on screen. Everything that reacts to light reads
-   * these two, so nothing off screen repaints when the lamp moves.
+   * until the page's script says otherwise, on the sticker itself, which it
+   * does only while the sticker is on screen (enhance/lightDom.ts).
+   * Everything that reacts to light reads these two, so nothing off screen
+   * repaints when the lamp moves.
    */
   --lx: var(--lamp-rest-x);
   --ly: var(--lamp-rest-y);
@@ -25,24 +27,20 @@
   text-decoration: none;
 }
 
-.placed[data-lit] {
-  --lx: var(--lamp-x);
-  --ly: var(--lamp-y);
-}
-
 /* A button waits, hidden, for the script that works it. */
 .placed[hidden] {
   display: none;
 }
 
 .sticker {
-  /* 0 at rest, 1 while hovered or focused. Peeling corners and arrows read it. */
+  /*
+   * 0 at rest, 1 while hovered or focused. Peeling corners and arrows read
+   * it. The shadow reads --raised, which goes with it but for one thing: a
+   * sticker that is peeled back is lifted, and is still stuck down.
+   */
   --lift: 0;
+  --raised: 0;
 
-  filter: drop-shadow(
-      calc(var(--cast-x) * 0.2) calc(var(--cast-y) * 0.2) 0 rgba(var(--shadow-rgb), 0.5)
-    )
-    drop-shadow(var(--cast-x) var(--cast-y) 0.5em rgba(var(--shadow-rgb), 0.38));
   transition:
     translate var(--duration-hover) var(--ease-slap),
     scale var(--duration-hover) var(--ease-slap),
@@ -95,28 +93,18 @@
 .sticker:hover,
 .sticker:focus-visible {
   --lift: 1;
+  --raised: 1;
 
   z-index: 40;
-  filter: drop-shadow(
-      calc(var(--cast-x) * 0.2) calc(var(--cast-y) * 0.2) 0 rgba(var(--shadow-rgb), 0.5)
-    )
-    drop-shadow(
-      calc(var(--cast-x) * 2.6) calc(var(--cast-y) * 2.6) 1em rgba(var(--shadow-rgb), 0.42)
-    );
 }
 
 /* The same for a sticker whose links are inside it. Kept apart from the rule
    above so a browser without :has() still gets that one. */
 .sticker:has(:focus-visible) {
   --lift: 1;
+  --raised: 1;
 
   z-index: 40;
-  filter: drop-shadow(
-      calc(var(--cast-x) * 0.2) calc(var(--cast-y) * 0.2) 0 rgba(var(--shadow-rgb), 0.5)
-    )
-    drop-shadow(
-      calc(var(--cast-x) * 2.6) calc(var(--cast-y) * 2.6) 1em rgba(var(--shadow-rgb), 0.42)
-    );
 }
 
 .sticker:hover > .face,
@@ -160,15 +148,10 @@
 .sticker[data-carry='held'],
 .sticker[data-carry='thrown'] {
   --lift: 1;
+  --raised: 1;
 
   translate: var(--at-x) var(--at-y);
   scale: 1.06;
-  filter: drop-shadow(
-      calc(var(--cast-x) * 0.2) calc(var(--cast-y) * 0.2) 0 rgba(var(--shadow-rgb), 0.5)
-    )
-    drop-shadow(
-      calc(var(--cast-x) * 2.6) calc(var(--cast-y) * 2.6) 1em rgba(var(--shadow-rgb), 0.42)
-    );
   transition: none;
 }
 
@@ -199,6 +182,14 @@
  * slapped: it comes up as ink does.
  */
 @media (prefers-reduced-motion: no-preference) {
+  /*
+   * Kept as a picture of its own from before it is seen until after it has
+   * landed, so that nothing of the page under it is painted again as it lands.
+   */
+  .placed[data-land] {
+    will-change: transform, opacity;
+  }
+
   .placed[data-land='wait'] {
     opacity: 0;
   }

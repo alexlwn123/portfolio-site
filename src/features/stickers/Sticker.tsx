@@ -2,6 +2,7 @@ import { createElement, type ReactElement, type ReactNode } from 'react'
 
 import { cx } from '../../lib/classNames'
 import { linkTo } from '../../lib/linkTo'
+import { type Cast, castClass } from './castShadow'
 import styles from './Sticker.module.css'
 
 type StickerTag = 'div' | 'h1' | 'h2' | 'nav' | 'p' | 'span'
@@ -31,6 +32,8 @@ export interface StickerProps {
   readonly decorative?: boolean
   /** True for something drawn straight onto the lid: no shadow, no lift, no slap. */
   readonly flat?: boolean
+  /** How its shadow is drawn: `box` for a face that is a plain box. */
+  readonly cast?: Cast
   /** True when the placement gives no width and the sticker sizes itself. */
   readonly selfSized?: boolean
   readonly className?: string | undefined
@@ -70,6 +73,7 @@ export function Sticker({
   label,
   decorative = false,
   flat = false,
+  cast = 'cut',
   selfSized = false,
   className,
   children,
@@ -85,6 +89,7 @@ export function Sticker({
       className: cx(
         styles.placed,
         !flat && styles.sticker,
+        !flat && castClass(cast),
         selfSized && styles.selfSized,
         tag === 'button' && styles.control,
         className,

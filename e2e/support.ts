@@ -323,3 +323,28 @@ export async function linksCoveredBy(
     { selectors, steps },
   )
 }
+
+/**
+ * Has every sticker cast its shadow with a filter, for a comparison of two
+ * pictures. The page does so only for a sticker cut to a shape: a plain box
+ * casts its own (castShadow.module.css). What is drawn through a filter always
+ * comes out the same. What is not has its lettering smoothed one way or
+ * another by the layer the browser happens to draw it on. That each sticker
+ * casts a shadow as the page draws it is checked in scroll.spec.ts.
+ */
+export const THROUGH_FILTERS =
+  '[data-lid] [data-sticker][data-grab]{--box-cast:0 0 #0000 !important;filter:var(--cut-cast) !important}'
+
+/** Where the lamp is, as every sticker on the screen is told it. */
+const LAMP_PROPERTIES: readonly string[] = ['--lx', '--ly']
+
+/** What the script has written on these elements and left there, the lamp aside. */
+export function styleLeftOn(elements: Locator): Promise<readonly string[]> {
+  return elements.evaluateAll(
+    (all, lamp) =>
+      all
+        .flatMap((element) => (element instanceof HTMLElement ? [...element.style] : []))
+        .filter((name) => !lamp.includes(name)),
+    LAMP_PROPERTIES,
+  )
+}

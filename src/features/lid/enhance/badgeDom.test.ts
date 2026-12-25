@@ -102,6 +102,32 @@ describe('the badge arriving', () => {
     expect(env.frames.pending()).toBe(0)
   })
 
+  it('stops where it hangs when the cover is scrolled away: nobody is watching it swing', () => {
+    const { env } = setUp()
+    const cover = fixture.lid.querySelector('[data-lid-cover]') ?? fixture.lid
+    env.report(cover, true)
+    env.frames.flush(30)
+    expect(fixture.sticker('badge')).toHaveAttribute('data-hang-moving')
+
+    env.report(cover, false)
+
+    expect(env.frames.pending()).toBe(0)
+    expect(fixture.sticker('badge')).not.toHaveAttribute('data-hang-moving')
+    expect(fixture.sticker('badge')).not.toHaveAttribute('style')
+  })
+
+  it('stays in the hand that holds it, wherever the page is scrolled to', () => {
+    const { env } = setUp()
+    env.frames.flush(1200)
+    grab({ x: 700, y: 600 })
+    env.frames.flush(10)
+
+    env.report(fixture.lid.querySelector('[data-lid-cover]') ?? fixture.lid, false)
+
+    expect(fixture.sticker('badge')).toHaveAttribute('data-hang-held')
+    expect(env.frames.pending()).toBe(1)
+  })
+
   it('is tossed from where it is when the page has already been painted', () => {
     const { env } = setUp(fakeEnv({ painted: () => true }))
     env.frames.flush(3)

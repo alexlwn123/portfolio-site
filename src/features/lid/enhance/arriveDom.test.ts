@@ -106,6 +106,18 @@ describe('sticking things down as they scroll into view', () => {
     expect(env.sighted()).toContain(fixture.sticker('cv'))
   })
 
+  it('never holds back what would fill the screen: that is a surface, not a sticker on one', () => {
+    const { env } = setUp()
+    const tag = pressed('work-tag')
+
+    env.sight([seen(tag, false, { fills: true })])
+
+    expect(tag).not.toHaveAttribute('data-land')
+    expect(env.sighted()).not.toContain(tag)
+    env.sight([seen(tag, true, { fills: true })])
+    expect(tag).not.toHaveAttribute('data-land')
+  })
+
   it('slaps a sticker of the pile down when it comes into view, and presses a section’s on', () => {
     const { env } = setUp()
     const [cv, tag] = [fixture.sticker('cv'), pressed('work-tag')]
@@ -179,6 +191,37 @@ describe('sticking things down as they scroll into view', () => {
     expect(cv.getAttribute('style')).toBeNull()
     env.sight([seen(cv, false)])
     env.sight([seen(cv, true)])
+    expect(cv).not.toHaveAttribute('data-land')
+  })
+
+  it('tidies nothing up while the page scrolls: all that has landed waits for it to stop', () => {
+    const { env } = setUp()
+    const [cv, tag] = [fixture.sticker('cv'), pressed('work-tag')]
+    env.sight([seen(cv, false), seen(tag, false)])
+    env.scroll(true)
+
+    env.sight([seen(cv, true), seen(tag, true)])
+    env.timers.fire()
+    expect(cv).toHaveAttribute('data-land', 'slap')
+    expect(tag).toHaveAttribute('data-land', 'press')
+
+    env.scroll(false)
+    expect(cv).not.toHaveAttribute('data-land')
+    expect(tag).not.toHaveAttribute('data-land')
+    expect(tag.getAttribute('style')).toBeNull()
+  })
+
+  it('does not cut short what is still landing when the page stops', () => {
+    const { env } = setUp()
+    const cv = fixture.sticker('cv')
+    env.sight([seen(cv, false)])
+    env.scroll(true)
+    env.sight([seen(cv, true)])
+
+    env.scroll(false)
+    expect(cv).toHaveAttribute('data-land', 'slap')
+
+    env.timers.fire()
     expect(cv).not.toHaveAttribute('data-land')
   })
 

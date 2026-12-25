@@ -124,7 +124,7 @@ export function RatingPlate({ patents, stats, holder }: RatingPlateProps): React
   const filings = plateFilings(patents)
 
   return (
-    <Stuck>
+    <Stuck cast="box">
       <div className={cx(metal.brushed, styles.plate)} data-plate="">
         {RIVETS.map((corner) => (
           <span

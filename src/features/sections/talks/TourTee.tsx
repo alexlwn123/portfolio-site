@@ -131,7 +131,7 @@ export function TourTee({ name, talks }: TourTeeProps): ReactElement {
 
   return (
     <article className={styles.tee} aria-labelledby={TITLE_ID}>
-      <Stuck className={styles.cloth}>
+      <Stuck cast="box" className={styles.cloth}>
         <Yoke />
         <div className={styles.print}>
           <h3 id={TITLE_ID} className={styles.headline}>

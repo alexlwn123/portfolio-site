@@ -33,7 +33,7 @@ export function OnAirSticker({ show }: OnAirStickerProps): ReactElement {
       aria-labelledby={titleId}
       data-talk={show.id}
     >
-      <Stuck className={styles.box}>
+      <Stuck cast="box" className={styles.box}>
         <Vinyl as="div" tone="ink" className={styles.case}>
           <p className={cx(voice.display, styles.sign)} data-loops="">
             {talksCopy.onAir.sign}

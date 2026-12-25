@@ -5,6 +5,7 @@
   border: 0.26em solid var(--white);
   border-radius: 2em;
   background: var(--c, var(--white));
+  box-shadow: var(--box-cast, 0 0 #0000);
   color: var(--t, var(--ink));
   font-stretch: var(--label-stretch);
   font-size: 1.3em;

@@ -26,7 +26,7 @@ export const ContactSection: FunctionComponent<SectionProps> = ({ content }) => 
         <LinkBands bands={contactBands(content.profile.links)} />
       </div>
       <div className={styles.cv}>
-        <Stuck href={PATHS.cv} className={styles.cvTag}>
+        <Stuck href={PATHS.cv} cast="box" className={styles.cvTag}>
           <AssetTag kicker={contactCopy.cv.kicker} label={contactCopy.cv.label} />
         </Stuck>
       </div>

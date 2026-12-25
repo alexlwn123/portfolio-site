@@ -85,7 +85,9 @@
  * lands a little flat and wide, and springs back. All six copies of a letter
  * share its turn, so they land as one piece. Then one pass of light crosses
  * the foil, and the three sparks come on, twinkle twice and are still: nothing
- * here loops for ever.
+ * here loops for ever. It is marked data-loops all the same, because the
+ * twinkling takes six seconds, and somebody who has scrolled on by then would
+ * have it repainted out of sight.
  */
 @media (prefers-reduced-motion: no-preference) {
   .letter {

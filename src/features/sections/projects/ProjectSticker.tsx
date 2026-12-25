@@ -9,7 +9,7 @@ import { Stuck } from '../Stuck'
 import { projectsCopy } from './copy'
 import { type MatPlace, placeData } from './matRows'
 import { LinkChips } from './parts/LinkChips'
-import { ProjectFace } from './ProjectFace'
+import { castOf, ProjectFace } from './ProjectFace'
 import styles from './ProjectSticker.module.css'
 import type { ProjectSticker as ProjectStickerSpec } from './projectStickers'
 import { WinFlag } from './WinFlag'
@@ -45,7 +45,7 @@ export function ProjectSticker({ sticker, place }: ProjectStickerProps): ReactEl
     >
       <div className={styles.top} data-art="">
         <h3 id={titleId} className={styles.name}>
-          <Stuck href={home} label={label ?? undefined} className={styles.face}>
+          <Stuck href={home} label={label ?? undefined} cast={castOf(face)} className={styles.face}>
             <ProjectFace id={ownId} face={face} />
           </Stuck>
         </h3>

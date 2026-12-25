@@ -162,6 +162,7 @@ export function DieCutText({ id, lines, label }: DieCutTextProps): ReactElement 
       className={cx(paint.art, styles.name)}
       viewBox={`0 0 ${String(NAME_VIEW.width)} ${String(NAME_VIEW.height)}`}
       focusable="false"
+      data-loops=""
       {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
     >
       <Definitions ids={ids} pieces={pieces} />

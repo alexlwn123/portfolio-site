@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { cx } from '../../lib/classNames'
 import { linkTo } from '../../lib/linkTo'
+import { type Cast, castClass } from './castShadow'
 import { Note, type NoteProps } from './Note'
 import styles from './PeelSticker.module.css'
 import sticker from './Sticker.module.css'
@@ -20,6 +21,8 @@ export interface PeelStickerProps {
   /** The accessible name of the control that peels the sticker back. */
   readonly peelLabel: string
   readonly shape?: PeelShape
+  /** How its shadow is drawn: `box` for a face that is a plain box. */
+  readonly cast?: Cast
   /** What is stuck underneath. */
   readonly note: Omit<NoteProps, 'id'>
   readonly children: ReactNode
@@ -39,6 +42,7 @@ export function PeelSticker({
   label,
   peelLabel,
   shape = 'card',
+  cast = 'cut',
   note,
   children,
 }: PeelStickerProps): ReactElement {
@@ -52,6 +56,7 @@ export function PeelSticker({
       className={cx(
         sticker.placed,
         sticker.sticker,
+        castClass(cast),
         styles.peelable,
         shape === 'round' && styles.round,
       )}

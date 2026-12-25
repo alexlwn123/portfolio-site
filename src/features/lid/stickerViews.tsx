@@ -53,11 +53,21 @@ export interface StickerViewProps {
 
 type Frame = Pick<
   StickerProps,
-  'as' | 'anchor' | 'flat' | 'decorative' | 'selfSized' | 'className' | 'control' | 'toggle'
+  | 'as'
+  | 'anchor'
+  | 'flat'
+  | 'cast'
+  | 'decorative'
+  | 'selfSized'
+  | 'className'
+  | 'control'
+  | 'toggle'
 >
 
 /** Inside a link everything must be phrasing content, so those stickers are spans. */
 const INLINE: Frame = { as: 'span' }
+/** The same for a sticker whose face is a plain box, and casts the shadow of one. */
+const INLINE_BOX: Frame = { ...INLINE, cast: 'box' }
 /** Drawn or marked straight onto the lid: no shadow, no lift. */
 const ON_THE_LID: Frame = { flat: true }
 
@@ -68,29 +78,35 @@ const FRAMES: Readonly<Record<StickerKind, Frame>> = {
   badge: { flat: true, className: hang.hang },
   hello: {},
   cue: { flat: true },
-  heading: { as: 'h2', anchor: PILE_TITLE_ID, selfSized: true, className: styles.heading },
+  heading: {
+    as: 'h2',
+    anchor: PILE_TITLE_ID,
+    cast: 'box',
+    selfSized: true,
+    className: styles.heading,
+  },
   scrawl: { as: 'p', flat: true, className: styles.scrawl },
-  assetTag: INLINE,
-  propertyTag: { as: 'span', selfSized: true },
+  assetTag: INLINE_BOX,
+  propertyTag: { ...INLINE_BOX, selfSized: true },
   starburst: INLINE,
   roundBadge: INLINE,
   foilWin: INLINE,
   medal: INLINE,
-  complianceLabel: INLINE,
+  complianceLabel: INLINE_BOX,
   bolt: { as: 'span', decorative: true },
-  pill: { as: 'span', selfSized: true },
+  pill: { ...INLINE_BOX, selfSized: true },
   bumper: INLINE,
   arcadeButton: INLINE,
   parkingSign: INLINE,
   crab: INLINE,
-  jukebox: INLINE,
-  record: INLINE,
+  jukebox: INLINE_BOX,
+  record: INLINE_BOX,
   hexBadge: INLINE,
   ghost: ON_THE_LID,
   tally: { as: 'span', flat: true, decorative: true },
-  wristband: { as: 'nav' },
+  wristband: { as: 'nav', cast: 'box' },
   sound: { control: 'sound', toggle: true },
-  tilt: { control: 'tilt', toggle: true },
+  tilt: { control: 'tilt', toggle: true, cast: 'box' },
 }
 
 /** Round drawings peel from their rim, not from the empty corner of their box. */
@@ -255,6 +271,7 @@ export function StickerView({ spec, photo, note }: StickerViewProps): ReactEleme
         label={'label' in spec ? spec.label : undefined}
         peelLabel={copy.lid.note.peel(note.title)}
         shape={peelShape(spec.kind)}
+        cast={FRAMES[spec.kind].cast ?? 'cut'}
         note={note}
       >
         {face(spec, photo)}

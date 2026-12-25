@@ -39,6 +39,8 @@ export interface Sighting {
    * for something taller than the screen, a fifth of the screen full of it.
    */
   readonly onScreen: boolean
+  /** True when it is large enough to cover half the screen or more. */
+  readonly fills: boolean
   readonly left: number
   readonly top: number
 }
@@ -78,6 +80,8 @@ export interface Env {
   readonly orientation: Orientation | null
   /** Calls back when the lid changes between its arrangements. */
   readonly onRearrange: (callback: () => void) => void
+  /** Says when the page starts to scroll, and when it has come to rest again. */
+  readonly onScrolling: (report: (scrolling: boolean) => void) => void
 }
 
 /** The lid changes arrangement where either of these starts or stops matching. */
@@ -105,6 +109,11 @@ const SIGHT_STEPS: readonly number[] = Array.from(
 const SEEN_SHARE = 0.25
 /** Or, when it is taller than that allows, once this much of the screen is full of it. */
 const SEEN_SCREEN_SHARE = 0.2
+/** A thing that would cover this much of the screen fills it. */
+const FILLS_SCREEN_SHARE = 0.5
+
+/** A page that has not moved for this long, in ms, has stopped scrolling. */
+const SCROLL_RESTS_AFTER_MS = 150
 
 /** iOS asks before it gives readings, through a function no other platform has. */
 interface OrientationPermission {
@@ -149,16 +158,18 @@ function screenWatchOf(win: Win): Env['onScreen'] {
 
 /** One entry of the observer's, as a sighting. */
 function sightingOf(entry: IntersectionObserverEntry, win: Win): Sighting {
-  const { target, isIntersecting, intersectionRatio, intersectionRect, rootBounds } = entry
-  const screen = rootBounds?.height ?? win.innerHeight
+  const { target, isIntersecting, intersectionRatio, intersectionRect, boundingClientRect } = entry
+  const screen = entry.rootBounds ?? { width: win.innerWidth, height: win.innerHeight }
   const enough =
-    intersectionRatio >= SEEN_SHARE || intersectionRect.height >= screen * SEEN_SCREEN_SHARE
+    intersectionRatio >= SEEN_SHARE || intersectionRect.height >= screen.height * SEEN_SCREEN_SHARE
+  const { left, top, width, height } = boundingClientRect
   return {
     element: target,
     showing: isIntersecting,
     onScreen: isIntersecting && enough,
-    left: entry.boundingClientRect.left,
-    top: entry.boundingClientRect.top,
+    fills: width * height >= screen.width * screen.height * FILLS_SCREEN_SHARE,
+    left,
+    top,
   }
 }
 
@@ -181,6 +192,28 @@ function sightWatchOf(win: Win): Env['onSight'] {
         observer.unobserve(element)
       },
     }
+  }
+}
+
+/** Watches the page scroll: one timer, wound again by every step of it. */
+function scrollingOf(win: Win): Env['onScrolling'] {
+  return (report) => {
+    let rest: number | null = null
+    win.addEventListener(
+      'scroll',
+      () => {
+        if (rest === null) {
+          report(true)
+        } else {
+          win.clearTimeout(rest)
+        }
+        rest = win.setTimeout(() => {
+          rest = null
+          report(false)
+        }, SCROLL_RESTS_AFTER_MS)
+      },
+      { passive: true },
+    )
   }
 }
 
@@ -237,5 +270,6 @@ export function browserEnv(win: Win): Env {
         win.matchMedia(query).addEventListener('change', callback)
       }
     },
+    onScrolling: scrollingOf(win),
   }
 }

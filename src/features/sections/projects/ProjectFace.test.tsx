@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { content } from '../../../content'
-import { ProjectFace } from './ProjectFace'
+import { castOf, ProjectFace } from './ProjectFace'
 import { type Face, projectStickers } from './projectStickers'
 
 const stickers = projectStickers(content)
@@ -49,6 +49,14 @@ describe('ProjectFace', () => {
     expect(texts('pleb-fm')).toMatch(/Pleb FM\s+plebfm\.lwn\.lol/)
     expect(texts('lightning-welder')).toMatch(/1st overall.*Lightning.*Welder.*BTC\+\+ Berlin ’24/)
     expect(texts('arion-parking')).toMatch(/P.*Arion Parking/)
+  })
+
+  it('says which faces are plain boxes: the jukebox and the bumper, and no drawing', () => {
+    const boxes = stickers.filter(({ face }) => castOf(face) === 'box')
+
+    expect(new Set(boxes.map(({ face }) => face.kind))).toEqual(new Set(['jukebox']))
+    expect(castOf({ kind: 'bumper', lines: ['A', 'project'] })).toBe('box')
+    expect(castOf({ kind: 'crab', caption: 'a site' })).toBe('cut')
   })
 
   it('prints a bumper for a project with no drawing', () => {

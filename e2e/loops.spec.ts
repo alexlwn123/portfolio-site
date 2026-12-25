@@ -86,6 +86,25 @@ test('a loop that is scrolled to goes on from where it stopped', async ({ page }
   await expect.poll(async () => (await sign())?.timeMs ?? 0).toBeGreaterThan(rested)
 })
 
+test('the sparks on the name rest too, once somebody has scrolled past them', async ({ page }) => {
+  await openHome(page)
+  // Asked of the style and not of the animations, which are gone once they have played.
+  const sparks = (): Promise<readonly string[]> =>
+    page.locator('h1 [data-loops] path').evaluateAll((paths) =>
+      paths
+        .map((path) => getComputedStyle(path))
+        .filter(({ animationName }) => animationName.includes('twinkle'))
+        .map(({ animationPlayState }) => animationPlayState.split(', ')[0] ?? ''),
+    )
+  expect(await sparks()).toEqual(['running', 'running', 'running'])
+
+  await page.evaluate(() => {
+    window.scrollTo(0, window.innerHeight * 3)
+  })
+
+  await expect.poll(sparks).toEqual(['paused', 'paused', 'paused'])
+})
+
 test.describe('without the script', () => {
   test.use({ javaScriptEnabled: false })
 

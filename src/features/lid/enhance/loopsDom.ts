@@ -2,7 +2,8 @@ import type { Env } from './env'
 
 /*
  * Rests what loops for ever while nobody can see it: the cue's arrow, the
- * jukebox's bars, the cursor, the hand and the "on air" sign. An animation
+ * jukebox's bars, the cursor, the hand and the "on air" sign, and with them
+ * the sparks on the name, which stop by themselves but not soon. An animation
  * that is off the screen still has the browser make sixty frames a second,
  * and one of them anywhere keeps the whole page from ever being idle.
  *

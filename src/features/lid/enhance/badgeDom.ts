@@ -21,7 +21,8 @@ import { length, mix, type Point, scale, subtract, turn, ZERO } from './vector'
  * The badge on its lanyard, worked by hand. The physics (badge/physics/)
  * decides where everything is; this file hands it the pointer and the frames,
  * and draws its answer (badgeDraw.ts). Frames are asked for only while the
- * badge moves: asleep where it hangs, it is the static page again.
+ * badge moves: asleep where it hangs, it is the static page again. It is put
+ * there at once when the cover is scrolled away.
  *
  * A press on the card that moves no further than a few px is a click, and
  * the ribbon under it is followed. One that moves further takes hold of the
@@ -97,6 +98,7 @@ const LEAN_STEP = 0.004
 /** The click that ends a hold comes at once or not at all: after this long, in ms, none is owed. */
 const CLICK_FOLLOWS_MS = 100
 const PASSIVE = { passive: true } as const
+const COVER = '[data-lid-cover]'
 
 function originOf({ lanyard }: HangParts): Point {
   const { left, top } = lanyard.getBoundingClientRect()
@@ -350,6 +352,25 @@ function listen(context: Context, env: Env): void {
   context.win.addEventListener('resize', onResize, PASSIVE)
 }
 
+/**
+ * Stops the badge once the cover it hangs on is off the screen, unless it is
+ * in the hand. It is the cover that is watched: the badge itself starts above it.
+ */
+function restUnseen(context: Context, env: Env, lid: HTMLElement): void {
+  const cover = lid.querySelector(COVER)
+  if (!cover) {
+    return
+  }
+  env
+    .onScreen?.((_, onScreen) => {
+      const { hang, measured, hand } = context.model.get()
+      if (!onScreen && hand?.held !== true) {
+        putBack(context, hang, measured)
+      }
+    })
+    .watch(cover)
+}
+
 function contextOf(
   parts: HangParts,
   env: Env,
@@ -417,6 +438,7 @@ export function installBadge(
   })
   const context = contextOf(parts, env, ticker, hooks, model)
   listen(context, env)
+  restUnseen(context, env, lid)
   if (!sim.asleep) {
     show(context, model.get())
     ticker.run(context.task)

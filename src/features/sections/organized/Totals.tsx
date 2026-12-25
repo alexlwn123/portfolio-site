@@ -27,7 +27,7 @@ function Tile({ total, name }: TileProps): ReactElement {
 
   return (
     <li className={cx(styles.total, styles[name])} data-total={name}>
-      <Stuck>
+      <Stuck cast={foiled ? 'cut' : 'box'}>
         <Vinyl
           className={styles.tile}
           {...(foiled ? { foil: true, peel: 'bottomRight' } : { tone: 'tang' })}
@@ -57,7 +57,7 @@ export function Totals({ totals }: TotalsProps): ReactElement {
         <span className={voice.srOnly}>{count.summary}</span>
       </li>
       <li className={cx(styles.total, styles.countries)} data-total="countries">
-        <Stuck as="span" className={styles.pill}>
+        <Stuck as="span" cast="box" className={styles.pill}>
           <span className={cx(voice.label, styles.pillFace)}>{countries.label}</span>
         </Stuck>{' '}
         <span className={cx(voice.marker, styles.names)}>

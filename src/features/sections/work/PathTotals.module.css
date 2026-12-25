@@ -53,6 +53,7 @@
   border: 0.38em solid var(--white);
   border-radius: 50%;
   background: var(--c, var(--white));
+  box-shadow: var(--box-cast, 0 0 #0000);
   color: var(--ink);
   text-align: center;
 }

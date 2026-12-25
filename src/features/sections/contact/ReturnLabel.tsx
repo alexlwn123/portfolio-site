@@ -21,7 +21,7 @@ interface ReturnLabelProps {
  */
 export function ReturnLabel({ profile }: ReturnLabelProps): ReactElement {
   return (
-    <Stuck className={styles.stuck}>
+    <Stuck cast="box" className={styles.stuck}>
       <Vinyl as="div" className={styles.label}>
         <div className={styles.face} data-return-label="">
           <span className={styles.tape} aria-hidden="true" />

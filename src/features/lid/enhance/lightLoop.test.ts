@@ -271,6 +271,42 @@ describe('the light loop', () => {
     expect(timers.pending()).toBe(0)
   })
 
+  it('holds still while the page scrolls, and says where the lamp is once it has stopped', () => {
+    const { frames, timers, loop, written } = setUp()
+    loop.show(true)
+    loop.drift()
+    frames.flush(600)
+    const before = written().length
+
+    loop.hold(true)
+    expect(frames.pending()).toBe(0)
+    expect(timers.pending()).toBe(0)
+    loop.follow({ x: 0.9, y: 0.9 })
+    loop.show(false)
+    loop.show(true)
+    expect(frames.pending()).toBe(0)
+    expect(written()).toHaveLength(before)
+
+    loop.hold(false)
+    frames.flush(600)
+    expect(written().at(-1)).toEqual({ x: 0.9, y: 0.9 })
+    expect(loop.lamp()).toEqual({ x: 0.9, y: 0.9 })
+  })
+
+  it('puts the lamp on the lid again after a scroll, though it has not moved: there are new stickers', () => {
+    const { frames, loop, written } = setUp()
+    loop.show(true)
+    loop.follow({ x: 0.8, y: 0.6 })
+    frames.flush(600)
+    const before = written().length
+
+    loop.hold(true)
+    loop.hold(false)
+    frames.flush(600)
+
+    expect(written().slice(before)).toEqual([{ x: 0.8, y: 0.6 }])
+  })
+
   it('drops its timer when the lid leaves the screen', () => {
     const { frames, timers, loop } = setUp()
 

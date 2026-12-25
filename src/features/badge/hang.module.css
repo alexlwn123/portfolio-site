@@ -50,12 +50,20 @@
  * turn (--hang-turn). The perspective is for the card's small turn in depth
  * (see Badge.module.css), seen from the card's own middle. Asleep where it
  * hangs, every one of these is gone and the badge is the static page.
+ *
+ * While it moves the badge is a picture of its own, and so are the straps,
+ * which are drawn again at every frame: the lid under them is not.
  */
 .hang[data-hang] {
   animation: none;
 }
 
+.hang[data-hang-bent] {
+  will-change: transform;
+}
+
 .hang[data-hang-moving] {
+  will-change: transform;
   transform-origin: var(--hang-ox) var(--hang-oy);
   transform: translate(var(--hang-dx), var(--hang-dy)) rotate(var(--hang-turn));
   perspective: 160em;

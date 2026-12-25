@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { type Cast, castClass } from './castShadow'
 import { PeelSticker } from './PeelSticker'
 import styles from './PeelSticker.module.css'
 import sticker from './Sticker.module.css'
@@ -22,7 +23,7 @@ function noteOf(placed: HTMLElement): HTMLElement {
   return found
 }
 
-function renderSticker(shape?: 'card' | 'round'): HTMLElement {
+function renderSticker(shape?: 'card' | 'round', cast?: Cast): HTMLElement {
   const { container } = render(
     <PeelSticker
       id="pleb-fm"
@@ -31,6 +32,7 @@ function renderSticker(shape?: 'card' | 'round'): HTMLElement {
       peelLabel="Peel back Pleb FM"
       note={note}
       {...(shape === undefined ? {} : { shape })}
+      {...(cast === undefined ? {} : { cast })}
     >
       <span>face</span>
     </PeelSticker>,
@@ -49,6 +51,11 @@ describe('PeelSticker', () => {
     expect(placed).not.toHaveClass(styles.round ?? '')
     expect(placed.querySelectorAll('[style]')).toHaveLength(0)
     expect(placed).not.toHaveAttribute('data-peel')
+  })
+
+  it('casts the shadow of its outline, or of the plain box that it is', () => {
+    expect(renderSticker()).toHaveClass(castClass('cut') ?? '')
+    expect(renderSticker('card', 'box')).toHaveClass(castClass('box') ?? '')
   })
 
   it('keeps its face a link, named for what it shows', () => {

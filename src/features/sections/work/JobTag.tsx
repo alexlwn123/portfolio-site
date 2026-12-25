@@ -68,7 +68,7 @@ function TagAsset({
 /** The inspection sticker on the tag that is still in service. */
 function CurrentSeal(): ReactElement {
   return (
-    <Stuck as="p" className={styles.seal}>
+    <Stuck as="p" cast="box" className={styles.seal}>
       <span className={styles.sealFace}>
         <span className={cx(voice.display, styles.sealWords)}>
           <Lines lines={workCopy.tag.current} />
@@ -96,7 +96,7 @@ export function JobTag({ job: { role, assetNumber }, barcode }: JobTagProps): Re
       data-current={role.current ? '' : undefined}
       aria-labelledby={headingId}
     >
-      <Stuck>
+      <Stuck cast="box">
         <Vinyl as="div" className={cx(styles.tag, stock.metal && metal.brushed)}>
           <h3 id={headingId} className={styles.head}>
             <span className={cx(styles.owner, toneClass(stock.band))}>

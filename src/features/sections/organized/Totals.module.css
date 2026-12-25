@@ -50,6 +50,7 @@
   border: 0.26em solid var(--white);
   border-radius: 2em;
   background: var(--mint);
+  box-shadow: var(--box-cast, 0 0 #0000);
   color: var(--ink);
   font-size: 1.4em;
   letter-spacing: 0.09em;

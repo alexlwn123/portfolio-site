@@ -41,7 +41,7 @@ export function PermitTag({ school }: PermitTagProps): ReactElement {
 
   return (
     <article className={styles.permit} data-school={school.id} aria-labelledby={headingId}>
-      <Stuck>
+      <Stuck cast="box">
         <Vinyl as="div" tone="tang" className={styles.tag}>
           <span className={styles.hole} aria-hidden="true" />
           <h3 id={headingId} className={styles.head}>

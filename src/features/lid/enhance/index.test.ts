@@ -117,7 +117,7 @@ describe('enhancing the lid', () => {
     fixture.tab('pleb-fm').click()
 
     expect(fixture.sticker('pleb-fm').style.getPropertyValue('--peel')).toBe('1')
-    expect(fixture.lid.style.getPropertyValue('--lamp-x')).toBe('')
+    expect(fixture.sticker('cv').style.getPropertyValue('--lx')).toBe('')
   })
 
   it('hangs the badge, which drops in, settles and can be pulled', () => {
@@ -169,6 +169,6 @@ describe('enhancing the lid', () => {
     orientation.send({ beta: 0, gamma: 28 })
     env.frames.flush(600)
 
-    expect(fixture.lid.style.getPropertyValue('--lamp-x')).toBe('0.85')
+    expect(fixture.sticker('cv').style.getPropertyValue('--lx')).toBe('0.85')
   })
 })

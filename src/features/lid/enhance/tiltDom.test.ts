@@ -12,6 +12,7 @@ function fakeLoop() {
     follow: vi.fn<LightLoop['follow']>(),
     drift: vi.fn<LightLoop['drift']>(),
     show: vi.fn<LightLoop['show']>(),
+    hold: vi.fn<LightLoop['hold']>(),
     lamp: () => LAMP_REST,
     running: () => false,
   }

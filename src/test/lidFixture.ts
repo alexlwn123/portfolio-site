@@ -237,6 +237,8 @@ export interface FakeEnv extends Env {
   readonly sighted: () => readonly Element[]
   /** Switches the lid between its two arrangements. */
   readonly rearrange: () => void
+  /** Says that the page has started to scroll, or has come to rest. */
+  readonly scroll: (scrolling: boolean) => void
   /** How many audio contexts have been made. */
   readonly audioMade: () => number
 }
@@ -247,7 +249,7 @@ export interface FakeEnv extends Env {
  * of it shows.
  */
 export function seen(element: Element, onScreen: boolean, at: Partial<Sighting> = {}): Sighting {
-  return { element, showing: onScreen, onScreen, left: 0, top: 0, ...at }
+  return { element, showing: onScreen, onScreen, fills: false, left: 0, top: 0, ...at }
 }
 
 /** The watchers of the screen, each holding what it was asked to watch and whom to tell. */
@@ -294,6 +296,7 @@ export function fakeEnv(overrides: Partial<Env> = {}): FakeEnv {
   const frames = fakeFrames()
   const { onScreen, onSight, ...watchers } = fakeWatchers()
   let rearrangers: readonly (() => void)[] = []
+  let scrollers: readonly ((scrolling: boolean) => void)[] = []
   let audioMade = 0
 
   return {
@@ -314,12 +317,20 @@ export function fakeEnv(overrides: Partial<Env> = {}): FakeEnv {
     onRearrange: (callback) => {
       rearrangers = [...rearrangers, callback]
     },
+    onScrolling: (report) => {
+      scrollers = [...scrollers, report]
+    },
     ...overrides,
     audio,
     ...watchers,
     rearrange: () => {
       for (const callback of rearrangers) {
         callback()
+      }
+    },
+    scroll: (scrolling) => {
+      for (const report of scrollers) {
+        report(scrolling)
       }
     },
     audioMade: () => audioMade,

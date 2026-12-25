@@ -13,12 +13,17 @@ import { clamp } from './vector'
  *
  * Nothing is ever hidden by the stylesheet alone. A thing is held back only
  * here, only when motion is welcome, and only once the browser has said it is
- * off the screen: what is on screen when the page loads is never touched. If
+ * off the screen: what is on screen when the page loads is never touched. Nor
+ * is anything that would fill the screen, such as the tour shirt: it is a
+ * surface, and to land it the browser would have to paint all of it twice. If
  * anything goes wrong, everything held back is shown at once.
  *
  * It asks for no frames. The landing itself is a CSS animation, started by an
  * attribute (see Sticker.module.css and Stuck.module.css), and a timer takes
- * the attribute away again when it has played.
+ * the attribute away again when it has played. While it has the attribute the
+ * browser keeps a thing as a picture of its own, apart from the page. To take
+ * it away is to paint that part of the page again, so none is taken away
+ * while the page scrolls: what has landed is tidied up when it stops.
  */
 
 export interface ArrivalHooks {
@@ -40,6 +45,9 @@ interface Model {
   readonly met: ReadonlySet<Element>
   /** What is held back until it comes into view. */
   readonly waiting: ReadonlySet<Element>
+  /** What has landed since the page began to scroll, and is to be tidied up when it stops. */
+  readonly landedInPassing: ReadonlySet<Element>
+  readonly scrolling: boolean
   /** When each manner's last landing has had its gap. */
   readonly freeAtMs: Readonly<Record<Kind, number>>
   /** How many stickers of the pile have landed, and how many of those were heard. */
@@ -75,6 +83,8 @@ const HEARD = { every: 5, atMost: 5, strength: 0.3 } as const
 const UNSEEN: Model = {
   met: new Set(),
   waiting: new Set(),
+  landedInPassing: new Set(),
+  scrolling: false,
   freeAtMs: { slap: 0, press: 0 },
   landed: 0,
   heard: 0,
@@ -94,6 +104,28 @@ function settle(element: Element): void {
   element.removeAttribute(LAND)
   if (element instanceof HTMLElement || element instanceof SVGElement) {
     clearVars(element, [DELAY])
+  }
+}
+
+/** A landing has played. Its marks come off the page, now or when the page has stopped. */
+function finish({ model }: Context, element: Element): void {
+  const { scrolling, landedInPassing } = model.get()
+  if (scrolling) {
+    model.set({ ...model.get(), landedInPassing: new Set([...landedInPassing, element]) })
+    return
+  }
+  settle(element)
+}
+
+function onScrolling({ model }: Context, scrolling: boolean): void {
+  const { landedInPassing } = model.get()
+  model.set({
+    ...model.get(),
+    scrolling,
+    landedInPassing: scrolling ? landedInPassing : new Set(),
+  })
+  if (!scrolling) {
+    landedInPassing.forEach(settle)
   }
 }
 
@@ -124,7 +156,7 @@ function land(context: Context, element: Element, kind: Kind, delayMs: number): 
   element.setAttribute(LAND, kind)
   context.watch.forget(element)
   context.timers.set(() => {
-    settle(element)
+    finish(context, element)
   }, delayMs + MANNERS[kind].lastsMs)
 }
 
@@ -174,31 +206,38 @@ function landAll(context: Context, kind: Kind, arriving: readonly Sighting[]): v
   })
 }
 
+function isHeldBack({ showing, fills }: Sighting): boolean {
+  return !showing && !fills
+}
+
 /**
- * One batch of sightings. What is seen for the first time is either showing
- * already, by so much as an edge, and left alone for good, or off the screen,
- * and held back. What was held back and is now on screen lands.
+ * One batch of sightings. What is seen for the first time is either held back,
+ * or left alone for good: it is showing already, by so much as an edge, or it
+ * would fill the screen. What was held back and is now on screen lands.
  */
 function onSeen(context: Context, seen: readonly Sighting[]): void {
   const { kinds, watch, model } = context
   const before = model.get()
   const known = seen.filter(({ element }) => kinds.has(element))
   const fresh = known.filter(({ element }) => !before.met.has(element))
-  const held = fresh.filter(({ showing }) => !showing).map(({ element }) => element)
+  const [held, left] = [fresh.filter(isHeldBack), fresh.filter((seen) => !isHeldBack(seen))]
   const arriving = known.filter(({ element, onScreen }) => onScreen && before.waiting.has(element))
   const gone = new Set(arriving.map(({ element }) => element))
 
   model.set({
     ...before,
     met: new Set([...before.met, ...fresh.map(({ element }) => element)]),
-    waiting: new Set([...before.waiting, ...held].filter((element) => !gone.has(element))),
+    waiting: new Set(
+      [...before.waiting, ...held.map(({ element }) => element)].filter(
+        (element) => !gone.has(element),
+      ),
+    ),
   })
-  for (const { element, showing } of fresh) {
-    if (showing) {
-      watch.forget(element)
-    } else {
-      element.setAttribute(LAND, WAIT)
-    }
+  for (const { element } of left) {
+    watch.forget(element)
+  }
+  for (const { element } of held) {
+    element.setAttribute(LAND, WAIT)
   }
   for (const kind of ['slap', 'press'] as const) {
     landAll(
@@ -243,4 +282,7 @@ export function installArrivals(
   for (const element of kinds.keys()) {
     watch.watch(element)
   }
+  env.onScrolling((scrolling) => {
+    onScrolling(context, scrolling)
+  })
 }

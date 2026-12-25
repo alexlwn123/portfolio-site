@@ -11,8 +11,8 @@ import { DEG_PER_RAD, type Point, subtract } from './vector'
  * Draws what the physics says. The badge sticker is moved and turned by five
  * custom properties (see hang.module.css): --hang-ox and --hang-oy, where it
  * hangs from, --hang-dx and --hang-dy, how far it has moved from there, and
- * --hang-turn. Three more, --tip-x and --tip-y (in degrees) and --raise, turn the card in
- * depth and lift its shadow (see Badge.module.css). Each strap is redrawn as
+ * --hang-turn. Four more, --tip-x and --tip-y (in degrees), --raise and --shade, turn the
+ * card in depth and lift it and its shadow (see Badge.module.css). Each strap is redrawn as
  * a rounded line, and its stars are set along it; a strap pulled past its
  * length is given a --thin below 1.
  */
@@ -26,12 +26,18 @@ const BADGE_VARS = [
   '--tip-x',
   '--tip-y',
   '--raise',
+  '--shade',
 ] as const
 
 /** Each piece of a strap is drawn as this many, along a curve through its points. */
 const CURVE_STEPS = 3
 /** How much narrower a strap gets for each share of its length it is stretched by. */
 const THINNING = 1.4
+/**
+ * How many steps the shadow lifts in. The card is drawn again at each, which
+ * is dear, and a step moves the edge of a soft shadow by a pixel or two.
+ */
+const SHADE_STEPS = 8
 const UNIT_DECIMALS = 2
 const SHARE_DECIMALS = 3
 
@@ -76,8 +82,10 @@ export function drawHang(parts: HangParts, hang: Hang, { badgeAt }: Measured, si
     '--tip-x': fixed(depth.turn.x, UNIT_DECIMALS),
     '--tip-y': fixed(depth.turn.y, UNIT_DECIMALS),
     '--raise': fixed(depth.raise, SHARE_DECIMALS),
+    '--shade': fixed(Math.round(depth.raise * SHADE_STEPS) / SHADE_STEPS, SHARE_DECIMALS),
   })
   parts.badge.setAttribute('data-hang-moving', '')
+  parts.lanyard.setAttribute('data-hang-bent', '')
   const ends = endsOf(hang, body)
   parts.straps.forEach((strap, index) => {
     const lay = hang.lays[index === 0 ? 0 : 1]
@@ -93,6 +101,7 @@ export function drawHang(parts: HangParts, hang: Hang, { badgeAt }: Measured, si
 export function clearHang(parts: HangParts): void {
   clearVars(parts.badge, BADGE_VARS)
   parts.badge.removeAttribute('data-hang-moving')
+  parts.lanyard.removeAttribute('data-hang-bent')
   for (const strap of parts.straps) {
     strap.line.setAttribute('d', strap.restLine)
     strap.starPath.setAttribute('d', strap.restStars)
