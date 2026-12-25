@@ -1,143 +1,62 @@
-import type { PileId } from '../stickers'
-import { ARTBOARDS, COLUMNS, LANDINGS } from './artboards'
-import type { Layout } from './schema'
-import { wide } from './wide'
+import { ARTBOARDS } from './artboards'
+import { WIDE_COLUMNS } from './wide'
 
 /*
- * On a laptop the pile is a bulletin board: its stickers take the whole width
- * of the screen. The wide board is still drawn in the page's column, and each
- * sticker keeps the size it was drawn at. What changes is where it stands
- * across the screen. A sticker has some room to move in: the width of the
- * screen between the margins, less its own width. It was drawn some share of
- * the way across the room the column gave it, and it stands the same share of
- * the way across the room the screen gives it. So the sticker on the column's
- * left edge stands on the left margin, the one on its right edge on the right
- * margin, and the rest spread out between them as the screen widens.
+ * On a laptop the pile is a bulletin board: it takes the whole width of the
+ * screen. The wide board is drawn 1100 units across, in three columns, and
+ * each sticker keeps the size it was drawn at. What changes on a wider screen
+ * is how far apart the columns stand. The left one keeps to the board's left
+ * edge, the right one to its right edge and the middle one to its middle, and
+ * each moves as one piece: what the screen adds goes between the columns and
+ * never into a group, which would come apart if its stickers spread too.
  */
 
-/** How far in from each side of the screen the outermost stickers stand, in units. */
-export const SPREAD_MARGIN = 32
-
-/** The lid kept bare between a sticker and the place the ribbons land, in units. */
-const LANDING_GAP = 10
-
-/**
- * How wide each sticker that sizes itself draws on the wide board, in units.
- * Only the spread reads these: it needs a width to know how much room a
- * sticker has. They are measured from the page, and a browser test holds them
- * to it.
- */
-export const WIDE_SPANS = Object.freeze({
-  'pile-title': 299,
-  'job-finite-computer': 207,
-  'job-fedi': 87,
-  'job-zion': 108,
-  'job-blockspaces': 142,
-  'job-ncr': 215,
-  'city-nairobi': 80,
-  'city-taipei': 69,
-  'city-riga': 59,
-  'city-istanbul': 88,
-  'city-florianopolis': 123,
-  'city-berlin': 73,
-  'city-toronto': 85,
-  'city-austin': 74,
-  phrase: 217,
-} satisfies Partial<Record<PileId, number>>)
-
-/**
- * The stickers that stand beside the place the badge's ribbons land, in the
- * pile's top right corner. That place hangs from the column's right edge, not
- * the screen's, so these do not spread to the margin: they spread as far as
- * the landing's left edge and stop.
- */
-export const UNDER_THE_LANDING: readonly PileId[] = Object.freeze(['job-finite-computer', 'sound'])
-
-/** Where a sticker's room ends on the right: the screen's margin, or the place the ribbons land. */
-export type SpreadStop = 'edge' | 'landing'
-
-export interface Spread {
-  /** How far across its room the sticker stands: 0 on the left end, 1 on the right. */
-  readonly share: number
-  /** How wide it draws, in units. */
-  readonly width: number
-  readonly stop: SpreadStop
-}
+/** The line of the board a column keeps to: its left edge, its middle or its right edge. */
+export type SpreadColumn = 'left' | 'middle' | 'right'
 
 export interface SpreadPlan {
-  /** The margin kept on each side of the screen, in units. */
-  readonly margin: number
-  /** How far right of the middle of the screen the landing's room ends, in units. */
-  readonly landingReach: number
-  readonly stickers: Readonly<Record<string, Spread>>
-}
-
-/** What the plan is drawn from: the board the placements were set on. */
-export interface SpreadBoard {
+  /** How wide the board was drawn, in units. */
   readonly width: number
-  readonly gutter: number
-  readonly landing: { readonly width: number; readonly height: number }
+  /** The column each sticker stands in. */
+  readonly columns: Readonly<Record<string, SpreadColumn>>
 }
 
-export interface SpreadOptions {
-  readonly spans: Readonly<Record<string, number>>
-  readonly underLanding: readonly string[]
-  readonly board: SpreadBoard
+/** How far across the board each column's line is: 0 on the left edge, 1 on the right. */
+export const COLUMN_LINES: Readonly<Record<SpreadColumn, number>> = Object.freeze({
+  left: 0,
+  middle: 0.5,
+  right: 1,
+})
+
+const COLUMN_NAMES = ['left', 'middle', 'right'] as const satisfies readonly SpreadColumn[]
+
+/** Plans the spread of a board drawn so wide, from the stickers in each of its columns. */
+export function spreadPlan(
+  width: number,
+  members: Readonly<Record<SpreadColumn, readonly string[]>>,
+): SpreadPlan {
+  const columns = Object.fromEntries(
+    COLUMN_NAMES.flatMap((name) => members[name].map((id) => [id, name] as const)),
+  )
+  return Object.freeze({ width, columns: Object.freeze(columns) })
 }
 
-function clamp(value: number): number {
-  return Math.min(1, Math.max(0, value))
-}
-
-/** How far right of the board's middle a sticker beside the landing may reach. */
-function landingReachOf({ width, gutter, landing }: SpreadBoard): number {
-  return width / 2 - gutter - landing.width - LANDING_GAP
+/** The column a sticker stands in. */
+export function columnOf({ columns }: SpreadPlan, id: string): SpreadColumn {
+  const column = columns[id]
+  if (column === undefined) {
+    throw new Error(`The sticker "${id}" is in none of the wide board's columns`)
+  }
+  return column
 }
 
 /**
- * Plans the spread of one board's stickers. Each sticker's share is how far
- * across its room it was drawn: the column, or for a sticker beside the
- * landing, the column as far as the landing.
+ * Where a sticker drawn at `x` stands on a board so many units across. The
+ * stylesheet says the same in CSS.
  */
-export function spreadPlan(layout: Layout, options: SpreadOptions): SpreadPlan {
-  const { spans, underLanding, board } = options
-  const column = board.width - board.gutter * 2
-  const landingReach = landingReachOf(board)
-  const roomBesideLanding = board.width / 2 + landingReach - board.gutter
-
-  const stickers = Object.fromEntries(
-    Object.entries(layout).map(([id, { x, w }]): readonly [string, Spread] => {
-      const width = w ?? spans[id]
-      if (width === undefined) {
-        throw new Error(`The sticker "${id}" has no width to spread it by`)
-      }
-      const stop: SpreadStop = underLanding.includes(id) ? 'landing' : 'edge'
-      const room = (stop === 'landing' ? roomBesideLanding : column) - width
-      return [id, { share: clamp((x - board.gutter) / room), width, stop }]
-    }),
-  )
-
-  return Object.freeze({ margin: SPREAD_MARGIN, landingReach, stickers: Object.freeze(stickers) })
-}
-
-/** Where a sticker's left edge stands on a screen so many units across. The stylesheet says the same in CSS. */
-export function leftAt(plan: SpreadPlan, id: string, across: number): number {
-  const spread = plan.stickers[id]
-  if (spread === undefined) {
-    throw new Error(`The sticker "${id}" is not in the spread`)
-  }
-  const { share, width, stop } = spread
-  const end = stop === 'landing' ? across / 2 + plan.landingReach : across - plan.margin
-  return plan.margin + share * (end - plan.margin - width)
+export function leftAt(plan: SpreadPlan, id: string, x: number, across: number): number {
+  return x + (across - plan.width) * COLUMN_LINES[columnOf(plan, id)]
 }
 
 /** The wide board's spread: every sticker of the pile on a laptop. */
-export const wideSpread: SpreadPlan = spreadPlan(wide, {
-  spans: WIDE_SPANS,
-  underLanding: UNDER_THE_LANDING,
-  board: {
-    width: ARTBOARDS.wide.width,
-    gutter: COLUMNS.wide.gutter,
-    landing: LANDINGS.wide,
-  },
-})
+export const wideSpread: SpreadPlan = spreadPlan(ARTBOARDS.wide.width, WIDE_COLUMNS)

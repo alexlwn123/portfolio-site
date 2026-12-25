@@ -1,6 +1,5 @@
 import type { Content, Stats } from '../../content'
 import { copy } from '../../content/copy'
-import { upcomingEvents } from '../../content/derive'
 import { winName } from '../../content/winName'
 import { deepFreeze } from '../../lib/deepFreeze'
 import { ordinal } from '../../lib/formatNumber'
@@ -19,17 +18,15 @@ import {
   firstWeekSats,
   inPersonCity,
   latestPodiumWin,
-  ownHackathon,
   projectHome,
   projectSummary,
   shortEventName,
-  shortYear,
   siteHost,
-  winSummary,
 } from './facts'
 import type {
   BadgeSpec,
   ComplianceLabelSpec,
+  GroupLabelSpec,
   GroupSpec,
   LidItem,
   MedalSpec,
@@ -37,7 +34,6 @@ import type {
   RibbonSpec,
   StickerSpec,
   TextLink,
-  Tone,
   WristbandSpec,
 } from './stickerSpecs'
 
@@ -45,8 +41,8 @@ import type {
  * The lid's stickers in reading order. The DOM follows this order, so a
  * screen reader and the Tab key meet the name first, then the badge and its
  * ribbons, the introduction, the way to the contact section and the way
- * down; and then the pile under its own heading: where he has worked, the
- * counts, the content and last the contact links. Where each sticker lands is
+ * down; and then the pile under its own heading, in six groups that each say
+ * one thing he did, and last the contact links. Where each sticker lands is
  * decided by placement/ alone.
  *
  * Which stickers exist is a design decision and is written here. What they
@@ -56,43 +52,45 @@ import type {
 /** The cover: the first screen, and nothing but. */
 export const COVER_IDS = ['name', 'lanyard', 'badge', 'hello', 'contact', 'cue'] as const
 
-/** The pile: everything else that has been stuck on, one scroll down. */
+/**
+ * The pile: everything else that has been stuck on, one scroll down. It is in
+ * six groups, and each starts with its word.
+ */
 export const PILE_IDS = [
   'pile-title',
   'pile-kicker',
   'cv',
+  'group-work',
   'job-finite-computer',
   'job-fedi',
   'job-zion',
   'job-blockspaces',
   'job-ncr',
+  'group-patents',
+  'patents',
+  'group-wins',
   'wins-count',
-  'organized-count',
-  'latest-win',
   'ncr-win',
-  'bolt-top',
+  'latest-win',
+  'group-projects',
+  'last-pay-wins',
+  'clawthing-store',
+  'pleb-fm',
+  'arion-parking',
+  'group-organized',
+  'organized-count',
+  'bitcoin-plus-plus',
+  'city-florianopolis',
   'city-nairobi',
   'city-taipei',
   'city-riga',
   'city-istanbul',
-  'city-florianopolis',
-  'city-berlin',
   'city-toronto',
   'city-austin',
+  'city-berlin',
+  'group-talks',
   'workshop',
-  'last-pay-wins',
-  'arion-parking',
-  'clawthing-store',
-  'pleb-fm',
-  'bitcoin-plus-plus',
-  'lightning-welder',
-  'phrase',
-  'next-spot',
-  'tally',
-  'bolt-bottom',
-  'patents',
   'elsewhere',
-  'more-elsewhere',
   'tilt',
   'sound',
 ] as const
@@ -115,23 +113,24 @@ type Spec = StickerSpec<StickerId>
 type Item = LidItem<StickerId>
 type ProfileLinkId = Content['profile']['links'][number]['id']
 
-/** A city pill: the hackathon that puts the city on the lid, and its colour. */
-const CITY_PILLS: readonly (readonly [StickerId, string, Tone])[] = [
-  ['city-nairobi', 'btcpp-nairobi-2026', 'gum'],
-  ['city-taipei', 'btcpp-taipei-2025', 'hi'],
-  ['city-riga', 'btcpp-riga-2025', 'white'],
-  ['city-istanbul', 'btcpp-istanbul-2025', 'tang'],
-  ['city-florianopolis', 'btcpp-florianopolis-2025', 'ink'],
-  ['city-berlin', 'lightning-pp-berlin-2025', 'mint'],
-  ['city-toronto', 'btcpp-toronto-2026', 'hi'],
-  ['city-austin', 'btcpp-austin-2025', 'gum'],
+/** A city pill, and the hackathon that puts the city on the lid. */
+const CITY_PILLS: readonly (readonly [StickerId, string])[] = [
+  ['city-florianopolis', 'btcpp-florianopolis-2025'],
+  ['city-nairobi', 'btcpp-nairobi-2026'],
+  ['city-taipei', 'btcpp-taipei-2025'],
+  ['city-riga', 'btcpp-riga-2025'],
+  ['city-istanbul', 'btcpp-istanbul-2025'],
+  ['city-toronto', 'btcpp-toronto-2026'],
+  ['city-austin', 'btcpp-austin-2025'],
+  ['city-berlin', 'lightning-pp-berlin-2025'],
 ]
 
 const WORKSHOP_TALK = 'how-to-win-every-hackathon'
 /** The win that was chosen from a field of teams, and so gets a medal. */
 export const FIELD_WIN = 'ncr-global-hackathon-2021'
 const ELSEWHERE: readonly ProfileLinkId[] = ['github', 'x', 'linkedin']
-const MORE_ELSEWHERE: readonly ProfileLinkId[] = ['devpost', 'booking']
+
+type GroupName = keyof typeof copy.lid.pile.groups
 
 function badge({ profile }: Content, stats: Stats): BadgeSpec<StickerId> {
   const { role, location } = profile
@@ -244,9 +243,14 @@ function pileOpening(): readonly Spec[] {
   ]
 }
 
-function counts({ wins }: Content, stats: Stats): readonly Spec[] {
-  const { winsSeal, organizedSeal } = copy.lid
-  const { count, countryCount, includesOnline } = stats.organized
+/** The word over a group. Its id says which: `group-wins` stands over the wins. */
+function groupLabel(name: GroupName): GroupLabelSpec<StickerId> {
+  return { id: `group-${name}`, kind: 'groupLabel', text: copy.lid.pile.groups[name] }
+}
+
+/** What he has won: how many, the one from the largest field, and the latest. */
+function winnings({ wins }: Content, stats: Stats): readonly Spec[] {
+  const { winsSeal } = copy.lid
   const latest = latestPodiumWin(wins)
   const city = latest.eventPlace?.city ?? null
   const year = String(latest.year)
@@ -261,21 +265,7 @@ function counts({ wins }: Content, stats: Stats): readonly Spec[] {
       bottom: winsSeal.bottom,
       href: sectionAnchor('wins'),
     },
-    {
-      id: 'organized-count',
-      kind: 'roundBadge',
-      label: includesOnline
-        ? organizedSeal.summary(count, countryCount)
-        : organizedSeal.summaryInPerson(count, countryCount),
-      ring: [
-        organizedSeal.label,
-        includesOnline
-          ? organizedSeal.countries(countryCount)
-          : organizedSeal.countriesInPerson(countryCount),
-      ],
-      figure: String(count),
-      href: sectionAnchor('organized'),
-    },
+    medal(wins),
     {
       id: 'latest-win',
       kind: 'foilWin',
@@ -284,8 +274,6 @@ function counts({ wins }: Content, stats: Stats): readonly Spec[] {
       lines: [latest.event, city === null ? year : `${city}, ${year}`],
       href: entryAnchor('wins', latest.id),
     },
-    medal(wins),
-    { id: 'bolt-top', kind: 'bolt' },
   ]
 }
 
@@ -323,17 +311,50 @@ function patentLabel({ patents }: Content): ComplianceLabelSpec<StickerId> {
   }
 }
 
+/** What he has organized: how many, for whom most of them were, and where. */
+function organizing(content: Content, stats: Stats): readonly Item[] {
+  const { organizedSeal, record } = copy.lid
+  const { count, countryCount, includesOnline } = stats.organized
+  const { editions, stageSessions } = stats.bitcoinPlusPlus
+
+  return [
+    {
+      id: 'organized-count',
+      kind: 'roundBadge',
+      label: includesOnline
+        ? organizedSeal.summary(count, countryCount)
+        : organizedSeal.summaryInPerson(count, countryCount),
+      ring: [
+        organizedSeal.label,
+        includesOnline
+          ? organizedSeal.countries(countryCount)
+          : organizedSeal.countriesInPerson(countryCount),
+      ],
+      figure: String(count),
+      href: sectionAnchor('organized'),
+    },
+    {
+      id: 'bitcoin-plus-plus',
+      kind: 'record',
+      mark: record.mark,
+      lines: [record.name, record.editions(editions), record.sessions(stageSessions)],
+      href: content.bitcoinPlusPlus.profileUrl,
+    },
+    cities(content),
+  ]
+}
+
+/** The cities, all cut from the colour of the count they add up to, so that they read as one thing. */
 function cities({ organized }: Content): GroupSpec<StickerId> {
   return {
     kind: 'group',
     key: 'cities',
     label: copy.lid.cities.label,
-    stickers: CITY_PILLS.map(([id, eventId, tone]): PillSpec<StickerId> => ({
+    stickers: CITY_PILLS.map(([id, eventId]): PillSpec<StickerId> => ({
       id,
       kind: 'pill',
       text: inPersonCity(findById(organized, eventId, 'hackathon')),
-      tone,
-      big: false,
+      tone: 'mint',
       href: entryAnchor('organized', eventId),
     })),
   }
@@ -379,13 +400,6 @@ function projects(content: Content): GroupSpec<StickerId> {
     stickers: [
       button,
       {
-        id: 'arion-parking',
-        kind: 'parkingSign',
-        letter: copy.lid.parkingSign.letter,
-        name: parking.name,
-        href: projectHome(parking),
-      },
-      {
         id: 'clawthing-store',
         kind: 'crab',
         label: projectSummary(crab),
@@ -393,49 +407,14 @@ function projects(content: Content): GroupSpec<StickerId> {
         href: projectHome(crab),
       },
       jukebox,
+      {
+        id: 'arion-parking',
+        kind: 'parkingSign',
+        letter: copy.lid.parkingSign.letter,
+        name: parking.name,
+        href: projectHome(parking),
+      },
     ],
-  }
-}
-
-function records(content: Content, stats: Stats): readonly Spec[] {
-  const { record, hexWin } = copy.lid
-  const { editions, stageSessions } = stats.bitcoinPlusPlus
-  const welder = findById(content.wins, 'lightning-welder', 'win')
-
-  return [
-    {
-      id: 'bitcoin-plus-plus',
-      kind: 'record',
-      mark: record.mark,
-      lines: [record.name, record.editions(editions), record.sessions(stageSessions)],
-      href: content.bitcoinPlusPlus.profileUrl,
-    },
-    {
-      id: 'lightning-welder',
-      kind: 'hexBadge',
-      label: winSummary(welder),
-      kicker: resultLabel(welder.result),
-      title: winName(welder).split(' '),
-      foot: `${hexWin.series} ${inPersonCity(ownHackathon(welder, content.organized))} ${shortYear(welder.year)}`,
-      href: entryAnchor('wins', welder.id),
-    },
-    { id: 'phrase', kind: 'pill', text: copy.lid.phrase, tone: 'mint', big: true },
-    nextSpot(content, stats),
-    { id: 'tally', kind: 'tally', count: stats.organized.count },
-    { id: 'bolt-bottom', kind: 'bolt' },
-    patentLabel(content),
-  ]
-}
-
-function nextSpot({ organized }: Content, stats: Stats): Spec {
-  const { ghost } = copy.lid
-  const [upcoming] = upcomingEvents(organized)
-
-  return {
-    id: 'next-spot',
-    kind: 'ghost',
-    note: ghost.saved(stats.organized.nextNumber),
-    detail: upcoming ? `${upcoming.name}, ${ghost.status}` : null,
   }
 }
 
@@ -451,19 +430,14 @@ function workshop({ talks }: Content): Spec {
   }
 }
 
-function wristband(
-  id: StickerId,
-  label: string,
-  tone: Tone,
-  linkIds: readonly ProfileLinkId[],
-  { links }: Content['profile'],
-): WristbandSpec<StickerId> {
+/** Where else he is to be found, on one band. The contact section has every way to reach him. */
+function elsewhere({ profile: { links } }: Content): WristbandSpec<StickerId> {
   return {
-    id,
+    id: 'elsewhere',
     kind: 'wristband',
-    label,
-    tone,
-    links: linkIds.map((linkId): TextLink => {
+    label: copy.lid.nav.elsewhere,
+    tone: 'hi',
+    links: ELSEWHERE.map((linkId): TextLink => {
       const link = findById(links, linkId, 'profile link')
       return { label: link.shortLabel ?? link.label, href: link.url }
     }),
@@ -485,19 +459,23 @@ export function coverStickers(content: Content, stats: Stats): readonly Item[] {
   return deepFreeze([...cover(content, stats)]) as readonly Item[]
 }
 
-/** The pile's stickers, in reading order: its heading first, the buttons last. */
+/** The pile's stickers, in reading order: its heading first, then each group under its word, the buttons last. */
 export function pileStickers(content: Content, stats: Stats): readonly Item[] {
-  const { nav } = copy.lid
   const items: readonly Item[] = [
     ...pileOpening(),
+    groupLabel('work'),
     employers(content),
-    ...counts(content, stats),
-    cities(content),
-    workshop(content),
+    groupLabel('patents'),
+    patentLabel(content),
+    groupLabel('wins'),
+    ...winnings(content, stats),
+    groupLabel('projects'),
     projects(content),
-    ...records(content, stats),
-    wristband('elsewhere', nav.elsewhere, 'gum', ELSEWHERE, content.profile),
-    wristband('more-elsewhere', nav.moreElsewhere, 'hi', MORE_ELSEWHERE, content.profile),
+    groupLabel('organized'),
+    ...organizing(content, stats),
+    groupLabel('talks'),
+    workshop(content),
+    elsewhere(content),
     ...controls(),
   ]
   return deepFreeze(items) as readonly Item[]

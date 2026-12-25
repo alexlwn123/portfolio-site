@@ -7,16 +7,8 @@ import tones from './tones.module.css'
 
 describe('Pill', () => {
   it('prints its word in its tone', () => {
-    render(<Pill text="Nairobi" tone="gum" />)
+    render(<Pill text="Nairobi" tone="mint" />)
 
-    const pill = screen.getByText('Nairobi')
-    expect(pill).toHaveClass(styles.pill ?? '', tones.gum ?? '')
-    expect(pill).not.toHaveClass(styles.big ?? '')
-  })
-
-  it('comes a size up for a phrase', () => {
-    render(<Pill text="BITCOIN & FREEDOM TECH" tone="mint" big />)
-
-    expect(screen.getByText('BITCOIN & FREEDOM TECH')).toHaveClass(styles.big ?? '')
+    expect(screen.getByText('Nairobi')).toHaveClass(styles.pill ?? '', tones.mint ?? '')
   })
 })

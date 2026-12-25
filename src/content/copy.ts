@@ -40,6 +40,15 @@ export const copy = deepFreeze({
     pile: {
       title: ['At a', 'glance'],
       kicker: 'the short version. every sticker links to the full story.',
+      /** The word written over each group of stickers: what he did. */
+      groups: {
+        work: 'worked at',
+        patents: 'invented',
+        wins: 'won',
+        projects: 'built',
+        organized: 'organized',
+        talks: 'taught',
+      },
     },
     /** The asset tags his employers left on the lid. Names and years come from the records. */
     employers: {
@@ -108,13 +117,7 @@ export const copy = deepFreeze({
       editions: (editions: Figure) => `${String(editions)} editions`,
       sessions: (sessions: Figure) => `${String(sessions)} stage sessions`,
     },
-    hexWin: { series: 'BTC++' },
-    phrase: 'BITCOIN & FREEDOM TECH',
-    ghost: {
-      saved: (nextNumber: Figure) => `this spot saved for hackathon #${String(nextNumber)}`,
-      status: 'upcoming',
-    },
-    nav: { sections: 'Sections', elsewhere: 'Elsewhere', moreElsewhere: 'More elsewhere' },
+    nav: { sections: 'Sections', elsewhere: 'Elsewhere' },
     /** The note stuck under a project or a win. Its facts come from the records. */
     note: {
       peel: (name: string) => `Peel back ${name}`,

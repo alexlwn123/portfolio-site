@@ -154,7 +154,6 @@ describe('/', () => {
     const destinations: Record<NotedId, string> = {
       'latest-win': 'wins-stringer-safety',
       'ncr-win': 'wins-ncr-global-hackathon-2021',
-      'lightning-welder': 'wins-lightning-welder',
       'last-pay-wins': 'projects-last-pay-wins',
       'arion-parking': 'projects-arion-parking',
       'clawthing-store': 'projects-clawthing-store',
@@ -404,11 +403,12 @@ describe('the lid’s two parts', () => {
 
     // The build works the divisions out, so the unit is written as a share of the screen's height.
     expect(css).toMatch(/\[data-lid-cover\]\{[^}]*[\d.]+svh/)
-    // The pile's unit is a share of the page's width that stops growing: 1440px over 110 to the em.
-    expect(css).toMatch(/\[data-lid-pile\]\{[^}]*font-size:min\([\d.]+cqw,13\.09\d*px\)/)
-    // The pile itself is as wide as the lid, and on a laptop its stickers stand by the lid's width.
-    expect(css).not.toMatch(/\[data-lid-pile\]\{[^}]*max-width/)
-    expect(css).toMatch(/\[data-sticker="?latest-win"?\]\{[^}]*left:calc\([\d.]+cqw/)
+    // The pile's unit is a share of the page's width that stops growing: 1728px over 110 to the em.
+    expect(css).toMatch(/\[data-lid-pile\]\{[^}]*font-size:min\([\d.]+cqw,15\.70\d*px\)/)
+    // On a laptop the pile grows wider for longer, and its columns stand by its middle and its edges.
+    expect(css).toMatch(/\[data-lid-pile\]\{max-width:122\.2\d*em/)
+    expect(css).toMatch(/\[data-sticker="?latest-win"?\]\{[^}]*left:calc\(50% - [\d.]+em\)/)
+    expect(css).toMatch(/\[data-sticker="?organized-count"?\]\{[^}]*left:calc\(100% - [\d.]+em\)/)
     // One screen tall, with the older height for a browser that has no small viewport.
     expect(css).toMatch(/\{[^{}]*height:\s*100svh[^{}]*\}/)
     expect(css).toMatch(/@supports not \(height:\s*100svh\)\{[^}]*height:\s*100vh/)

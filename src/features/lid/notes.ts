@@ -16,13 +16,12 @@ import { FIELD_WIN, type StickerId } from './stickers'
 
 /** The stickers that have a note under them: every win and every project on the lid. */
 export const NOTED_IDS = [
-  'latest-win',
   'ncr-win',
-  'lightning-welder',
+  'latest-win',
   'last-pay-wins',
-  'arion-parking',
   'clawthing-store',
   'pleb-fm',
+  'arion-parking',
 ] as const satisfies readonly StickerId[]
 
 export type NotedId = (typeof NOTED_IDS)[number]
@@ -83,17 +82,15 @@ function projectNote(project: Project, wins: readonly Win[]): NoteSpec {
 
 /** The note under each noted sticker, filled in from the content. */
 export function lidNotes({ wins, projects }: Pick<Content, 'wins' | 'projects'>): LidNotes {
-  const win = (id: string): NoteSpec => winNote(findById(wins, id, 'win'), projects)
   const project = (id: string): NoteSpec => projectNote(findById(projects, id, 'project'), wins)
 
   const notes: LidNotes = {
+    'ncr-win': winNote(findById(wins, FIELD_WIN, 'win'), projects),
     'latest-win': winNote(latestPodiumWin(wins), projects),
-    'ncr-win': win(FIELD_WIN),
-    'lightning-welder': win('lightning-welder'),
     'last-pay-wins': project('last-pay-wins'),
-    'arion-parking': project('arion-parking'),
     'clawthing-store': project('clawthing-store'),
     'pleb-fm': project('pleb-fm'),
+    'arion-parking': project('arion-parking'),
   }
   return deepFreeze(notes)
 }

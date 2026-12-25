@@ -20,6 +20,7 @@ const SOURCES = [
   './wide.ts',
   './desktop.ts',
   './phone.ts',
+  './spread.ts',
   './cover.ts',
   './coverCss.ts',
   './schema.ts',

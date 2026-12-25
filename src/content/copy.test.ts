@@ -37,7 +37,6 @@ describe('copy', () => {
   })
 
   it('fills its templates with the figures it is given', () => {
-    expect(copy.lid.ghost.saved(17)).toBe('this spot saved for hackathon #17')
     expect(copy.lid.organizedSeal.countries(8)).toBe('8 COUNTRIES + ONLINE')
     expect(copy.lid.ribbons.times(16)).toBe('×16')
     expect(copy.wristbands.participantsFootnote(12)).toBe('12 events with a public head count')
@@ -86,6 +85,15 @@ describe('copy', () => {
     expect(copy.lid.contact.text).toBe('contact me')
     expect(copy.lid.pile.title).toEqual(['At a', 'glance'])
     expect(copy.lid.pile.kicker).toMatch(/^the short version\./)
+    // One plain word or two for each group: what he did, and nothing about the stickers.
+    expect(copy.lid.pile.groups).toEqual({
+      work: 'worked at',
+      patents: 'invented',
+      wins: 'won',
+      projects: 'built',
+      organized: 'organized',
+      talks: 'taught',
+    })
     // Voice only: no figure a reader could check is typed into either.
     expect(`${copy.lid.cue.text} ${copy.lid.pile.kicker}`).not.toMatch(/\d/)
   })

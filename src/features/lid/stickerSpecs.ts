@@ -78,6 +78,11 @@ export interface ScrawlSpec<Id extends string> extends Spec<'scrawl', Id> {
   readonly text: string
 }
 
+/** The word over a group of stickers, in the same handwriting: what he did. */
+export interface GroupLabelSpec<Id extends string> extends Spec<'groupLabel', Id> {
+  readonly text: string
+}
+
 export interface AssetTagSpec<Id extends string> extends LinkSpec<'assetTag', Id> {
   readonly kicker: string
   readonly label: string
@@ -128,13 +133,10 @@ export interface ComplianceLabelSpec<Id extends string> extends LinkSpec<'compli
   readonly numbers: readonly string[]
 }
 
-export type BoltSpec<Id extends string> = Spec<'bolt', Id>
-
-export interface PillSpec<Id extends string> extends Spec<'pill', Id> {
+export interface PillSpec<Id extends string> extends LinkSpec<'pill', Id> {
   readonly text: string
   readonly tone: Tone
-  readonly big: boolean
-  readonly href?: string
+  readonly href: string
 }
 
 export interface BumperSpec<Id extends string> extends LinkSpec<'bumper', Id> {
@@ -166,22 +168,6 @@ export interface JukeboxSpec<Id extends string> extends LinkSpec<'jukebox', Id> 
 export interface RecordSpec<Id extends string> extends LinkSpec<'record', Id> {
   readonly mark: string
   readonly lines: readonly string[]
-}
-
-export interface HexBadgeSpec<Id extends string> extends LinkSpec<'hexBadge', Id> {
-  readonly label: string
-  readonly kicker: string
-  readonly title: readonly string[]
-  readonly foot: string
-}
-
-export interface GhostSpec<Id extends string> extends Spec<'ghost', Id> {
-  readonly note: string
-  readonly detail: string | null
-}
-
-export interface TallySpec<Id extends string> extends Spec<'tally', Id> {
-  readonly count: number
 }
 
 export interface WristbandSpec<Id extends string> extends Spec<'wristband', Id> {
@@ -220,6 +206,7 @@ export type StickerSpec<Id extends string = string> =
   | CueSpec<Id>
   | HeadingSpec<Id>
   | ScrawlSpec<Id>
+  | GroupLabelSpec<Id>
   | AssetTagSpec<Id>
   | PropertyTagSpec<Id>
   | StarburstSpec<Id>
@@ -227,7 +214,6 @@ export type StickerSpec<Id extends string = string> =
   | FoilWinSpec<Id>
   | MedalSpec<Id>
   | ComplianceLabelSpec<Id>
-  | BoltSpec<Id>
   | PillSpec<Id>
   | BumperSpec<Id>
   | ArcadeButtonSpec<Id>
@@ -235,9 +221,6 @@ export type StickerSpec<Id extends string = string> =
   | CrabSpec<Id>
   | JukeboxSpec<Id>
   | RecordSpec<Id>
-  | HexBadgeSpec<Id>
-  | GhostSpec<Id>
-  | TallySpec<Id>
   | WristbandSpec<Id>
   | SoundSpec<Id>
   | TiltSpec<Id>
@@ -255,7 +238,7 @@ export interface GroupSpec<Id extends string = string> {
 export type LidItem<Id extends string = string> = StickerSpec<Id> | GroupSpec<Id>
 
 /** Kinds that are drawn for the eye only and say nothing a reader needs. */
-const DECORATION: readonly StickerKind[] = ['lanyard', 'bolt', 'tally']
+const DECORATION: readonly StickerKind[] = ['lanyard']
 
 export function isDecoration(spec: StickerSpec): boolean {
   return DECORATION.includes(spec.kind)

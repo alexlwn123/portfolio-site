@@ -20,7 +20,6 @@ import {
   shortEventName,
   shortYear,
   siteHost,
-  winSummary,
 } from './facts'
 
 const win = (id: string): Win => findById(content.wins, id, 'win')
@@ -241,19 +240,5 @@ describe('filingNumbers', () => {
 
     expect(() => filingNumbers(noneShown)).toThrow(/patent filing/)
     expect(() => filingNumbers([])).toThrow(/patent filing/)
-  })
-})
-
-describe('links', () => {
-  it('says a win in one line, as the CV does', () => {
-    expect(winSummary(win('lightning-welder'))).toBe(
-      'Lightning Welder: 1st overall, bitcoin++ Berlin, ecash edition, 2024',
-    )
-  })
-
-  it('says a win by its team when the project has no known name', () => {
-    expect(winSummary(win('ncr-global-hackathon-2021'))).toBe(
-      'Eth Heads: 1st, NCR Global Hackathon, 2021',
-    )
   })
 })

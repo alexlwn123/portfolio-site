@@ -4,54 +4,80 @@ import { parseLayout, type Placement } from './schema'
 
 /*
  * The pile on a laptop, hand-set on the 1100-wide artboard: x, y and width in
- * design units, tilt in degrees, and the layer each sticker sits on. Its main
- * mass sits in the column, from x=50 to x=1050, as an even scatter that is
- * loosely sorted: where he has worked is one heap at the top, with the plain CV
- * and the patents just under it; the cities he has run hackathons in are a
- * heap around the count of them; the wins sit with the winner's count, and the
- * projects are spread across the lower half. Big and small alternate across
- * every stretch of it. Read from the top it still goes in order: the heading
- * on the left edge, as every section's is, then where he has worked and the
- * two counts, then the wins and the projects, and last the links.
+ * design units, tilt in degrees, and the layer each sticker sits on.
+ *
+ * It is three columns, and each reads down. On the left, who he is on paper:
+ * the heading, the plain CV, where he has worked and what he invented. In the
+ * middle, what he has won and what he has built. On the right, what he has
+ * organized and what he teaches, with the links under them. A group is tight
+ * inside and stands clear of the next: the stickers of a group are 8 to 12
+ * units apart, and the groups 30 or more. One sticker leads each group, and
+ * the rest are set under it on the same left edge. Nothing is tilted more
+ * than a degree or two but the round ones.
+ *
+ * On a wider screen a column moves as one piece (see spread.ts), so what is
+ * set together here stays together at any width.
  */
-const placements: Record<PileId, Placement> = {
-  'pile-title': { x: 50, y: 60, r: -2.5, z: 5 },
-  'pile-kicker': { x: 58, y: 212, w: 360, r: -1.5, z: 2 },
-  cv: { x: 260, y: 280, w: 226, r: -3, z: 8 },
-  'job-finite-computer': { x: 486, y: 34, r: 3, z: 5 },
-  'job-fedi': { x: 378, y: 34, r: -6, z: 6 },
-  'job-zion': { x: 535, y: 130, r: 4, z: 5 },
-  'job-blockspaces': { x: 387, y: 114, r: -3, z: 6 },
-  'job-ncr': { x: 476, y: 196, r: 2, z: 5 },
-  'wins-count': { x: 70, y: 292, w: 170, r: 9, z: 7 },
-  'organized-count': { x: 858, y: 130, w: 192, r: -8, z: 6 },
-  'latest-win': { x: 425, y: 340, w: 240, r: -4, z: 7 },
-  'ncr-win': { x: 265, y: 376, w: 124, r: 8, z: 4 },
-  'bolt-top': { x: 675, y: 366, w: 44, r: 10, z: 8 },
-  'city-nairobi': { x: 764, y: 244, r: -5, z: 3 },
-  'city-taipei': { x: 748, y: 370, r: -6, z: 3 },
-  'city-riga': { x: 826, y: 384, r: 6, z: 3 },
-  'city-istanbul': { x: 905, y: 386, r: -4, z: 3 },
-  'city-florianopolis': { x: 704, y: 306, r: 3, z: 3 },
-  'city-berlin': { x: 748, y: 176, r: 5, z: 3 },
-  'city-toronto': { x: 872, y: 345, r: 4, z: 3 },
-  'city-austin': { x: 968, y: 336, r: -6, z: 3 },
-  workshop: { x: 50, y: 524, w: 380, r: -3, z: 5 },
-  'last-pay-wins': { x: 429, y: 485, w: 180, r: 6, z: 6 },
-  'arion-parking': { x: 697, y: 645, w: 112, r: -6, z: 6 },
-  'clawthing-store': { x: 667, y: 450, w: 196, r: 4, z: 7 },
-  'pleb-fm': { x: 50, y: 665, w: 232, r: -2, z: 6 },
-  'bitcoin-plus-plus': { x: 870, y: 431, w: 126, r: 7, z: 7 },
-  'lightning-welder': { x: 868, y: 569, w: 182, r: -5, z: 6 },
-  phrase: { x: 278, y: 700, r: -3, z: 8 },
-  'next-spot': { x: 496, y: 685, w: 196, r: 3, z: 1 },
-  tally: { x: 1005, y: 401, w: 44, r: 7, z: 1 },
-  'bolt-bottom': { x: 618, y: 599, w: 50, r: -16, z: 8 },
-  patents: { x: 526, y: 273, w: 150, r: -2.5, z: 4 },
-  elsewhere: { x: 30, y: 790, w: 440, r: -2.5, z: 9 },
-  'more-elsewhere': { x: 626, y: 796, w: 440, r: 1.5, z: 8 },
-  tilt: { x: 816, y: 715, w: 58, r: -6, z: 8 },
-  sound: { x: 714, y: 36, w: 46, r: 8, z: 8 },
-}
+
+/** From x=32, the pile's own left edge. */
+const left = {
+  'pile-title': { x: 32, y: 50, r: -2.5, z: 5 },
+  'pile-kicker': { x: 38, y: 206, w: 296, r: -1.5, z: 2 },
+  cv: { x: 32, y: 262, w: 226, r: -1.5, z: 5 },
+  sound: { x: 278, y: 269, w: 46, r: 6, z: 8 },
+
+  'group-work': { x: 36, y: 345, r: -2, z: 2 },
+  'job-finite-computer': { x: 32, y: 386, r: -1.5, z: 5 },
+  'job-fedi': { x: 247, y: 381, r: 2, z: 5 },
+  'job-zion': { x: 34, y: 467, r: 1.5, z: 5 },
+  'job-blockspaces': { x: 151, y: 462, r: -1.5, z: 5 },
+  'job-ncr': { x: 32, y: 543, r: 1, z: 5 },
+
+  'group-patents': { x: 36, y: 624, r: -2, z: 2 },
+  patents: { x: 32, y: 660, w: 190, r: -1.5, z: 5 },
+  tilt: { x: 248, y: 662, w: 58, r: -6, z: 8 },
+} satisfies Partial<Record<PileId, Placement>>
+
+/** From x=364 to x=704, about the middle of the board. */
+const middle = {
+  'group-wins': { x: 368, y: 42, r: -2, z: 2 },
+  'wins-count': { x: 364, y: 72, w: 204, r: -6, z: 5 },
+  'ncr-win': { x: 576, y: 116, w: 126, r: 6, z: 5 },
+  'latest-win': { x: 364, y: 288, w: 338, r: -1.5, z: 5 },
+
+  'group-projects': { x: 368, y: 414, r: -2, z: 2 },
+  'last-pay-wins': { x: 364, y: 452, w: 168, r: -5, z: 5 },
+  'clawthing-store': { x: 542, y: 452, w: 162, r: 3, z: 5 },
+  'pleb-fm': { x: 364, y: 636, w: 224, r: -1.5, z: 5 },
+  'arion-parking': { x: 600, y: 600, w: 104, r: 4, z: 5 },
+} satisfies Partial<Record<PileId, Placement>>
+
+/** From x=736 to x=1068, the pile's own right edge. */
+const right = {
+  'group-organized': { x: 740, y: 146, r: -2, z: 2 },
+  'organized-count': { x: 736, y: 180, w: 200, r: -6, z: 5 },
+  'bitcoin-plus-plus': { x: 942, y: 214, w: 126, r: 4, z: 5 },
+  'city-florianopolis': { x: 736, y: 394, r: -1, z: 5 },
+  'city-nairobi': { x: 858, y: 394, r: 1, z: 5 },
+  'city-taipei': { x: 940, y: 393, r: -1, z: 5 },
+  'city-riga': { x: 1011, y: 394, r: 1, z: 5 },
+  'city-istanbul': { x: 736, y: 429, r: 1, z: 5 },
+  'city-toronto': { x: 826, y: 429, r: -1, z: 5 },
+  'city-austin': { x: 913, y: 428, r: 1, z: 5 },
+  'city-berlin': { x: 990, y: 429, r: -1, z: 5 },
+
+  'group-talks': { x: 740, y: 486, r: -2, z: 2 },
+  workshop: { x: 736, y: 524, w: 332, r: -1.5, z: 5 },
+  elsewhere: { x: 736, y: 666, w: 332, r: 1, z: 5 },
+} satisfies Partial<Record<PileId, Placement>>
+
+/** Which stickers stand in each of the three columns. */
+export const WIDE_COLUMNS = Object.freeze({
+  left: Object.freeze(Object.keys(left)),
+  middle: Object.freeze(Object.keys(middle)),
+  right: Object.freeze(Object.keys(right)),
+})
+
+const placements: Record<PileId, Placement> = { ...left, ...middle, ...right }
 
 export const wide = parseLayout('wide', PILE_IDS, ARTBOARDS.wide, placements)

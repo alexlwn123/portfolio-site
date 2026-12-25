@@ -170,7 +170,7 @@
   list-style: none;
 }
 
-/* The name and the pile's title are headings, but each is sized as a sticker, not as a heading. */
+/* The name, the pile's title and the word over each group are headings, but each is sized as a sticker, not as a heading. */
 .heading {
   margin: 0;
   font: inherit;

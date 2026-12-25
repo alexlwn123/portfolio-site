@@ -8,7 +8,6 @@ import { RING_ARCS, RING_STAR_ANGLES } from './geometry/ring'
 import { starburstPoints, WINS_SEAL } from './geometry/starburst'
 import { HexBadge } from './HexBadge'
 import { ArcadeButton } from './illustrations/ArcadeButton'
-import { Bolt } from './illustrations/Bolt'
 import { Crab } from './illustrations/Crab'
 import { ArrowDown, ArrowRight, Star } from './illustrations/Glyphs'
 import { SharedDefs } from './illustrations/SharedDefs'
@@ -16,7 +15,6 @@ import { Medal } from './Medal'
 import { RoundBadge } from './RoundBadge'
 import { Starburst } from './Starburst'
 import { SHARED_IDS } from './svgIds'
-import { Tally } from './Tally'
 import tones from './tones.module.css'
 
 function texts(container: HTMLElement): readonly string[] {
@@ -34,7 +32,6 @@ describe('every drawing', () => {
     ['Star', <Star key="star" />],
     ['ArrowRight', <ArrowRight key="right" />],
     ['ArrowDown', <ArrowDown key="down" />],
-    ['Bolt', <Bolt key="bolt" />],
     ['Crab', <Crab key="crab" id="crab" caption="clawthing.lwn.lol" />],
     ['ArcadeButton', <ArcadeButton key="button" id="button" top="Last Pay Wins" bottom="2.5M+" />],
     ['DieCutText', <DieCutText key="name" id="name" lines={['Alex', 'Lewin']} />],
@@ -45,7 +42,6 @@ describe('every drawing', () => {
       'Medal',
       <Medal key="medal" id="medal" rank="1st" lines={['OF 300+']} rim={['A', 'B']} tone="hi" />,
     ],
-    ['Tally', <Tally key="tally" count={16} />],
     ['SharedDefs', <SharedDefs key="defs" />],
   ])('%s is hidden from assistive technology and cannot take focus', (_, drawing) => {
     const { container } = render(drawing)
@@ -317,24 +313,6 @@ describe('HexBadge', () => {
   })
 })
 
-describe('Tally', () => {
-  it('Tally draws N marks in fives', () => {
-    const { container } = render(<Tally count={16} />)
-    const marks = [...container.querySelectorAll('path')].map(
-      (path) => path.getAttribute('d') ?? '',
-    )
-
-    expect(marks).toHaveLength(16)
-    expect(marks.filter((mark) => mark.includes('L'))).toHaveLength(3)
-  })
-
-  it('sizes the drawing to the rows it needs', () => {
-    const { container } = render(<Tally count={16} />)
-
-    expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 50 170')
-  })
-})
-
 describe('illustrations', () => {
   it('prints the crab’s caption and names its filter after the sticker', () => {
     const { container } = render(<Crab id="clawthing-store" caption="clawthing.lwn.lol" />)
@@ -363,6 +341,17 @@ describe('illustrations', () => {
       'last-pay-wins-upper',
       'last-pay-wins-lower',
     ])
+  })
+
+  it('letters the arcade button large enough to be read at the width the pile gives it', () => {
+    const { container } = render(<ArcadeButton id="button" top="Last Pay Wins" bottom="2.5M+" />)
+    const sizes = [...container.querySelectorAll('text')].map((text) =>
+      Number(text.getAttribute('font-size')),
+    )
+    // The drawing is 200 across, and the narrowest it is drawn is 168 pixels.
+    const scale = 168 / 200
+
+    expect(Math.min(...sizes) * scale).toBeGreaterThanOrEqual(11)
   })
 
   it('defines the shared foil and the photo’s gradient map once, under their own ids', () => {

@@ -170,9 +170,9 @@ describe('picking stickers up on the page', () => {
   it('leaves alone what is drawn on the lid itself', () => {
     setUp()
 
-    dragFrom(fixture.sticker('next-spot'), [10, 10], [300, 300])
+    dragFrom(fixture.sticker('pile-kicker'), [10, 10], [300, 300])
 
-    expect(fixture.sticker('next-spot')).not.toHaveAttribute('data-carry')
+    expect(fixture.sticker('pile-kicker')).not.toHaveAttribute('data-carry')
   })
 
   it('ignores a second pointer while one sticker is in the hand', () => {
@@ -254,7 +254,7 @@ describe('picking stickers up on the page', () => {
     const elsewhere = new Event('dragstart', { bubbles: true, cancelable: true })
 
     fixture.sticker('cv').dispatchEvent(start)
-    fixture.sticker('next-spot').dispatchEvent(elsewhere)
+    fixture.sticker('pile-kicker').dispatchEvent(elsewhere)
 
     expect(start.defaultPrevented).toBe(true)
     expect(elsewhere.defaultPrevented).toBe(false)

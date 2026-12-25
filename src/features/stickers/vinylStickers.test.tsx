@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { Bumper } from './Bumper'
 import foil from './foil.module.css'
 import { FoilWin } from './FoilWin'
-import { Ghost } from './Ghost'
 import { Jukebox } from './Jukebox'
 import { ParkingSign } from './ParkingSign'
 import { RecordSticker } from './RecordSticker'
+import tones from './tones.module.css'
 
 describe('FoilWin', () => {
   it('prints the rank, the project and where it won, on foil', () => {
@@ -32,6 +32,13 @@ describe('Bumper', () => {
 
     expect(container).toHaveTextContent('How to Win Every Hackathon a real workshop I teach')
     expect(container.querySelector('br')).toBeNull()
+  })
+
+  it('is not cut from the headings’ yellow, or it would be read as one', () => {
+    const { container } = render(<Bumper lines={['How to Win', 'Every Hackathon']} note="" />)
+
+    expect(container.firstElementChild).toHaveClass(tones.gum ?? '')
+    expect(container.firstElementChild).not.toHaveClass(tones.hi ?? '')
   })
 })
 
@@ -65,20 +72,5 @@ describe('RecordSticker', () => {
 
     expect(screen.getByText('++')).toHaveAttribute('aria-hidden', 'true')
     expect(container).toHaveTextContent('bitcoin++ 13 editions 51 stage sessions')
-  })
-})
-
-describe('Ghost', () => {
-  it('says what the spot is saved for, and for which hackathon', () => {
-    render(<Ghost note="this spot saved for hackathon #18" detail="Another Hackathon, upcoming" />)
-
-    expect(screen.getByText('this spot saved for hackathon #18')).toBeInTheDocument()
-    expect(screen.getByText('Another Hackathon, upcoming')).toBeInTheDocument()
-  })
-
-  it('leaves the small print off when nothing is announced', () => {
-    const { container } = render(<Ghost note="this spot saved for hackathon #18" detail={null} />)
-
-    expect(container.querySelectorAll('p')).toHaveLength(1)
   })
 })

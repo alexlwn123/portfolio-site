@@ -10,11 +10,13 @@
  * fits, as a picture set to "contain" does.
  *
  * The pile is everything else that has been stuck on. It has an artboard for
- * each of the page's three widths, and its unit is the sections' own: it
- * grows with the page up to 1440px across and stops there.
+ * each of the page's three widths. Its unit grows with the page a little past
+ * where the sections' stops, and from there the laptop's board spreads
+ * instead (spread.ts), up to the width of a large desktop.
  *
- * Both are set in the page's one column (see COLUMNS), the same column every
- * section under the lid is set in.
+ * The cover is set in the page's one column (see COLUMNS), the same column
+ * every section under the lid is set in. The pile has margins of its own
+ * (see PILE_MARGINS).
  */
 
 export interface Artboard {
@@ -29,26 +31,37 @@ export type BoardName = 'wide' | 'desktop' | 'phone'
 
 /** The pile's artboards. */
 export const ARTBOARDS = Object.freeze({
-  /** A laptop's: landscape, and the loosest of the three. */
-  wide: Object.freeze({ width: 1100, height: 856 }),
-  /** A tablet's, the width of design/mockups/01-first-screen.html. */
-  desktop: Object.freeze({ width: 728, height: 1296 }),
-  /** A phone's, set so that no label is under 11px on a 360px screen. */
-  phone: Object.freeze({ width: 390, height: 2212 }),
+  /** A laptop's: landscape, in three columns. */
+  wide: Object.freeze({ width: 1100, height: 762 }),
+  /** A tablet's, the width of design/mockups/01-first-screen.html, in two. */
+  desktop: Object.freeze({ width: 728, height: 1178 }),
+  /** A phone's, in one, set so that no label is under 11px on a 360px screen. */
+  phone: Object.freeze({ width: 390, height: 2100 }),
 } satisfies Record<BoardName, Artboard>)
 
 export type LayoutName = keyof typeof ARTBOARDS
 
 /**
  * The column: how far in from each edge of an artboard the page's content
- * starts. A section's heading sits on the left one, and so do the name on the
- * cover and the pile's own heading.
+ * starts. A section's heading sits on the left one, and so does the name on
+ * the cover.
  */
 export const COLUMNS = Object.freeze({
   wide: Object.freeze({ gutter: 50 }),
   desktop: Object.freeze({ gutter: 30 }),
   phone: Object.freeze({ gutter: 16 }),
 } satisfies Record<BoardName, { readonly gutter: number }>)
+
+/**
+ * How far in from each edge of an artboard the pile's stickers start. On a
+ * laptop that is nearer the edge of the screen than the column: the pile is a
+ * bulletin board, and it fills its wall. On the smaller two it is the column.
+ */
+export const PILE_MARGINS = Object.freeze({
+  wide: 32,
+  desktop: COLUMNS.desktop.gutter,
+  phone: COLUMNS.phone.gutter,
+} satisfies Record<BoardName, number>)
 
 /** How wide the column is on a board, in units. */
 export function columnWidth(board: BoardName): number {
@@ -101,8 +114,26 @@ export interface CoverDesign {
 
 export type CoverName = 'wide' | 'landscape' | 'portrait' | 'phone'
 
-/** How much larger than the page's own unit the cover's may grow on a large screen. */
+/** The page's own unit on a large screen, in pixels to the em: where the sections' stops growing. */
+const PAGE_CAP_PX = MAX_ARTBOARD_WIDTH_PX / (ARTBOARDS.wide.width / UNITS_PER_EM)
+
+/** How much larger than the page's own unit the cover's may grow on a large screen, and the pile's. */
 const COVER_GROWTH = 1.1
+const PILE_GROWTH = 1.2
+
+/**
+ * Where the pile's unit stops growing, in pixels to the em: on a screen 1728px
+ * across. Up to there the board is one picture that only gets larger. If it
+ * stopped with the sections, its columns would stand so far apart on a large
+ * screen that lanes of bare lid opened between them.
+ */
+export const PILE_CAP_PX = PAGE_CAP_PX * PILE_GROWTH
+
+/**
+ * The widest the pile is ever set: a large desktop's screen. Between the cap
+ * and this its columns move apart, and past it they would lose each other.
+ */
+export const PILE_WIDEST_PX = 1920
 
 /**
  * How far above the top edge of the screen something that hangs from it may
@@ -116,7 +147,7 @@ export const COVERS = Object.freeze({
     board: 'wide',
     height: 620,
     floorPx: 10,
-    capPx: (MAX_ARTBOARD_WIDTH_PX / (ARTBOARDS.wide.width / UNITS_PER_EM)) * COVER_GROWTH,
+    capPx: PAGE_CAP_PX * COVER_GROWTH,
   }),
   /** A tablet on its side, or a small window: the laptop's composition, drawn on the tablet's board. */
   landscape: Object.freeze({ board: 'desktop', height: 546, floorPx: 10 }),
@@ -155,6 +186,8 @@ export interface Frame {
   readonly phoneMaxWidthPx: number
   readonly wideMinWidthPx: number
   readonly maxArtboardWidthPx: number
+  readonly pileCapPx: number
+  readonly pileWidestPx: number
   readonly portraitMaxAspect: string
   readonly gutters: Readonly<Record<BoardName, number>>
   readonly wide: Artboard
@@ -168,6 +201,8 @@ export const FRAME: Frame = Object.freeze({
   phoneMaxWidthPx: PHONE_MAX_WIDTH_PX,
   wideMinWidthPx: WIDE_MIN_WIDTH_PX,
   maxArtboardWidthPx: MAX_ARTBOARD_WIDTH_PX,
+  pileCapPx: PILE_CAP_PX,
+  pileWidestPx: PILE_WIDEST_PX,
   portraitMaxAspect: PORTRAIT_MAX_ASPECT,
   gutters: Object.freeze({
     wide: COLUMNS.wide.gutter,

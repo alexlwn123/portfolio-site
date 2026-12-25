@@ -73,10 +73,10 @@ const MARKUP = `
         <section data-lid-pile>
           <a data-sticker="cv" data-grab href="/cv/">Plain CV</a>
           ${NOTED.map(peelable).join('')}
-          <a data-sticker="lightning-welder" data-grab href="/cv/#wins">
+          <a data-sticker="latest-win" data-grab href="/cv/#wins">
             <svg><polygon fill="url(#lid-foil)"></polygon></svg>
           </a>
-          <div data-sticker="next-spot">saved</div>
+          <p data-sticker="pile-kicker">the short version</p>
           <button type="button" hidden data-sticker="tilt" data-grab data-control="tilt"
             aria-pressed="false">Tilt me</button>
           <button type="button" hidden data-sticker="sound" data-grab data-control="sound"

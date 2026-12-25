@@ -37,6 +37,14 @@ const SAMPLES_PER_SIDE = 12
 /** A turned sticker can lose a fraction of a pixel to rounding. */
 const WHOLE_STICKER = 0.999
 
+/**
+ * Takes the pointer off the lid. A page no pointer has touched is sometimes
+ * told by the browser of one in its top left corner, and the lamp goes there.
+ */
+async function leaveTheLid(page: Page): Promise<void> {
+  await page.locator('[data-lid]').dispatchEvent('pointerleave')
+}
+
 /** Counts the animation frames and timers the page asks for, from before its script runs. */
 async function countWork(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -207,7 +215,7 @@ test.describe('one lamp for the whole lid', () => {
       sticker(page, id).evaluate((element: HTMLElement) => [...element.style])
     expect(await writtenOn('hello')).toEqual(['--lx', '--ly'])
     // What is far off screen is told nothing, so it does not repaint as the lamp moves.
-    expect(await writtenOn('more-elsewhere')).toEqual([])
+    expect(await writtenOn('elsewhere')).toEqual([])
   })
 
   test('the foil turns with the lamp: the CSS foil and the SVG foil alike', async ({ page }) => {
@@ -237,6 +245,7 @@ test.describe('one lamp for the whole lid', () => {
   test('with no pointer the lamp drifts, on a timer and not on every frame', async ({ page }) => {
     await countWork(page)
     await openLivelyLid(page, 1280)
+    await leaveTheLid(page)
 
     const before = await work(page)
     await page.waitForTimeout(2000)
@@ -251,6 +260,7 @@ test.describe('one lamp for the whole lid', () => {
     page,
   }) => {
     await openLivelyLid(page, 1280)
+    await leaveTheLid(page)
     const WATCH_MS = 4000
 
     const writes = await page.evaluate(async (watchMs) => {
@@ -395,13 +405,13 @@ test.describe('pick up, throw, re-stick', () => {
     await page.locator('[data-lid][data-enhanced]').waitFor()
     // A sticker with a note under it is not left by a press on its face: it peels, and the
     // note's last link is the way on to the full story.
-    await sticker(page, 'lightning-welder').locator('[data-peel-face]').click()
-    await expect(noteOf(page, 'lightning-welder')).toBeVisible()
+    await sticker(page, 'ncr-win').locator('[data-peel-face]').click()
+    await expect(noteOf(page, 'ncr-win')).toBeVisible()
     expect(new URL(page.url()).hash).toBe('')
-    await noteOf(page, 'lightning-welder')
+    await noteOf(page, 'ncr-win')
       .getByRole('link', { name: /^Full story/ })
       .click()
-    await expect(page).toHaveURL(/\/#wins-lightning-welder$/)
+    await expect(page).toHaveURL(/\/#wins-ncr-global-hackathon-2021$/)
   })
 
   test('a sticker cannot leave the lid', async ({ page }) => {
@@ -582,14 +592,14 @@ test.describe('peel to reveal', () => {
 
     await (await cornerOf(page, 'arion-parking')).click()
     await expect(noteOf(page, 'arion-parking')).toBeVisible()
-    await page.getByRole('button', { name: 'Peel back Lightning Welder' }).focus()
+    await page.getByRole('button', { name: `Peel back ${notes['latest-win'].title}` }).focus()
     await page.keyboard.press('Enter')
 
-    await expect(noteOf(page, 'lightning-welder')).toBeVisible()
+    await expect(noteOf(page, 'latest-win')).toBeVisible()
     await expect(noteOf(page, 'arion-parking')).toBeHidden()
     // One sticker is open, and both of its controls say so: its face and its corner.
     await expect(page.locator('[aria-expanded="true"]')).toHaveCount(2)
-    await expect(sticker(page, 'lightning-welder').locator('[aria-expanded="true"]')).toHaveCount(2)
+    await expect(sticker(page, 'latest-win').locator('[aria-expanded="true"]')).toHaveCount(2)
   })
 
   test('every project and win sticker has its story under it', async ({ page }) => {
@@ -708,12 +718,12 @@ test.describe('peel to reveal', () => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const plain = await context.newPage()
     await plain.goto('/')
-    const face = plain.locator('[data-sticker="lightning-welder"] [data-peel-face]')
+    const face = plain.locator('[data-sticker="ncr-win"] [data-peel-face]')
 
     await expect(face).not.toHaveAttribute('role')
-    await expect(face).toHaveAttribute('href', '/#wins-lightning-welder')
+    await expect(face).toHaveAttribute('href', '/#wins-ncr-global-hackathon-2021')
     await face.click()
-    await expect(plain).toHaveURL(/\/#wins-lightning-welder$/)
+    await expect(plain).toHaveURL(/\/#wins-ncr-global-hackathon-2021$/)
     await context.close()
   })
 

@@ -17,7 +17,7 @@ describe('PinnedStrap', () => {
 
     expect(nav).toHaveAccessibleName(navCopy.label)
     expect(navCopy.label).not.toBe(copy.lid.nav.sections)
-    expect([copy.lid.nav.elsewhere, copy.lid.nav.moreElsewhere]).not.toContain(navCopy.label)
+    expect(copy.lid.nav.elsewhere).not.toBe(navCopy.label)
   })
 
   it('starts with the way back to the top of the page', () => {

@@ -12,9 +12,13 @@ interface BumperProps {
   readonly note: string
 }
 
+/**
+ * A talk he gives, as a bumper sticker. It is not cut from the headings'
+ * yellow: two shouted lines on yellow are how every heading on the page looks.
+ */
 export function Bumper({ lines, note }: BumperProps): ReactElement {
   return (
-    <Vinyl className={styles.bumper} tone="hi" peel="topLeft">
+    <Vinyl className={styles.bumper} tone="gum" peel="topLeft">
       <span className={cx(voice.display, styles.title)}>
         <Lines lines={lines} />
       </span>

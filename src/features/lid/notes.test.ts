@@ -50,13 +50,6 @@ describe('lidNotes', () => {
     ])
   })
 
-  it('keeps the qualifier of a result', () => {
-    expect(notes['lightning-welder'].lines).toEqual([
-      'Helps legacy Lightning wallets pay BOLT12 offers.',
-      '1st overall at bitcoin++ Berlin, ecash edition, 2024.',
-    ])
-  })
-
   it('tells a winning project’s story from its win record, first-week figure included', () => {
     expect(notes['last-pay-wins']).toMatchObject({
       title: 'Last Pay Wins',

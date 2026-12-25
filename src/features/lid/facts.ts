@@ -10,9 +10,7 @@ import type {
   WinResult,
 } from '../../content'
 import { publishablePatents } from '../../content/derive'
-import { winName } from '../../content/winName'
 import { formatMillions, formatNumber } from '../../lib/formatNumber'
-import { resultLabel } from '../cv/describe'
 
 /*
  * Looks up what the lid prints. Nothing here states a fact of its own: each
@@ -175,9 +173,4 @@ export function filingNumbers(patents: readonly Patent[]): readonly string[] {
     throw new Error('There is no patent filing to print on the compliance label')
   }
   return numbers
-}
-
-/** "Lightning Welder: 1st overall, bitcoin++ Berlin, ecash edition, 2024". */
-export function winSummary(win: Win): string {
-  return `${winName(win)}: ${resultLabel(win.result)}, ${win.event}, ${String(win.year)}`
 }

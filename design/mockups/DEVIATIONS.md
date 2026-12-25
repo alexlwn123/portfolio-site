@@ -3,8 +3,10 @@
 The home page began as a port of `01-first-screen.html`. Since round 2 ("Round 2: a proper site",
 at the end) the lid is no longer laid out as the mockup is, and the comparison with it guards how
 each sticker is drawn, not where it is stuck. At the mockup's own width of 728px, with the lid
-dressed as the mockup, the two differ in 1.63% of the pixels compared (`e2e/lid-visual.spec.ts`
+dressed as the mockup, the two differ in 2.30% of the pixels compared (`e2e/lid-visual.spec.ts`
 measures it on every run and fails above 2.7%). The pixels that differ are the ones listed here.
+Since 2026-12-25 some of the mockup's stickers are gone from the lid or cut again, and are left out
+of the comparison ("At a glance, in groups", near the end).
 
 Sizes are in design units unless they say px. One unit is 1px when an artboard is shown at its own
 width (1100 for the wide arrangement, 728 for the desktop one, 390 for the phone one), and ten
@@ -951,6 +953,9 @@ Since 2026-11-13, at the owner's request:
 
 ### Two bands take the screen's width: the pile and the projects
 
+How the pile takes the width was changed on 2026-12-25: see "At a glance, in groups". The first
+bullet and the two on ribbons and recorded widths are what it did until then.
+
 Round 3 set the whole page in one column. Since 2026-11-13, at the owner's request, two bands leave
 it on a laptop, "so that it feels a bit wider and more like a bulletin board". Every other section
 keeps the column and its margins. A tablet and a phone are unchanged: there the column is the
@@ -1020,6 +1025,8 @@ it still clears the last row, as it does on a tablet and a phone.
 
 ### The pile on a laptop is an even scatter, loosely sorted
 
+Superseded on 2026-12-25 by "At a glance, in groups". What it was:
+
 Since 2026-11-15, at the owner's request, the laptop's pile (`src/features/lid/placement/wide.ts`)
 is re-set as an even scatter. It had been set in three bands: the heading, the cities, the workshop
 and the crab down the left; the employers' tags, Last Pay Wins and the patents down the middle; the
@@ -1060,6 +1067,33 @@ lines on the tour shirt, and its recording is still linked from there. On a lapt
 the shirt is the sign, the stamp card and the press, spread down to the hem as before. On a tablet
 the sign now shares the first row with the stamp card, as it does on a laptop, so the card has
 three stamps to a row there instead of five. A phone has one column, as before.
+
+### At a glance, in groups
+
+Since 2026-12-25, at the owner's request ("it just looks kind of messy"), the pile is set in six
+groups, each under a handwritten label: worked at, invented, won, built, organized and taught. It had
+been some thirty-five stickers of about the same loudness, evenly spaced, most of them tilted between
+two and nine degrees one way or the other, in no order that could be seen.
+
+- **One thing leads each group** and the rest are set under it on the same left edge. A group is
+  tight inside (8 to 12 units) and stands clear of the next (30 or more, on a laptop). A browser
+  test holds the groups' boxes at least 10 units apart at every width.
+- **A colour means a kind of thing.** Every city is mint, the workshop is pink, what is written by
+  hand over a group is yellow, and the employers keep their metal tags.
+- **Nothing is tilted more than a degree or two** but the round and the cut-out stickers.
+- **Taken off, because each said again what is said beside it or said nothing:** the two bolts, the
+  tally of wins, the empty saved spot, the "Bitcoin & freedom tech" pill, the Lightning Welder
+  hexagon (it is still in the wins and the projects further down) and the second band of links
+  (Devpost, which the plain CV still has, and the calendar, which the contact section has).
+- **On a laptop it is three columns** (`placement/wide.ts`), and a column moves as one piece
+  (`placement/spread.ts`): the left one keeps to the screen's left margin, the right one to its right
+  margin and the middle one to its middle. A share for each sticker, as before, would pull the
+  groups apart. No sticker needs its width recorded for it.
+- **The pile grows a little further than the sections do,** by a fifth, up to a screen 1728px wide.
+  Past that the columns move apart, and past 1920px the pile stands in the middle of the screen. The
+  widest lane between two columns is about 90 units, where the three bands of November had 130.
+- **A tablet has the same groups in two columns, and a phone in one.** Both had been the mockup's
+  scatter, or close to it.
 
 ### Lighter, and drawn the same
 

@@ -57,7 +57,7 @@ describe('HomePage', () => {
     renderHome()
 
     const names = screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))
-    expect(names).toEqual(['Sections', 'Elsewhere', 'More elsewhere', navCopy.label])
+    expect(names).toEqual(['Sections', 'Elsewhere', navCopy.label])
     expect(new Set(names).size).toBe(names.length)
   })
 

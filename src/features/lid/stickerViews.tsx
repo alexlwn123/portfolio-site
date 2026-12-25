@@ -13,11 +13,8 @@ import { SoundFace } from '../stickers/controls/SoundFace'
 import { WordsFace } from '../stickers/controls/WordsFace'
 import { DieCutText } from '../stickers/DieCutText'
 import { FoilWin } from '../stickers/FoilWin'
-import { Ghost } from '../stickers/Ghost'
 import { HelloTag } from '../stickers/HelloTag'
-import { HexBadge } from '../stickers/HexBadge'
 import { ArcadeButton } from '../stickers/illustrations/ArcadeButton'
-import { Bolt } from '../stickers/illustrations/Bolt'
 import { Crab } from '../stickers/illustrations/Crab'
 import { Scrawl } from '../stickers/Scrawl'
 import { Jukebox } from '../stickers/Jukebox'
@@ -30,7 +27,6 @@ import { RecordSticker } from '../stickers/RecordSticker'
 import { RoundBadge } from '../stickers/RoundBadge'
 import { Starburst } from '../stickers/Starburst'
 import { Sticker, type StickerProps } from '../stickers/Sticker'
-import { Tally } from '../stickers/Tally'
 import { Wristband } from '../stickers/Wristband'
 import { copy } from '../../content/copy'
 import { HeadingLabel } from '../sections/HeadingLabel'
@@ -68,8 +64,6 @@ type Frame = Pick<
 const INLINE: Frame = { as: 'span' }
 /** The same for a sticker whose face is a plain box, and casts the shadow of one. */
 const INLINE_BOX: Frame = { ...INLINE, cast: 'box' }
-/** Drawn or marked straight onto the lid: no shadow, no lift. */
-const ON_THE_LID: Frame = { flat: true }
 
 /** How each kind of sticker is stuck down. What it leads to comes from its spec. */
 const FRAMES: Readonly<Record<StickerKind, Frame>> = {
@@ -86,6 +80,7 @@ const FRAMES: Readonly<Record<StickerKind, Frame>> = {
     className: styles.heading,
   },
   scrawl: { as: 'p', flat: true, className: styles.scrawl },
+  groupLabel: { as: 'h3', flat: true, selfSized: true, className: styles.heading },
   assetTag: INLINE_BOX,
   propertyTag: { ...INLINE_BOX, selfSized: true },
   starburst: INLINE,
@@ -93,7 +88,6 @@ const FRAMES: Readonly<Record<StickerKind, Frame>> = {
   foilWin: INLINE,
   medal: INLINE,
   complianceLabel: INLINE_BOX,
-  bolt: { as: 'span', decorative: true },
   pill: { ...INLINE_BOX, selfSized: true },
   bumper: INLINE,
   arcadeButton: INLINE,
@@ -101,29 +95,23 @@ const FRAMES: Readonly<Record<StickerKind, Frame>> = {
   crab: INLINE,
   jukebox: INLINE_BOX,
   record: INLINE_BOX,
-  hexBadge: INLINE,
-  ghost: ON_THE_LID,
-  tally: { as: 'span', flat: true, decorative: true },
   wristband: { as: 'nav', cast: 'box' },
   sound: { control: 'sound', toggle: true },
   tilt: { control: 'tilt', toggle: true, cast: 'box' },
 }
 
 /** Round drawings peel from their rim, not from the empty corner of their box. */
-const ROUND: readonly StickerKind[] = ['medal', 'arcadeButton', 'hexBadge', 'crab']
+const ROUND: readonly StickerKind[] = ['medal', 'arcadeButton', 'crab']
 
 function peelShape(kind: StickerKind): PeelShape {
   return ROUND.includes(kind) ? 'round' : 'card'
 }
 
 type OpeningSpec = Extract<StickerSpec, { kind: 'name' | 'lanyard' | 'badge' | 'hello' }>
-type WrittenSpec = Extract<StickerSpec, { kind: 'cue' | 'heading' | 'scrawl' }>
+type WrittenSpec = Extract<StickerSpec, { kind: 'cue' | 'heading' | 'scrawl' | 'groupLabel' }>
 type MetalSpec = Extract<StickerSpec, { kind: 'assetTag' | 'propertyTag' | 'complianceLabel' }>
 type ControlSpec = Extract<StickerSpec, { kind: 'sound' | 'tilt' }>
-type AwardSpec = Extract<
-  StickerSpec,
-  { kind: 'starburst' | 'roundBadge' | 'foilWin' | 'medal' | 'hexBadge' | 'tally' }
->
+type AwardSpec = Extract<StickerSpec, { kind: 'starburst' | 'roundBadge' | 'foilWin' | 'medal' }>
 type ProjectSpec = Extract<
   StickerSpec,
   { kind: 'bumper' | 'arcadeButton' | 'parkingSign' | 'crab' | 'jukebox' | 'record' }
@@ -144,7 +132,7 @@ function openingFace(spec: OpeningSpec, photo: BadgePhotoImage): ReactElement {
   }
 }
 
-/** What tells a visitor where they are and where to go: the cue, the pile's heading and the line under it. */
+/** What tells a visitor where they are and where to go: the cue, the pile's heading, the line under it and the word over each group. */
 function writtenFace(spec: WrittenSpec): ReactElement {
   switch (spec.kind) {
     case 'cue':
@@ -153,6 +141,8 @@ function writtenFace(spec: WrittenSpec): ReactElement {
       return <HeadingLabel lines={spec.lines} />
     case 'scrawl':
       return <Scrawl text={spec.text} />
+    case 'groupLabel':
+      return <Scrawl text={spec.text} label />
   }
 }
 
@@ -189,10 +179,6 @@ function awardFace(spec: AwardSpec): ReactElement {
       return <FoilWin {...spec} />
     case 'medal':
       return <Medal {...spec} />
-    case 'hexBadge':
-      return <HexBadge {...spec} />
-    case 'tally':
-      return <Tally {...spec} />
   }
 }
 
@@ -224,6 +210,7 @@ function face(spec: StickerSpec, photo: BadgePhotoImage): ReactElement {
     case 'cue':
     case 'heading':
     case 'scrawl':
+    case 'groupLabel':
       return writtenFace(spec)
     case 'assetTag':
     case 'propertyTag':
@@ -233,8 +220,6 @@ function face(spec: StickerSpec, photo: BadgePhotoImage): ReactElement {
     case 'roundBadge':
     case 'foilWin':
     case 'medal':
-    case 'hexBadge':
-    case 'tally':
       return awardFace(spec)
     case 'bumper':
     case 'arcadeButton':
@@ -243,12 +228,8 @@ function face(spec: StickerSpec, photo: BadgePhotoImage): ReactElement {
     case 'jukebox':
     case 'record':
       return projectFace(spec)
-    case 'bolt':
-      return <Bolt />
     case 'pill':
       return <Pill {...spec} />
-    case 'ghost':
-      return <Ghost {...spec} />
     case 'wristband':
       return <Wristband {...spec} />
     case 'sound':

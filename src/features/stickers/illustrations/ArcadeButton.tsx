@@ -37,7 +37,7 @@ export function ArcadeButton({ id, top, bottom }: ArcadeButtonProps): ReactEleme
           {top}
         </textPath>
       </text>
-      <text className={cx(voice.label, styles.small)} fontSize="12.5">
+      <text className={cx(voice.label, styles.small)} fontSize="13.6">
         <textPath href={fragment(lower)} startOffset="50%" textAnchor="middle">
           {bottom}
         </textPath>

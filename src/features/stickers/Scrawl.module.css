@@ -1,13 +1,15 @@
-/* The line under a heading on the lid: the same size and colour as a section's kicker. */
+/* The line under the pile's title: quieter than the title and than the words over the groups. */
 .scrawl {
   display: block;
-  color: var(--hi);
-  font-size: 2.2em;
-  line-height: 1.2;
+  color: var(--white);
+  font-size: 1.7em;
+  line-height: 1.25;
 }
 
-@container lid (max-width: 560px) {
-  .scrawl {
-    font-size: 1.9em;
-  }
+/* The word over a group: what the eye goes to next after the title. */
+.label {
+  color: var(--hi);
+  font-size: 2.5em;
+  line-height: 1.2;
+  white-space: nowrap;
 }

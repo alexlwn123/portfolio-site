@@ -51,11 +51,28 @@ function stickerIds(container: HTMLElement): readonly (string | null)[] {
 }
 
 describe('Lid', () => {
-  it('has exactly one h1, his name, and under it one h2: the pile’s title', () => {
+  it('has exactly one h1, his name, then one h2, the pile’s title, and under that a word for each group', () => {
     renderLid()
 
     const headings = screen.getAllByRole('heading')
-    expect(headings.map(({ tagName }) => tagName)).toEqual(['H1', 'H2'])
+    expect(headings.map(({ tagName }) => tagName)).toEqual([
+      'H1',
+      'H2',
+      'H3',
+      'H3',
+      'H3',
+      'H3',
+      'H3',
+      'H3',
+    ])
+    expect(headings.slice(2).map(({ textContent }) => textContent)).toEqual([
+      'worked at',
+      'invented',
+      'won',
+      'built',
+      'organized',
+      'taught',
+    ])
     expect(headings[0]).toHaveAccessibleName(content.profile.name)
     expect(headings[0]?.textContent).toBe(content.profile.name)
     expect(headings[1]?.textContent).toBe('At a glance ')
@@ -147,11 +164,11 @@ describe('Lid', () => {
     expect(container.querySelectorAll('script')).toHaveLength(0)
   })
 
-  it('has three navigation landmarks: the ribbons and the two rows of contact links', () => {
+  it('has two navigation landmarks: the ribbons and the row of contact links', () => {
     renderLid()
 
     const names = screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))
-    expect(names).toEqual(['Sections', 'Elsewhere', 'More elsewhere'])
+    expect(names).toEqual(['Sections', 'Elsewhere'])
   })
 
   it('groups the employers, the city pills and the project stickers as lists', () => {
@@ -237,9 +254,9 @@ describe('Lid', () => {
 
     expect(hrefs).toEqual([
       'https://lastpaywins.lwn.lol',
-      'https://arionparking.tech',
       'https://clawthing.lwn.lol',
       'https://plebfm.lwn.lol',
+      'https://arionparking.tech',
     ])
     for (const href of hrefs) {
       expect(owned).toContain(href)
@@ -480,8 +497,12 @@ describe('Lid', () => {
       'contact',
       'cue',
       'pile-kicker',
-      'next-spot',
-      'tally',
+      'group-work',
+      'group-patents',
+      'group-wins',
+      'group-projects',
+      'group-organized',
+      'group-talks',
     ])
   })
 
@@ -492,16 +513,13 @@ describe('Lid', () => {
       'name',
       'hello',
       'wins-count',
-      'organized-count',
-      'latest-win',
       'ncr-win',
-      'bolt-top',
-      'workshop',
+      'latest-win',
       'last-pay-wins',
-      'arion-parking',
       'clawthing-store',
-      'lightning-welder',
-      'bolt-bottom',
+      'arion-parking',
+      'organized-count',
+      'workshop',
       'sound',
     ])
   })
@@ -517,10 +535,6 @@ describe('Lid', () => {
     expect(container).toHaveTextContent(`${String(stats.wins.total)}×`)
     expect(container).toHaveTextContent('9×')
     expect(container).toHaveTextContent('×9')
-    expect(container).toHaveTextContent(`hackathon #${String(stats.organized.nextNumber)}`)
     expect(container).toHaveTextContent(`${String(stats.bitcoinPlusPlus.editions)} editions`)
-    expect(container.querySelectorAll('[data-sticker="tally"] path')).toHaveLength(
-      stats.organized.count,
-    )
   })
 })

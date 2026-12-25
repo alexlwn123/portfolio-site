@@ -9,6 +9,8 @@ const FRAME = {
   phoneMaxWidthPx: 560,
   wideMinWidthPx: 1100,
   maxArtboardWidthPx: 1440,
+  pileCapPx: 14.4,
+  pileWidestPx: 1920,
   portraitMaxAspect: '9/10',
   gutters: { wide: 50, desktop: 30, phone: 16 },
   wide: { width: 1100, height: 1080 },
@@ -24,16 +26,14 @@ const FRAME = {
 
 const ORDER = ['name', 'pill', 'bolt'] as const
 
-/** Drawn on the wide board: one on its left edge, one half way across, one beside the landing. */
+/** Drawn on the wide board: one in each of its three columns. */
 const WIDE = {
   name: { x: 20, y: 18, w: 500, r: -3, z: 6 },
   pill: { x: 515, y: 700, r: 4, z: 3 },
-  bolt: { x: 375, y: 90, w: 60, r: -12, z: 8 },
+  bolt: { x: 875, y: 90, w: 60, r: -12, z: 8 },
 } as const
 
-const BOARD = { width: 1100, gutter: 50, landing: { width: 280, height: 130 } } as const
-
-const SPREAD = spreadPlan(WIDE, { spans: { pill: 70 }, underLanding: ['bolt'], board: BOARD })
+const SPREAD = spreadPlan(1100, { left: ['name'], middle: ['pill'], right: ['bolt'] })
 
 const css = toCss(
   {
@@ -91,24 +91,35 @@ describe('toCss', () => {
     expect(rulesFor(wideCss, 'bolt')).toHaveLength(1)
   })
 
-  it('spreads the wide board’s stickers across the screen, each by its share of the room it has', () => {
-    // On the column's left edge: it stands on the margin, at any width.
+  it('measures the wide board’s stickers from the line their column holds to', () => {
+    // The left column stands where it was drawn, at any width.
     expect(rulesFor(wideCss, 'name')).toEqual([
-      '[data-sticker="name"]{left:3.2em;top:1.8em;width:50em;rotate:-3deg;z-index:6}',
+      '[data-sticker="name"]{left:2em;top:1.8em;width:50em;rotate:-3deg;z-index:6}',
     ])
-    // Half way across its room: the screen between the margins, less its own width.
+    // The middle one stands about the middle of the board: this was drawn 35 units left of it.
     expect(rulesFor(wideCss, 'pill')).toEqual([
-      '[data-sticker="pill"]{left:calc(3.2em + 0.5 * (100cqw - 13.4em));top:70em;rotate:4deg;z-index:3}',
+      '[data-sticker="pill"]{left:calc(50% - 3.5em);top:70em;rotate:4deg;z-index:3}',
     ])
-    // Beside the landing: its room ends at the landing, which hangs from the middle of the screen.
+    // The right one hangs from the right edge: this was drawn 225 units in from it.
     expect(rulesFor(wideCss, 'bolt')).toEqual([
-      '[data-sticker="bolt"]{left:calc(3.2em + 0.5 * (50cqw + 11.8em));top:9em;width:6em;rotate:-12deg;z-index:8}',
+      '[data-sticker="bolt"]{left:calc(100% - 22.5em);top:9em;width:6em;rotate:-12deg;z-index:8}',
     ])
   })
 
+  it('adds a length that falls to the right of the middle', () => {
+    const place = { pill: { x: 600, y: 0, r: 0, z: 1 } }
+    const spread = spreadPlan(1100, { left: [], middle: ['pill'], right: [] })
+    const single = toCss(
+      { order: ['pill'], wide: place, spread, desktop: place, phone: place },
+      FRAME,
+    )
+
+    expect(single).toContain('left:calc(50% + 5em)')
+  })
+
   it('spreads nothing on a tablet or a phone: those boards are the width of the screen already', () => {
-    expect(desktopCss).not.toContain('cqw -')
-    expect(phoneCss).not.toContain('calc(3.2em')
+    expect(desktopCss).not.toMatch(/left:calc/)
+    expect(phoneCss).not.toMatch(/left:calc/)
   })
 
   it('writes placements in em, ten design units to the em', () => {
@@ -145,13 +156,13 @@ describe('toCss', () => {
     expect(css).not.toContain('[data-lid-stage]{')
   })
 
-  it('stops the wide board’s unit growing where the sections’ stops, and leaves the pile the width of the lid', () => {
+  it('stops the wide board’s unit growing at its cap, and then its columns spreading', () => {
+    // 1920px, at the 14.4px the em has stopped at by then.
     expect(wideCss).toContain(
-      '[data-lid-pile]{font-size:min(calc(100cqw / 110),calc(1440px / 110));height:108em}',
+      '[data-lid-pile]{font-size:min(calc(100cqw / 110),14.4px);height:108em;max-width:133.333em;margin-inline:auto}',
     )
-    // The stickers go on spreading past that width: the pile is not held to it.
-    expect(css).not.toContain('max-width:1440px')
-    expect(css).not.toContain('margin-inline')
+    expect(desktopCss).not.toContain('max-width:133')
+    expect(phoneCss).not.toContain('max-width:133')
   })
 
   it('is a plain stylesheet: no markup and no style attributes', () => {
@@ -165,18 +176,18 @@ describe('toCss', () => {
 
   it('gives one sticker a rule of its own', () => {
     const name = { name: { x: 0, y: 0, r: 0, z: 1 } }
-    const spread = spreadPlan(name, { spans: { name: 100 }, underLanding: [], board: BOARD })
+    const spread = spreadPlan(1100, { left: ['name'], middle: [], right: [] })
     const single = toCss({ order: ['name'], wide: name, spread, desktop: name, phone: name }, FRAME)
 
     expect(single).toContain('[data-sticker="name"]{left:0em;top:0em;rotate:0deg;z-index:1}')
   })
 
-  it('fails loudly when a sticker of the wide board has no place in the spread', () => {
+  it('fails loudly when a sticker of the wide board is in none of its columns', () => {
     const place = {
       name: { x: 0, y: 0, w: 10, r: 0, z: 1 },
       pill: { x: 0, y: 0, w: 10, r: 0, z: 1 },
     }
-    const spread = spreadPlan({ name: place.name }, { spans: {}, underLanding: [], board: BOARD })
+    const spread = spreadPlan(1100, { left: ['name'], middle: [], right: [] })
     const layouts = { order: ['name', 'pill'], wide: place, spread, desktop: place, phone: place }
 
     expect(() => toCss(layouts, FRAME)).toThrow(/pill/)
@@ -186,11 +197,7 @@ describe('toCss', () => {
     'fails loudly when a sticker in the order has no placement: %s',
     (missing) => {
       const place = { name: { x: 0, y: 0, r: 0, z: 1 }, pill: { x: 0, y: 0, r: 0, z: 1 } }
-      const spread = spreadPlan(place, {
-        spans: { name: 100, pill: 100 },
-        underLanding: [],
-        board: BOARD,
-      })
+      const spread = spreadPlan(1100, { left: ['name', 'pill'], middle: [], right: [] })
       const broken = { order: ['name', 'pill'], wide: place, spread, desktop: place, phone: place }
 
       expect(() => toCss({ ...broken, [missing]: { name: place.name } }, FRAME)).toThrow(/pill/)

@@ -10,9 +10,11 @@ import { sectionAnchor } from '../src/features/sections/sectionIds'
 import { MOCKUPS, openMockup, savePartScreenshot, SCREENSHOT_DIR } from './mockup'
 import {
   ADDED_SINCE,
+  LEFT_OUT_SELECTORS,
   MOCKUP_ARRANGEMENT,
   MOCKUP_SIZE,
   mockupArrangementCss,
+  RECUT_SINCE,
 } from './mockupArrangement'
 import { diffScreenshots, OUTSIDE, type Region } from './pixelDiff'
 import { fitWindowToLid, openLid, THROUGH_FILTERS } from './support'
@@ -26,7 +28,8 @@ import { fitWindowToLid, openLid, THROUGH_FILTERS } from './support'
  * its own. So the comparison does not hold the page to the mockup's layout
  * any more. It dresses the lid as the mockup: the two blocks are taken away
  * and each sticker goes back where the mockup had it, on one stage; what the
- * mockup never had is taken off; and the two stickers that now say something
+ * mockup never had is taken off; what has been cut again since, or taken off
+ * the lid, is left out of both; and the two stickers that now say something
  * else are given the mockup's words back. Then it compares the two pictures.
  * What it guards is how each sticker is drawn. Both pages are rendered at the
  * mockup's 728px with motion reduced.
@@ -38,10 +41,10 @@ const COMPARED_WIDTH = MOCKUP_SIZE.width
 
 /*
  * A faithful port differs from the mockup only where design/mockups/DEVIATIONS.md
- * says it should: recoloured lettering, drawn glyphs, the photo's new pipeline
- * and the hex badge's larger foot line. The tolerance leaves about a point of
- * room over that and little else. It has not moved since the additions were
- * first left out of the comparison.
+ * says it should: recoloured lettering, drawn glyphs and the photo's new
+ * pipeline. The tolerance leaves about a point of room over that and little
+ * else. It has not moved since the additions were first left out of the
+ * comparison.
  */
 const MAX_DIFFERENCE = 0.027
 
@@ -52,14 +55,11 @@ const DEPARTED = [
   'badge', // photo through the image pipeline, and no "real title" scrawled beside the name
   'hello', // HELLO in ink, the highlighter a stroke of its own
   'cv', // arrow drawn, and the line over it reworded
-  'workshop', // the line under the title no longer says the workshop is a "real" one
   'wins-count', // figure in ink
   'organized-count', // stars drawn
   'bitcoin-plus-plus', // mark in ink
-  'lightning-welder', // lettering moved up, foot line enlarged
-  'tally', // sixteenth mark drawn by the generator
-  'elsewhere', // stars drawn
-  'more-elsewhere', // stars drawn
+  'last-pay-wins', // the line round the bottom of the button enlarged
+  'clawthing-store', // the shop has moved, and its address is the crab's caption
 ] as const
 
 /** Stickers that overlap a departed one, and so share some of its changed pixels. */
@@ -235,33 +235,51 @@ for (const width of REVIEW_WIDTHS) {
   })
 }
 
-test('accounts for every sticker: on the mockup, or added since', () => {
+/** Takes off the mockup what the lid no longer has, or has cut again. A sticker not found is an error. */
+async function leaveOutOfMockup(page: Page): Promise<void> {
+  for (const [what, selector] of LEFT_OUT_SELECTORS) {
+    await expect(page.locator(selector), what).toHaveCount(1)
+  }
+  const hidden = LEFT_OUT_SELECTORS.map(([, selector]) => selector).join(',')
+  await page.addStyleTag({ content: `${hidden}{display:none !important}` })
+}
+
+test('accounts for every sticker: drawn as the mockup drew it, cut again, or added since', () => {
   const compared = Object.keys(MOCKUP_ARRANGEMENT)
 
-  expect([...compared, ...ADDED_SINCE].toSorted()).toEqual([...STICKER_IDS].toSorted())
+  expect([...compared, ...RECUT_SINCE, ...ADDED_SINCE].toSorted()).toEqual(
+    [...STICKER_IDS].toSorted(),
+  )
   expect(ADDED_SINCE).toEqual([
     'contact',
     'cue',
     'pile-title',
     'pile-kicker',
+    'group-work',
     'job-finite-computer',
     'job-fedi',
     'job-zion',
     'job-blockspaces',
     'job-ncr',
-    'ncr-win',
+    'group-patents',
     'patents',
+    'group-wins',
+    'ncr-win',
+    'group-projects',
+    'group-organized',
+    'group-talks',
     'tilt',
     'sound',
   ])
 })
 
-test('every sticker of the mockup is still drawn as the mockup drew it', async ({
+test('every sticker the lid kept from the mockup is still drawn as the mockup drew it', async ({
   page,
   context,
 }) => {
   const mockupPage = await context.newPage()
   await openMockup(mockupPage, MOCKUPS.firstScreen, COMPARED_WIDTH)
+  await leaveOutOfMockup(mockupPage)
   const mockup = await mockupPage.screenshot({ fullPage: true, animations: 'disabled' })
   await openLidAsMockup(page)
   // The lid alone: the strap and the sections under it are no part of the mockup.
@@ -281,7 +299,7 @@ test('every sticker of the mockup is still drawn as the mockup drew it', async (
     tolerance: share(MAX_DIFFERENCE * diff.compared, diff.compared),
     excluded: share(diff.excluded),
     excludedPlaces: excluded.map(({ name }) => name),
-    notCompared: ADDED_SINCE,
+    notCompared: [...ADDED_SINCE, ...RECUT_SINCE],
     bySticker: Object.fromEntries(
       Object.entries(diff.byRegion)
         .toSorted(([, one], [, other]) => other - one)
@@ -308,7 +326,7 @@ test('every sticker of the mockup is still drawn as the mockup drew it', async (
   }
 })
 
-test('dressing the lid as the mockup puts every sticker where the mockup had it', async ({
+test('dressing the lid as the mockup puts every sticker it kept where the mockup had it', async ({
   page,
 }) => {
   await openLidAsMockup(page)

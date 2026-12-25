@@ -3,8 +3,8 @@
  * z-index) comes from the placement stylesheet, which finds it by its
  * data-sticker attribute. A sticker is also shadowed (castShadow.module.css),
  * slaps down on load and lifts when touched: that part is the mockup's .s
- * rule. What is drawn straight onto the lid (the tally, the saved spot) is
- * placed and no more.
+ * rule. What is written straight onto the lid (the word over each group, the
+ * line under the title) is placed and no more.
  */
 .placed {
   /*

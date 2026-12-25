@@ -5,7 +5,7 @@ import { linkTo } from '../../lib/linkTo'
 import { type Cast, castClass } from './castShadow'
 import styles from './Sticker.module.css'
 
-type StickerTag = 'div' | 'h1' | 'h2' | 'nav' | 'p' | 'span'
+type StickerTag = 'div' | 'h1' | 'h2' | 'h3' | 'nav' | 'p' | 'span'
 
 /** What a sticker that is a button does to the lid. The page's script finds it by this. */
 export type StickerControl = 'sound' | 'tilt'

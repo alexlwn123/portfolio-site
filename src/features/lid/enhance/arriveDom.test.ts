@@ -33,7 +33,7 @@ describe('sticking things down as they scroll into view', () => {
     const watched = env.sighted()
 
     expect(watched).toContain(fixture.sticker('cv'))
-    expect(watched).toContain(fixture.sticker('next-spot'))
+    expect(watched).toContain(fixture.sticker('pile-kicker'))
     expect(watched).toContain(pressed('work-title'))
     expect(watched).toContain(pressed('work-tag'))
     expect(watched).not.toContain(fixture.sticker('name'))
@@ -133,49 +133,49 @@ describe('sticking things down as they scroll into view', () => {
 
   it('lands neighbours one after another, in the order they are read, never on one frame', () => {
     const { env } = setUp()
-    const [cv, welder, spot] = [
+    const [cv, win, spot] = [
       fixture.sticker('cv'),
-      fixture.sticker('lightning-welder'),
-      fixture.sticker('next-spot'),
+      fixture.sticker('latest-win'),
+      fixture.sticker('pile-kicker'),
     ]
-    env.sight([seen(cv, false), seen(welder, false), seen(spot, false)])
+    env.sight([seen(cv, false), seen(win, false), seen(spot, false)])
 
     env.sight([
       seen(spot, true, { left: 600, top: 410 }),
-      seen(welder, true, { left: 300, top: 400 }),
+      seen(win, true, { left: 300, top: 400 }),
       seen(cv, true, { left: 20, top: 420 }),
     ])
 
-    expect([cv, welder, spot].map(delayOf)).toEqual(['0ms', '60ms', '120ms'])
+    expect([cv, win, spot].map(delayOf)).toEqual(['0ms', '60ms', '120ms'])
   })
 
   it('keeps the pile’s turns and the sections’ turns apart: a pressed thing never waits for a slap', () => {
     const { env } = setUp()
-    const [cv, welder, tag] = [
+    const [cv, win, tag] = [
       fixture.sticker('cv'),
-      fixture.sticker('lightning-welder'),
+      fixture.sticker('latest-win'),
       pressed('work-tag'),
     ]
-    env.sight([seen(cv, false), seen(welder, false), seen(tag, false)])
+    env.sight([seen(cv, false), seen(win, false), seen(tag, false)])
 
-    env.sight([seen(cv, true), seen(welder, true, { left: 300 }), seen(tag, true, { top: 800 })])
+    env.sight([seen(cv, true), seen(win, true, { left: 300 }), seen(tag, true, { top: 800 })])
 
-    expect(delayOf(welder)).toBe('60ms')
+    expect(delayOf(win)).toBe('60ms')
     expect(delayOf(tag)).toBe('0ms')
   })
 
   it('lets a later arrival wait for the one before it to land', () => {
     const { env } = setUp()
-    const [cv, welder] = [fixture.sticker('cv'), fixture.sticker('lightning-welder')]
-    env.sight([seen(cv, false), seen(welder, false)])
+    const [cv, win] = [fixture.sticker('cv'), fixture.sticker('latest-win')]
+    env.sight([seen(cv, false), seen(win, false)])
     env.frames.step(1000)
 
     env.sight([seen(cv, true)])
     env.frames.step(1020)
-    env.sight([seen(welder, true)])
+    env.sight([seen(win, true)])
 
     expect(delayOf(cv)).toBe('0ms')
-    expect(delayOf(welder)).toBe('40ms')
+    expect(delayOf(win)).toBe('40ms')
   })
 
   it('leaves the page as it found it once a thing has landed, and never lands it twice', () => {
@@ -227,10 +227,10 @@ describe('sticking things down as they scroll into view', () => {
 
   it('waits for the slap to play out before it tidies up: the delay and then the slap itself', () => {
     const { env } = setUp()
-    const [cv, welder] = [fixture.sticker('cv'), fixture.sticker('lightning-welder')]
-    env.sight([seen(cv, false), seen(welder, false)])
+    const [cv, win] = [fixture.sticker('cv'), fixture.sticker('latest-win')]
+    env.sight([seen(cv, false), seen(win, false)])
 
-    env.sight([seen(cv, true), seen(welder, true, { left: 300 })])
+    env.sight([seen(cv, true), seen(win, true, { left: 300 })])
 
     const [first = 0, second = 0] = env.timers.delays()
     expect(second - first).toBe(60)
@@ -264,15 +264,15 @@ describe('sticking things down as they scroll into view', () => {
 
   it('shows everything it was holding back if anything goes wrong, and watches no more', () => {
     const { env } = setUp()
-    const [cv, welder] = [fixture.sticker('cv'), fixture.sticker('lightning-welder')]
-    env.sight([seen(cv, false), seen(welder, false)])
+    const [cv, win] = [fixture.sticker('cv'), fixture.sticker('latest-win')]
+    env.sight([seen(cv, false), seen(win, false)])
     vi.spyOn(cv, 'setAttribute').mockImplementation(() => {
       throw new Error('the page changed under it')
     })
 
     env.sight([seen(cv, true)])
 
-    expect(welder).not.toHaveAttribute('data-land')
+    expect(win).not.toHaveAttribute('data-land')
     expect(cv).not.toHaveAttribute('data-land')
     expect(env.sighted()).toEqual([])
   })

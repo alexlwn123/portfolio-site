@@ -4,50 +4,55 @@ import { parseLayout, type Placement } from './schema'
 
 /*
  * The pile on a tablet, hand-set on the 728-wide artboard: x, y and width in
- * design units, tilt in degrees, and the layer each sticker sits on. The
- * column runs from x=30 to x=698. It is the arrangement the first mockup
- * approved (design/mockups/01-first-screen.html), with the name, the hello
- * tag and the badge gone to the cover, a heading where they were, and the
- * room the badge's ribbons took given to the employers and the counts.
+ * design units, tilt in degrees, and the layer each sticker sits on. It is
+ * the laptop's groups in two columns, from x=30 and from x=360. The right one
+ * starts lower, under the place the badge's ribbons land, and what does not
+ * fit beside the rest goes under it: what he has organized under what he
+ * invented, and what he teaches under what he has built.
  */
 const placements: Record<PileId, Placement> = {
-  'pile-title': { x: 30, y: 56, r: -2.5, z: 5 },
-  'pile-kicker': { x: 38, y: 222, w: 370, r: -1.5, z: 2 },
-  cv: { x: 32, y: 300, w: 226, r: -3, z: 8 },
-  'job-finite-computer': { x: 412, y: 204, r: 3, z: 5 },
-  'job-fedi': { x: 404, y: 280, r: -4, z: 6 },
-  'job-zion': { x: 506, y: 286, r: 3, z: 5 },
-  'job-blockspaces': { x: 420, y: 360, r: -3, z: 6 },
-  'job-ncr': { x: 396, y: 444, r: 4, z: 5 },
-  'wins-count': { x: 34, y: 392, w: 190, r: 9, z: 7 },
-  'organized-count': { x: 232, y: 522, w: 212, r: -8, z: 6 },
-  'latest-win': { x: 448, y: 530, w: 248, r: -4, z: 7 },
-  'ncr-win': { x: 244, y: 392, w: 112, r: -7, z: 4 },
-  'bolt-top': { x: 346, y: 150, w: 52, r: 14, z: 8 },
-  'city-nairobi': { x: 34, y: 600, r: -7, z: 3 },
-  'city-taipei': { x: 122, y: 614, r: 5, z: 3 },
-  'city-riga': { x: 40, y: 640, r: -6, z: 3 },
-  'city-istanbul': { x: 108, y: 656, r: 4, z: 3 },
-  'city-florianopolis': { x: 30, y: 694, r: -5, z: 3 },
-  'city-berlin': { x: 268, y: 1058, r: 6, z: 8 },
-  'city-toronto': { x: 356, y: 1050, r: -4, z: 8 },
-  'city-austin': { x: 164, y: 704, r: 8, z: 3 },
-  workshop: { x: 30, y: 758, w: 380, r: -3, z: 5 },
-  'last-pay-wins': { x: 446, y: 672, w: 190, r: 6, z: 6 },
-  'arion-parking': { x: 598, y: 1086, w: 112, r: -7, z: 6 },
-  'clawthing-store': { x: 30, y: 886, w: 210, r: 5, z: 7 },
-  'pleb-fm': { x: 254, y: 892, w: 232, r: -2, z: 6 },
-  'bitcoin-plus-plus': { x: 452, y: 1082, w: 126, r: 7, z: 7 },
-  'lightning-welder': { x: 522, y: 884, w: 156, r: -6, z: 6 },
-  phrase: { x: 30, y: 1084, r: -4, z: 8 },
-  'next-spot': { x: 260, y: 1072, w: 196, r: 3, z: 1 },
-  tally: { x: 646, y: 250, w: 46, r: 7, z: 1 },
-  'bolt-bottom': { x: 644, y: 780, w: 50, r: -16, z: 8 },
-  patents: { x: 264, y: 990, w: 150, r: -2.5, z: 4 },
-  elsewhere: { x: -10, y: 1222, w: 372, r: -2.5, z: 9 },
-  'more-elsewhere': { x: 372, y: 1234, w: 384, r: 1.5, z: 8 },
-  tilt: { x: 176, y: 1134, w: 58, r: -6, z: 8 },
-  sound: { x: 352, y: 304, w: 46, r: 8, z: 8 },
+  'pile-title': { x: 30, y: 50, r: -2.5, z: 5 },
+  'pile-kicker': { x: 36, y: 208, w: 300, r: -1.5, z: 2 },
+  cv: { x: 30, y: 266, w: 226, r: -1.5, z: 5 },
+  sound: { x: 276, y: 273, w: 46, r: 6, z: 8 },
+
+  'group-work': { x: 34, y: 351, r: -2, z: 2 },
+  'job-finite-computer': { x: 30, y: 392, r: -1.5, z: 5 },
+  'job-fedi': { x: 245, y: 387, r: 2, z: 5 },
+  'job-zion': { x: 32, y: 473, r: 1.5, z: 5 },
+  'job-blockspaces': { x: 149, y: 468, r: -1.5, z: 5 },
+  'job-ncr': { x: 30, y: 549, r: 1, z: 5 },
+
+  'group-patents': { x: 34, y: 630, r: -2, z: 2 },
+  patents: { x: 30, y: 666, w: 190, r: -1.5, z: 5 },
+  tilt: { x: 250, y: 668, w: 58, r: -6, z: 8 },
+
+  'group-wins': { x: 364, y: 212, r: -2, z: 2 },
+  'wins-count': { x: 360, y: 242, w: 204, r: -6, z: 5 },
+  'ncr-win': { x: 572, y: 286, w: 126, r: 6, z: 5 },
+  'latest-win': { x: 360, y: 458, w: 338, r: -1.5, z: 5 },
+
+  'group-projects': { x: 364, y: 584, r: -2, z: 2 },
+  'last-pay-wins': { x: 360, y: 622, w: 168, r: -5, z: 5 },
+  'clawthing-store': { x: 537, y: 622, w: 162, r: 3, z: 5 },
+  'pleb-fm': { x: 360, y: 806, w: 224, r: -1.5, z: 5 },
+  'arion-parking': { x: 596, y: 770, w: 103, r: 4, z: 5 },
+
+  'group-organized': { x: 34, y: 772, r: -2, z: 2 },
+  'organized-count': { x: 30, y: 808, w: 176, r: -6, z: 5 },
+  'bitcoin-plus-plus': { x: 215, y: 833, w: 121, r: 4, z: 5 },
+  'city-florianopolis': { x: 30, y: 1000, r: -1, z: 5 },
+  'city-nairobi': { x: 152, y: 1000, r: 1, z: 5 },
+  'city-taipei': { x: 234, y: 999, r: -1, z: 5 },
+  'city-riga': { x: 30, y: 1035, r: 1, z: 5 },
+  'city-istanbul': { x: 93, y: 1035, r: -1, z: 5 },
+  'city-toronto': { x: 182, y: 1034, r: 1, z: 5 },
+  'city-austin': { x: 30, y: 1070, r: -1, z: 5 },
+  'city-berlin': { x: 106, y: 1070, r: 1, z: 5 },
+
+  'group-talks': { x: 364, y: 924, r: -2, z: 2 },
+  workshop: { x: 360, y: 960, w: 338, r: -1.5, z: 5 },
+  elsewhere: { x: 360, y: 1096, w: 338, r: 1, z: 5 },
 }
 
 export const desktop = parseLayout('desktop', PILE_IDS, ARTBOARDS.desktop, placements)

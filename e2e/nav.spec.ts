@@ -45,7 +45,7 @@ test('the strap is a landmark of its own, named differently from the ribbons', a
   const names = await page
     .getByRole('navigation')
     .evaluateAll((landmarks) => landmarks.map((nav) => nav.getAttribute('aria-label')))
-  expect(names).toEqual(['Sections', 'Elsewhere', 'More elsewhere', navCopy.label])
+  expect(names).toEqual(['Sections', 'Elsewhere', navCopy.label])
   await expect(strap(page).getByRole('link')).toHaveText([
     navCopy.top,
     ...SECTION_IDS.map((id) => navCopy.sections[id]),

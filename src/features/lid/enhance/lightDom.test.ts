@@ -79,7 +79,7 @@ describe('lighting the lid', () => {
 
     env.scroll(true)
     env.report(fixture.sticker('pleb-fm'), true)
-    env.report(fixture.sticker('lightning-welder'), true)
+    env.report(fixture.sticker('latest-win'), true)
     expect(env.frames.flush(600)).toBe(0)
     expect(env.timers.pending()).toBe(0)
     expect(lampOf(fixture.sticker('pleb-fm'))).toEqual(['', ''])
@@ -216,7 +216,7 @@ describe('lighting the lid', () => {
     env.frames.flush(600)
     expect(foil).toHaveAttribute('gradientTransform', 'at rest')
 
-    env.report(fixture.sticker('lightning-welder'), true)
+    env.report(fixture.sticker('latest-win'), true)
     expect(foil).toHaveAttribute('gradientTransform', 'translate(130 0) rotate(20 240 140)')
   })
 })

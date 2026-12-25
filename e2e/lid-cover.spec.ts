@@ -6,9 +6,11 @@ import {
   ARTBOARDS,
   MAX_ARTBOARD_WIDTH_PX,
   PHONE_MAX_WIDTH_PX,
+  PILE_CAP_PX,
+  PILE_MARGINS,
+  PILE_WIDEST_PX,
   WIDE_MIN_WIDTH_PX,
 } from '../src/features/lid/placement/artboards'
-import { SPREAD_MARGIN, WIDE_SPANS } from '../src/features/lid/placement/spread'
 import { COVER_IDS, PILE_IDS } from '../src/features/lid/stickers'
 import {
   type Edges,
@@ -56,8 +58,16 @@ const SHORT_SCREENS: readonly Screen[] = [
   { width: 900, height: 1100 },
   { width: 390, height: 664 },
 ]
-/** What the page's script shows only on a touch screen, and what the phone leaves off. */
-const NOT_SHOWN = { wide: ['tilt'], desktop: ['tilt'], phone: ['tilt', 'tally'] } as const
+/** What the page's script shows only on a touch screen. */
+const TOUCH_ONLY: readonly string[] = ['tilt']
+/** The stickers of each group of the pile, its word first. */
+const GROUPS = groupsOf(PILE_IDS.slice(0, PILE_IDS.indexOf('elsewhere')))
+/**
+ * The least bare lid between the boxes of one group and the next, in design
+ * units. A turned sticker's box is larger than the sticker, and a round
+ * one's much larger, so what is seen between two groups is more than this.
+ */
+const GROUP_GAP = 10
 /** Each sticker is probed on a grid of this many points a side. */
 const SAMPLES_PER_SIDE = 12
 /** Rounding, and the hair a turned corner pokes out by. */
@@ -69,11 +79,20 @@ function named({ width, height }: Screen): string {
   return `${String(width)} by ${String(height)}`
 }
 
-function arrangementAt(width: number): keyof typeof NOT_SHOWN {
-  if (width <= PHONE_MAX_WIDTH_PX) {
-    return 'phone'
-  }
-  return width >= WIDE_MIN_WIDTH_PX ? 'wide' : 'desktop'
+/** Splits the pile's stickers where each group's word stands. */
+function groupsOf(ids: readonly string[]): readonly (readonly string[])[] {
+  const starts = ids.flatMap((id, index) => (id.startsWith('group-') ? [index] : []))
+  return starts.map((start, index) => ids.slice(start, starts[index + 1]))
+}
+
+/** How many design units of bare lid there are between two boxes: across or down, whichever is more. */
+function gapBetween(one: Edges, other: Edges): number {
+  return Math.max(
+    one.left - other.right,
+    other.left - one.right,
+    one.top - other.bottom,
+    other.top - one.bottom,
+  )
 }
 
 function isOnScreen(edges: Edges, { width, height }: Screen): boolean {
@@ -346,10 +365,9 @@ test.describe('the pile', () => {
   for (const screen of PILE_SCREENS) {
     test(`has every other sticker, each inside it, at ${named(screen)}`, async ({ page }) => {
       await openCover(page, screen)
-      const missing: readonly string[] = NOT_SHOWN[arrangementAt(screen.width)]
 
       expect(await shownIn(page, '[data-lid-pile]')).toEqual(
-        PILE_IDS.filter((id) => !missing.includes(id)),
+        PILE_IDS.filter((id) => !TOUCH_ONLY.includes(id)),
       )
       const pile = await page.locator('[data-lid-pile]').evaluate((element) => {
         const { top, bottom } = element.getBoundingClientRect()
@@ -389,7 +407,7 @@ test.describe('the pile', () => {
         const unit = await page
           .locator('[data-lid-pile]')
           .evaluate((pile) => Number.parseFloat(getComputedStyle(pile).fontSize) / 10)
-        expect(title.left).toBeCloseTo(SPREAD_MARGIN * unit, 0)
+        expect(title.left).toBeCloseTo(PILE_MARGINS.wide * unit, 0)
         expect(title.left).toBeLessThan(section.left)
       } else {
         // On a tablet and a phone the column is the screen: the heading stands where a section's does.
@@ -436,7 +454,44 @@ test.describe('the pile', () => {
     })
   }
 
-  test('is as wide as the lid at any width, while its unit stops growing where the sections’ stops', async ({
+  for (const screen of [
+    ...PILE_SCREENS,
+    { width: 1100, height: 700 },
+    { width: 1920, height: 1080 },
+  ]) {
+    test(`stands in groups with bare lid between them at ${named(screen)}`, async ({ page }) => {
+      await openCover(page, screen)
+      const { unit, groups } = await page.locator('[data-lid-pile]').evaluate((pile, all) => {
+        const boxOf = (id: string): DOMRect => {
+          const found = pile.querySelector(`[data-sticker="${id}"]`)
+          if (!found) {
+            throw new Error(`The pile has no sticker "${id}"`)
+          }
+          return found.getBoundingClientRect()
+        }
+        return {
+          unit: Number.parseFloat(getComputedStyle(pile).fontSize) / 10,
+          groups: all.map((ids) => {
+            const boxes = ids.map(boxOf)
+            return {
+              left: Math.min(...boxes.map(({ left }) => left)),
+              top: Math.min(...boxes.map(({ top }) => top)),
+              right: Math.max(...boxes.map(({ right }) => right)),
+              bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+            }
+          }),
+        }
+      }, GROUPS)
+      const gaps = groups.flatMap((group, index) =>
+        groups.slice(index + 1).map((other) => gapBetween(group, other) / unit),
+      )
+
+      expect(groups).toHaveLength(6)
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(GROUP_GAP)
+    })
+  }
+
+  test('grows with the screen, then spreads, and past a large desktop stands in the middle', async ({
     page,
   }) => {
     const pileAt = async (
@@ -451,20 +506,19 @@ test.describe('the pile', () => {
     const ems = ARTBOARDS.wide.width / 10
 
     expect((await pileAt(WIDE_MIN_WIDTH_PX)).unit).toBeCloseTo(WIDE_MIN_WIDTH_PX / ems, 2)
-    expect(await pileAt(MAX_ARTBOARD_WIDTH_PX)).toMatchObject({ left: 0 })
+    expect((await pileAt(MAX_ARTBOARD_WIDTH_PX)).unit).toBeCloseTo(MAX_ARTBOARD_WIDTH_PX / ems, 2)
+    const large = await pileAt(PILE_WIDEST_PX)
+    expect(large.unit).toBeCloseTo(PILE_CAP_PX, 2)
+    expect(large.left).toBeCloseTo(0, 0)
+    expect(large.width).toBeCloseTo(PILE_WIDEST_PX, 0)
+    // Nothing is drawn larger or further apart past that width.
     const beyond = await pileAt(2560)
-    // Nothing is drawn larger past that width: the stickers keep their size and spread out.
-    expect(beyond.unit).toBeCloseTo(MAX_ARTBOARD_WIDTH_PX / ems, 2)
-    expect(beyond).toMatchObject({ left: 0, width: 2560 })
-    // The sections' own unit, at any width: one page, one measure.
-    const section = await page
-      .locator('[data-section] [data-units]')
-      .first()
-      .evaluate((units) => Number.parseFloat(getComputedStyle(units).fontSize))
-    expect(beyond.unit).toBeCloseTo(section, 2)
+    expect(beyond.unit).toBeCloseTo(PILE_CAP_PX, 2)
+    expect(beyond.width).toBeCloseTo(PILE_WIDEST_PX, 0)
+    expect(beyond.left).toBeCloseTo((2560 - PILE_WIDEST_PX) / 2, 0)
   })
 
-  for (const width of [WIDE_MIN_WIDTH_PX, MAX_ARTBOARD_WIDTH_PX, 1728, 1920, 2560]) {
+  for (const width of [WIDE_MIN_WIDTH_PX, MAX_ARTBOARD_WIDTH_PX, 1728, PILE_WIDEST_PX]) {
     test(`its stickers take the screen from margin to margin, and none leaves it, at ${String(width)} wide`, async ({
       page,
     }) => {
@@ -480,7 +534,7 @@ test.describe('the pile', () => {
           rights: shown.map((sticker) => sticker.offsetLeft + sticker.offsetWidth),
         }
       })
-      const margin = SPREAD_MARGIN * unit
+      const margin = PILE_MARGINS.wide * unit
 
       expect(Math.min(...lefts)).toBeCloseTo(margin, 0)
       expect(Math.max(...rights)).toBeGreaterThan(width - margin - 4 * unit)
@@ -492,25 +546,6 @@ test.describe('the pile', () => {
       ).toBeLessThanOrEqual(0)
     })
   }
-
-  test('spreads by the widths its self-sizing stickers really draw', async ({ page }) => {
-    await openCover(page, { width: MAX_ARTBOARD_WIDTH_PX, height: 900 })
-    const drawn = await page.locator('[data-lid-pile]').evaluate((pile) => {
-      const unit = Number.parseFloat(getComputedStyle(pile).fontSize) / 10
-      return Object.fromEntries(
-        [...pile.querySelectorAll<HTMLElement>('[data-sticker]')].map((sticker) => [
-          sticker.getAttribute('data-sticker') ?? '',
-          sticker.offsetWidth / unit,
-        ]),
-      )
-    })
-    /** A span may be this many units out before the sticker it stands for is noticeably misplaced. */
-    const slack = 6
-
-    for (const [id, span] of Object.entries(WIDE_SPANS)) {
-      expect(Math.abs((drawn[id] ?? 0) - span), id).toBeLessThanOrEqual(slack)
-    }
-  })
 
   test('uses the arrangement that belongs to each width', async ({ page }) => {
     const heightAt = async (width: number): Promise<number> => {

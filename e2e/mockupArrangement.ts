@@ -9,6 +9,11 @@ import { STICKER_IDS, type StickerId } from '../src/features/lid/stickers'
  * with the mockup first takes the two blocks away and puts the lid's stickers
  * back on one stage, where the mockup had them. What is compared is how each
  * sticker is drawn, not where it is stuck.
+ *
+ * Some of the mockup's stickers are gone from the lid, and some have been cut
+ * again since, in another colour or at another size (see "At a glance, in
+ * groups" in the same file). Those are taken off both pages, so that every
+ * sticker still drawn as the mockup drew it stays held to it.
  */
 
 interface Place {
@@ -22,7 +27,7 @@ interface Place {
 /** The mockup is one unit to the pixel at this width, and this tall. */
 export const MOCKUP_SIZE = Object.freeze({ width: ARTBOARDS.desktop.width, height: 1300 })
 
-/** Every sticker the mockup has, by the id the lid gives it. */
+/** Every sticker the lid still draws as the mockup did, by the id the lid gives it. */
 export const MOCKUP_ARRANGEMENT = Object.freeze({
   name: { x: 14, y: 30, w: 470, r: -4, z: 6 },
   lanyard: { x: 458, y: -40, w: 260, r: 0, z: 2 },
@@ -31,39 +36,64 @@ export const MOCKUP_ARRANGEMENT = Object.freeze({
   cv: { x: 20, y: 456, w: 226, r: -3, z: 8 },
   'wins-count': { x: 264, y: 434, w: 190, r: 9, z: 7 },
   'organized-count': { x: 26, y: 532, w: 212, r: -8, z: 6 },
-  'latest-win': { x: 212, y: 636, w: 258, r: -4, z: 7 },
-  'bolt-top': { x: 436, y: 392, w: 58, r: 14, z: 8 },
-  'city-nairobi': { x: 8, y: 770, r: -7, z: 3 },
-  'city-taipei': { x: 98, y: 790, r: 5, z: 3 },
-  'city-riga': { x: 174, y: 776, r: -6, z: 3 },
-  'city-istanbul': { x: 232, y: 794, r: 4, z: 3 },
-  'city-florianopolis': { x: 330, y: 776, r: -5, z: 3 },
-  'city-berlin': { x: 476, y: 800, r: 6, z: 8 },
-  'city-toronto': { x: 556, y: 788, r: -4, z: 8 },
-  'city-austin': { x: 644, y: 806, r: 8, z: 8 },
-  workshop: { x: 20, y: 850, w: 380, r: -3, z: 5 },
   'last-pay-wins': { x: 404, y: 836, w: 196, r: 6, z: 6 },
   'arion-parking': { x: 606, y: 868, w: 112, r: -7, z: 6 },
   'clawthing-store': { x: 6, y: 976, w: 210, r: 5, z: 7 },
   'pleb-fm': { x: 228, y: 1010, w: 232, r: -2, z: 6 },
   'bitcoin-plus-plus': { x: 598, y: 1026, w: 126, r: 7, z: 7 },
-  'lightning-welder': { x: 446, y: 1046, w: 156, r: -6, z: 6 },
-  phrase: { x: 24, y: 1172, r: -4, z: 8 },
-  'next-spot': { x: 236, y: 1110, w: 196, r: 3, z: 1 },
-  tally: { x: 670, y: 94, w: 46, r: 7, z: 1 },
-  'bolt-bottom': { x: 652, y: 1168, w: 50, r: -16, z: 8 },
-  elsewhere: { x: -26, y: 1222, w: 412, r: -2.5, z: 9 },
-  'more-elsewhere': { x: 372, y: 1236, w: 384, r: 1.5, z: 8 },
 } satisfies Partial<Record<StickerId, Place>>)
 
-export type MockupStickerId = keyof typeof MOCKUP_ARRANGEMENT
+/** On both, but cut again since the mockup: a colour, a size or a proportion of its own. */
+export const RECUT_SINCE = [
+  'latest-win',
+  'city-florianopolis',
+  'city-nairobi',
+  'city-taipei',
+  'city-riga',
+  'city-istanbul',
+  'city-toronto',
+  'city-austin',
+  'city-berlin',
+  'workshop',
+  'elsewhere',
+] as const satisfies readonly StickerId[]
 
-function isOnMockup(id: StickerId): id is MockupStickerId {
-  return id in MOCKUP_ARRANGEMENT
-}
+/** Where the mockup stuck what the comparison leaves out: the recut stickers, then the removed ones. */
+const LEFT_OUT_OF_MOCKUP: readonly (readonly [what: string, x: number, y: number])[] = [
+  ['latest win', 212, 636],
+  ['Florianópolis', 330, 776],
+  ['Nairobi', 8, 770],
+  ['Taipei', 98, 790],
+  ['Riga', 174, 776],
+  ['Istanbul', 232, 794],
+  ['Toronto', 556, 788],
+  ['Austin', 644, 806],
+  ['Berlin', 476, 800],
+  ['workshop', 20, 850],
+  ['elsewhere', -26, 1222],
+  ['more elsewhere', 372, 1236],
+  ['Lightning Welder', 446, 1046],
+  ['phrase', 24, 1172],
+  ['saved spot', 236, 1110],
+  ['upper bolt', 436, 392],
+  ['lower bolt', 652, 1168],
+]
+
+/**
+ * How each of them is found on the mockup, which gives its stickers no ids:
+ * by the place written on it. The tally's place is in the mockup's stylesheet.
+ */
+export const LEFT_OUT_SELECTORS: readonly (readonly [what: string, selector: string])[] = [
+  ...LEFT_OUT_OF_MOCKUP.map(
+    ([what, x, y]) => [what, `[style^="--x:${String(x)};--y:${String(y)};"]`] as const,
+  ),
+  ['tally', '.tally'],
+]
+
+const COMPARED: readonly string[] = [...Object.keys(MOCKUP_ARRANGEMENT), ...RECUT_SINCE]
 
 /** Stuck on since the mockup was approved, so it has nothing to be compared with. */
-export const ADDED_SINCE = STICKER_IDS.filter((id) => !isOnMockup(id))
+export const ADDED_SINCE = STICKER_IDS.filter((id) => !COMPARED.includes(id))
 
 function px(value: number): string {
   return `${String(value)}px`
@@ -96,8 +126,8 @@ function oneStageCss(): string {
 
 /**
  * A stylesheet that lays the lid out as the mockup is laid out: every sticker
- * the mockup has goes back to the mockup's place, and what has been added
- * since is taken off. It is written for the mockup's own width only.
+ * the two draw alike goes back to the mockup's place, and what has been added
+ * or recut since is taken off. It is written for the mockup's own width only.
  */
 export function mockupArrangementCss(): string {
   const placed = Object.entries<Place>(MOCKUP_ARRANGEMENT).map(([id, { x, y, w, r, z }]) => {
@@ -113,7 +143,9 @@ export function mockupArrangementCss(): string {
     ]
     return `[data-lid-stage] [data-sticker="${id}"]{${lines.join(';')}}`
   })
-  const removed = ADDED_SINCE.map((id) => `[data-lid-stage] [data-sticker="${id}"]{display:none}`)
+  const removed = [...ADDED_SINCE, ...RECUT_SINCE].map(
+    (id) => `[data-lid-stage] [data-sticker="${id}"]{display:none}`,
+  )
 
   return [oneStageCss(), ...placed, ...removed].join('\n')
 }

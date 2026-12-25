@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { content, stats } from '../../../content'
-import { flattenStickers, isDecoration, linksOf } from '../stickerSpecs'
+import { flattenStickers, linksOf } from '../stickerSpecs'
 import {
   CONTROL_IDS,
   COVER_IDS,
   EMPLOYER_IDS,
   lidStickers,
   PILE_IDS,
+  type PileId,
   STICKER_IDS,
 } from '../stickers'
 import {
@@ -21,6 +22,9 @@ import {
   MAX_ARTBOARD_WIDTH_PX,
   NARROW_PHONE_PX,
   PHONE_MAX_WIDTH_PX,
+  PILE_CAP_PX,
+  PILE_MARGINS,
+  PILE_WIDEST_PX,
   UNITS_PER_EM,
   WIDE_MIN_WIDTH_PX,
 } from './artboards'
@@ -43,14 +47,27 @@ const COVER_NAMES = ['wide', 'landscape', 'portrait', 'phone'] as const
 const HANG_WIDTH = 260
 /** The card is this much narrower than its box on each side. */
 const CARD_INSET = 12
-/** What the pile leads with: where he has worked, and the two counts. */
-const LEADS = [...EMPLOYER_IDS, 'wins-count', 'organized-count'] as const
-const PROJECTS = ['last-pay-wins', 'arion-parking', 'clawthing-store', 'pleb-fm'] as const
-const LINK_BANDS = ['elsewhere', 'more-elsewhere'] as const
-/** How many stickers of a pile may hang over an edge of the column. */
-const MAY_HANG_OVER = 4
+/** The pile's groups, each under its word, as the page reads them. */
+const GROUPS = groupsOf(PILE_IDS.slice(0, PILE_IDS.indexOf('elsewhere')))
+/** How far a sticker's tilt is allowed for at the margins, in units. */
+const TILT_ALLOWANCE = 2
+/** How steeply a sticker may be stuck on: a big round one, and anything else. */
+const STEEPEST = 6
 /** No sticker that sizes itself is wider than this, in units. */
 const WIDEST_SELF_SIZED = 380
+
+/** Splits the pile's ids where each group's word stands. */
+function groupsOf(ids: readonly PileId[]): readonly (readonly [PileId, ...PileId[]])[] {
+  const starts = ids.flatMap((id, index) => (id.startsWith('group-') ? [index] : []))
+
+  return starts.map((start, index) => {
+    const [label, ...members] = ids.slice(start, starts[index + 1])
+    if (label === undefined) {
+      throw new Error('Expected a group to start with its word')
+    }
+    return [label, ...members] as const
+  })
+}
 
 function placed(layout: Readonly<Record<string, Placement | typeof HIDDEN>>) {
   return Object.entries(layout).flatMap(([id, placement]) =>
@@ -98,6 +115,20 @@ describe('the lid’s artboards', () => {
     expect(columnWidth('desktop')).toBe(668)
     expect(columnWidth('phone')).toBe(358)
     expect(FRAME.gutters).toEqual({ wide: 50, desktop: 30, phone: 16 })
+  })
+
+  it('sets the pile nearer the screen’s edges than the sections on a laptop, as a bulletin board fills its wall', () => {
+    expect(PILE_MARGINS.wide).toBeLessThan(COLUMNS.wide.gutter)
+    expect(PILE_MARGINS.desktop).toBe(COLUMNS.desktop.gutter)
+    expect(PILE_MARGINS.phone).toBe(COLUMNS.phone.gutter)
+  })
+
+  it('grows the pile a fifth past the page’s own unit, then only spreads it, and stops at a large desktop', () => {
+    const boardEms = ARTBOARDS.wide.width / UNITS_PER_EM
+
+    expect(PILE_CAP_PX * boardEms).toBeCloseTo(1728)
+    expect(PILE_WIDEST_PX).toBe(1920)
+    expect(FRAME).toMatchObject({ pileCapPx: PILE_CAP_PX, pileWidestPx: PILE_WIDEST_PX })
   })
 
   it('draws the wide artboard one unit to the pixel where it takes over', () => {
@@ -240,13 +271,8 @@ describe('the pile’s placements', () => {
     }
   })
 
-  it('hides nothing on the phone but pure decoration, and nothing at all on the other two', () => {
-    const hidden = stickers.filter(({ id }) => phone[id as keyof typeof phone] === HIDDEN)
-
-    expect(hidden.map(({ id }) => id)).toEqual(['tally'])
-    expect(hidden.every(isDecoration)).toBe(true)
-    expect(placed(wide)).toHaveLength(PILE_IDS.length)
-    expect(placed(desktop)).toHaveLength(PILE_IDS.length)
+  it.each(LAYOUTS)('hides nothing: %s', (_, layout) => {
+    expect(placed(layout)).toHaveLength(PILE_IDS.length)
   })
 
   it.each(LAYOUTS)('placements stay inside the artboard: %s', (_, layout, artboard) => {
@@ -259,49 +285,70 @@ describe('the pile’s placements', () => {
   })
 
   it.each(LAYOUTS)(
-    'puts the heading on the column’s left edge, above all else: %s',
+    'puts the heading on the pile’s left edge, above all else: %s',
     (name, layout) => {
       const title = at(layout['pile-title'])
       const others = placed(layout).filter(({ id }) => id !== 'pile-title')
 
-      expect(title.x).toBe(COLUMNS[name].gutter)
+      expect(title.x).toBe(PILE_MARGINS[name])
       expect(at(layout['pile-kicker']).y).toBeGreaterThan(title.y)
       expect(Math.min(...others.map(({ y }) => y))).toBeGreaterThanOrEqual(title.y - BLEED)
     },
   )
 
-  it.each(LAYOUTS)(
-    'leads with the employers and the two counts, above every project: %s',
-    (_, layout, artboard) => {
-      const firstProject = Math.min(...PROJECTS.map((id) => at(layout[id]).y))
+  it.each(LAYOUTS)('writes each group’s word over its top left corner: %s', (_, layout) => {
+    expect(GROUPS).toHaveLength(6)
+    for (const [label, ...members] of GROUPS) {
+      const word = at(layout[label])
+      const group = members.map((id) => at(layout[id]))
 
-      for (const id of LEADS) {
-        expect(at(layout[id]).y, id).toBeLessThan(firstProject)
-        expect(at(layout[id]).y, id).toBeLessThan(artboard.height / 2)
-      }
-    },
-  )
-
-  it.each(LAYOUTS)('ends with the links, under everything there is to read: %s', (_, layout) => {
-    const bands = LINK_BANDS.map((id) => at(layout[id]).y)
-    const rest = placed(layout).filter(({ id }) => !LINK_BANDS.some((band) => band === id))
-
-    expect(Math.min(...bands)).toBeGreaterThan(Math.max(...rest.map(({ y }) => y)))
+      expect(word.y, label).toBeLessThan(Math.min(...group.map(({ y }) => y)))
+      // A little in from the edge the group is set on.
+      expect(word.x - Math.min(...group.map(({ x }) => x)), label).toBe(4)
+    }
   })
 
-  it.each(LAYOUTS)(
-    'keeps its mass in the column: only a few stickers hang over an edge: %s',
-    (name, layout, artboard) => {
-      const { gutter } = COLUMNS[name]
-      const over = placed(layout).filter(
-        ({ x, w = 0 }) => x < gutter - 1 || x + w > artboard.width - gutter + 1,
-      )
+  it.each(LAYOUTS)('reads down each column in the order the page reads: %s', (_, layout) => {
+    const words = GROUPS.map(([label]) => at(layout[label]))
+    const columns = [...new Set(words.map(({ x }) => x))]
 
-      expect(over.length).toBeLessThanOrEqual(MAY_HANG_OVER)
-      // The two bands of links are what hangs: one off each side.
-      expect(over.map(({ id }) => id)).toEqual(expect.arrayContaining([...LINK_BANDS]))
-    },
-  )
+    for (const column of columns) {
+      const down = words.filter(({ x }) => x === column).map(({ y }) => y)
+      expect(down).toEqual(down.toSorted((one, other) => one - other))
+    }
+  })
+
+  it.each(LAYOUTS)('ends with the links, under everything there is to read: %s', (_, layout) => {
+    const rest = placed(layout).filter(({ id }) => id !== 'elsewhere')
+
+    expect(at(layout.elsewhere).y).toBeGreaterThan(Math.max(...rest.map(({ y }) => y)))
+  })
+
+  it.each(LAYOUTS)('hangs nothing over the edges: %s', (name, layout, artboard) => {
+    const margin = PILE_MARGINS[name]
+
+    for (const { id, x, w = 0 } of placed(layout)) {
+      expect(x, id).toBeGreaterThanOrEqual(margin)
+      expect(x + w, id).toBeLessThanOrEqual(artboard.width - margin + TILT_ALLOWANCE)
+    }
+  })
+
+  it.each(LAYOUTS)('sticks things on by hand, and none of them crooked: %s', (_, layout) => {
+    for (const { id, r } of placed(layout)) {
+      expect(r, id).not.toBe(0)
+      expect(Math.abs(r), id).toBeLessThanOrEqual(STEEPEST)
+    }
+  })
+
+  it.each(LAYOUTS)('sets the eight cities in rows, as one list: %s', (_, layout) => {
+    const cities = placed(layout).filter(({ id }) => id.startsWith('city-'))
+    // Two on one row are within a unit of each other: stuck on by hand, and level all the same.
+    const down = cities.map(({ y }) => y)
+    const rows = down.filter((y, index) => index === 0 || y - (down[index - 1] ?? 0) > 1)
+
+    expect(cities).toHaveLength(8)
+    expect(rows.length).toBeLessThanOrEqual(3)
+  })
 
   it.each(['wide', 'desktop'] as const)(
     'keeps the corner under the badge bare, for the ribbons to land on: %s',
@@ -382,25 +429,27 @@ describe('lidPlacementCss', () => {
     expect(css.match(/\[data-lid\]\{container:lid \/ inline-size\}/g)).toHaveLength(1)
   })
 
-  it('never caps or pads the lid itself, nor the pile: only the units and the cover’s column stop growing', () => {
+  it('never caps or pads the lid itself: only the pile on it stops, and only on a screen past a large desktop', () => {
     expect(css).not.toContain('data-lid-desk')
-    // The pile is the width of the lid at any width: its stickers spread across all of it.
     expect(css).not.toContain('max-width:1440px')
-    expect(css).not.toContain('margin-inline')
-    expect(css).not.toContain('1920')
+    expect(css.match(/margin-inline:auto/g)).toHaveLength(1)
+    expect(css).toContain('max-width:122.222em;margin-inline:auto}')
   })
 
-  it('spreads the wide pile across the screen: every sticker but those on the left margin stands by the lid’s width', () => {
+  it('spreads the wide pile across the screen by its columns: from the left, about the middle and from the right', () => {
     const [, afterQuery = ''] = css.split('@container lid (min-width:1100px)')
     // The pile's wide rules, up to the brace that closes their query. The cover's come after.
     const [wideCss = ''] = afterQuery.split('\n}')
     const pile = wideCss.split('\n').filter((line) => line.startsWith('[data-sticker="'))
-    const spread = pile.filter((line) => /left:calc\(3\.2em \+ [\d.]+ \* \((100|50)cqw /.test(line))
-    const onTheMargin = pile.filter((line) => line.includes('{left:3.2em;'))
+    const from = (pattern: RegExp): readonly string[] => pile.filter((line) => pattern.test(line))
+    const [left, middle, right] = [
+      from(/\{left:[\d.]+em;/),
+      from(/\{left:calc\(50% [+-] [\d.]+em\);/),
+      from(/\{left:calc\(100% - [\d.]+em\);/),
+    ]
 
-    expect(pile.length).toBeGreaterThan(30)
-    expect(spread.length + onTheMargin.length).toBe(pile.length)
-    expect(onTheMargin.length).toBeGreaterThan(0)
-    expect(spread.length).toBeGreaterThan(onTheMargin.length)
+    expect(pile).toHaveLength(PILE_IDS.length)
+    expect(left.length + middle.length + right.length).toBe(pile.length)
+    expect(Math.min(left.length, middle.length, right.length)).toBeGreaterThan(5)
   })
 })

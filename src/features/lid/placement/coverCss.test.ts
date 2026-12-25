@@ -9,6 +9,8 @@ const FRAME: Frame = {
   phoneMaxWidthPx: 560,
   wideMinWidthPx: 1100,
   maxArtboardWidthPx: 1440,
+  pileCapPx: 14.4,
+  pileWidestPx: 1920,
   portraitMaxAspect: '9/10',
   gutters: { wide: 50, desktop: 30, phone: 16 },
   wide: { width: 1100, height: 800 },

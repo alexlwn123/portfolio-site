@@ -8,13 +8,9 @@
   box-shadow: var(--box-cast, 0 0 #0000);
   color: var(--t, var(--ink));
   font-stretch: var(--label-stretch);
-  font-size: 1.3em;
+  font-size: 1.2em;
   font-weight: var(--label-weight);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.big {
-  font-size: 1.55em;
 }

@@ -40,7 +40,7 @@ describe('lidStickers', () => {
 
     expect(kinds.slice(0, 6)).toEqual(['name', 'lanyard', 'badge', 'hello', 'cue', 'cue'])
     expect(kinds.slice(6, 9)).toEqual(['heading', 'scrawl', 'assetTag'])
-    expect(kinds.slice(-4)).toEqual(['wristband', 'wristband', 'tilt', 'sound'])
+    expect(kinds.slice(-3)).toEqual(['wristband', 'tilt', 'sound'])
   })
 
   it('is the cover and then the pile: nothing is on both, and nothing is on neither', () => {
@@ -85,12 +85,56 @@ describe('lidStickers', () => {
     })
   })
 
-  it('adds the NCR medal after the other wins and the patent label as the last of the small print', () => {
-    const ids = stickers.map(({ id }) => id)
+  it('sorts the pile into six groups, each under a word in his hand for what he did', () => {
+    const labels = stickers.filter((spec) => spec.kind === 'groupLabel')
 
-    expect(ids.indexOf('ncr-win')).toBe(ids.indexOf('latest-win') + 1)
-    expect(ids.indexOf('patents')).toBe(ids.indexOf('elsewhere') - 1)
-    expect(STICKER_IDS).toHaveLength(43)
+    expect(labels.map(({ id, text }) => [id, text])).toEqual([
+      ['group-work', 'worked at'],
+      ['group-patents', 'invented'],
+      ['group-wins', 'won'],
+      ['group-projects', 'built'],
+      ['group-organized', 'organized'],
+      ['group-talks', 'taught'],
+    ])
+  })
+
+  it('puts each sticker in the group it belongs to, right after that group’s word', () => {
+    const ids: readonly string[] = PILE_IDS
+    const starts = ids.flatMap((id, index) => (id.startsWith('group-') ? [index] : []))
+    const ends = [...starts.slice(1), ids.indexOf('elsewhere')]
+    const groups = starts.map((start, index) => ids.slice(start, ends[index]))
+
+    expect(ids.slice(0, starts[0])).toEqual(['pile-title', 'pile-kicker', 'cv'])
+    expect(groups).toEqual([
+      ['group-work', ...EMPLOYER_IDS],
+      ['group-patents', 'patents'],
+      ['group-wins', 'wins-count', 'ncr-win', 'latest-win'],
+      ['group-projects', 'last-pay-wins', 'clawthing-store', 'pleb-fm', 'arion-parking'],
+      [
+        'group-organized',
+        'organized-count',
+        'bitcoin-plus-plus',
+        'city-florianopolis',
+        'city-nairobi',
+        'city-taipei',
+        'city-riga',
+        'city-istanbul',
+        'city-toronto',
+        'city-austin',
+        'city-berlin',
+      ],
+      ['group-talks', 'workshop'],
+    ])
+  })
+
+  it('carries nothing that says nothing: no loose drawing is stuck among the content', () => {
+    const inThePile = flattenStickers(pileStickers(content, stats))
+
+    expect(inThePile.filter(isDecoration)).toEqual([])
+    for (const spec of inThePile) {
+      const says = linksOf(spec).length > 0 || isControl(spec)
+      expect(says || ['heading', 'scrawl', 'groupLabel'].includes(spec.kind), spec.id).toBe(true)
+    }
   })
 
   it('puts the two buttons last, after everything there is to read', () => {
@@ -200,12 +244,14 @@ describe('lidStickers', () => {
     expect(tag('job-ncr')).toMatchObject({ issued: null })
   })
 
-  it('groups the employers as one list, after the plain CV and before the counts', () => {
+  it('groups the employers as one list, straight after the word for where he has worked', () => {
     const ids = stickers.map(({ id }) => id)
     const group = items.find((item) => item.kind === 'group' && item.key === 'employers')
 
     expect(group).toMatchObject({ label: 'Where I have worked' })
-    expect(ids.slice(ids.indexOf('cv') + 1, ids.indexOf('wins-count'))).toEqual(EMPLOYER_IDS)
+    expect(ids.slice(ids.indexOf('group-work') + 1, ids.indexOf('group-patents'))).toEqual(
+      EMPLOYER_IDS,
+    )
   })
 
   it('cuts the tags from silver and from white, so no two neighbours match', () => {
@@ -228,13 +274,6 @@ describe('lidStickers', () => {
     expect(organized.ring).toEqual(['HACKATHONS ORGANIZED', '8 COUNTRIES + ONLINE'])
     expect(organized.label).toBe('17 hackathons organized in 8 countries plus online')
     expect(record.lines).toEqual(['bitcoin++', '13 editions', '51 stage sessions'])
-    expect(sticker('tally', 'tally').count).toBe(stats.organized.count)
-    expect(sticker('next-spot', 'ghost')).toEqual({
-      id: 'next-spot',
-      kind: 'ghost',
-      note: `this spot saved for hackathon #${String(stats.organized.nextNumber)}`,
-      detail: null,
-    })
   })
 
   it('follows the numbers when the record changes', () => {
@@ -255,11 +294,6 @@ describe('lidStickers', () => {
       ring: ['HACKATHONS ORGANIZED', '8 COUNTRIES'],
       label: '15 hackathons organized in 8 countries',
     })
-    expect(find('next-spot')).toMatchObject({
-      note: 'this spot saved for hackathon #16',
-      detail: null,
-    })
-    expect(find('tally')).toMatchObject({ count: 15 })
   })
 
   it('hangs five ribbons, one of them for the hackathons with a pin for each count', () => {
@@ -389,18 +423,24 @@ describe('lidStickers', () => {
       '/#organized-lightning-pp-berlin-2025',
     ])
     expect(cities.map((spec) => (spec.kind === 'pill' ? spec.text : null))).toEqual([
+      'Florianópolis',
       'Nairobi',
       'Taipei',
       'Riga',
       'Istanbul',
-      'Florianópolis',
-      'Berlin',
       'Toronto',
       'Austin',
+      'Berlin',
     ])
     expect(items.find((item) => item.kind === 'group' && item.key === 'cities')).toMatchObject({
       label: 'Cities I have run hackathons in',
     })
+  })
+
+  it('cuts every city from the colour of the count they add up to, so they read as one thing', () => {
+    const cities = stickers.filter((spec) => spec.kind === 'pill')
+
+    expect(cities.map(({ tone }) => tone)).toEqual(Array(8).fill('mint'))
   })
 
   it('prints a real workshop title on the bumper sticker', () => {
@@ -456,26 +496,15 @@ describe('lidStickers', () => {
       name: 'Pleb FM',
       lines: ['Lightning jukebox', '1st · SatsxSW 2022'],
     })
-    expect(sticker('lightning-welder', 'hexBadge')).toMatchObject({
-      kicker: '1st overall',
-      title: ['Lightning', 'Welder'],
-      foot: 'BTC++ Berlin ’24',
-      href: '/#wins-lightning-welder',
-    })
   })
 
   it('takes the contact links from the profile', () => {
-    const urls = [
-      ...linksOf(sticker('elsewhere', 'wristband')),
-      ...linksOf(sticker('more-elsewhere', 'wristband')),
-    ]
+    const band = sticker('elsewhere', 'wristband')
+    const urls = linksOf(band)
     const known = content.profile.links.map(({ url }) => url)
 
-    expect(sticker('more-elsewhere', 'wristband').links.map(({ label }) => label)).toEqual([
-      'Devpost',
-      'Book 30 min',
-    ])
-    expect(urls).toHaveLength(5)
+    expect(band.links.map(({ label }) => label)).toEqual(['GitHub', 'X', 'LinkedIn'])
+    expect(urls).toHaveLength(3)
     for (const url of urls) {
       expect(known).toContain(url)
     }
@@ -510,11 +539,6 @@ describe('lidStickers', () => {
   })
 
   it('counts only drawings as decoration', () => {
-    expect(stickers.filter(isDecoration).map(({ id }) => id)).toEqual([
-      'lanyard',
-      'bolt-top',
-      'tally',
-      'bolt-bottom',
-    ])
+    expect(stickers.filter(isDecoration).map(({ id }) => id)).toEqual(['lanyard'])
   })
 })

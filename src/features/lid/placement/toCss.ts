@@ -6,7 +6,7 @@ import {
   type PhonePlacement,
   type Placement,
 } from './schema'
-import type { Spread, SpreadPlan } from './spread'
+import { COLUMN_LINES, columnOf, type SpreadPlan } from './spread'
 
 /*
  * Compiles the pile's placements into a stylesheet. Stickers carry no inline
@@ -19,22 +19,24 @@ export interface PileLayouts {
   /** Sticker ids in reading order. */
   readonly order: readonly string[]
   readonly wide: Layout
-  /** How the wide board's stickers are shared out across the screen (spread.ts). */
+  /** The column each sticker of the wide board stands in, and so how it moves (spread.ts). */
   readonly spread: SpreadPlan
   readonly desktop: Layout
   readonly phone: PhoneLayout
 }
 
 const EM_DECIMALS = 3
-const SHARE_DECIMALS = 4
-/** The width of the lid, and half of it, inside a calc(). */
-const ACROSS = '100cqw'
-const HALF_ACROSS = '50cqw'
+const PERCENT = 100
+
+/** A number as a stylesheet writes it: no more decimals than it needs, and never a negative nothing. */
+function rounded(value: number): string {
+  const short = Number(value.toFixed(EM_DECIMALS))
+  return String(short === 0 ? 0 : short)
+}
 
 /** A length in design units, written in em. */
 export function em(units: number): string {
-  const value = Number((units / UNITS_PER_EM).toFixed(EM_DECIMALS))
-  return `${String(value === 0 ? 0 : value)}em`
+  return `${rounded(units / UNITS_PER_EM)}em`
 }
 
 function declarations(placement: PhonePlacement): readonly string[] {
@@ -61,36 +63,20 @@ function signedEm(units: number): string {
 }
 
 /**
- * Where a sticker of the wide board stands across the screen: the margin,
- * and then its share of the room it has. The room is the screen between the
- * margins, or as far as the landing, less the sticker's own width.
+ * Where a sticker of the wide board stands across the pile: as far from the
+ * line its column keeps to as it was drawn.
  */
-function spreadLeft({ share, width, stop }: Spread, { margin, landingReach }: SpreadPlan): string {
-  if (share === 0) {
-    return em(margin)
-  }
-  const room =
-    stop === 'landing'
-      ? `${HALF_ACROSS} ${signedEm(landingReach - margin - width)}`
-      : `${ACROSS} ${signedEm(-(margin * 2 + width))}`
-  return `calc(${em(margin)} + ${String(Number(share.toFixed(SHARE_DECIMALS)))} * (${room}))`
+function spreadLeft(id: string, x: number, plan: SpreadPlan): string {
+  const line = COLUMN_LINES[columnOf(plan, id)]
+  return line === 0 ? em(x) : `calc(${String(line * PERCENT)}% ${signedEm(x - plan.width * line)})`
 }
 
 function spreadRule(id: string, placement: Placement | undefined, plan: SpreadPlan): string {
-  const spread = plan.stickers[id]
-  if (placement === undefined || spread === undefined) {
-    throw new Error(
-      `The sticker "${id}" has no placement on the wide board, or no place in its spread`,
-    )
+  if (placement === undefined) {
+    throw new Error(`The sticker "${id}" has no placement on the wide board`)
   }
-  const { y, w, r, z } = placement
-  return rule(`[data-sticker="${id}"]`, [
-    `left:${spreadLeft(spread, plan)}`,
-    `top:${em(y)}`,
-    ...(w === undefined ? [] : [`width:${em(w)}`]),
-    `rotate:${String(r)}deg`,
-    `z-index:${String(z)}`,
-  ])
+  const [, ...rest] = declarations(placement)
+  return rule(`[data-sticker="${id}"]`, [`left:${spreadLeft(id, placement.x, plan)}`, ...rest])
 }
 
 function stickerRule(id: string, placement: PhonePlacement | undefined): string {
@@ -115,14 +101,17 @@ function pileRule({ width, height }: Artboard): string {
 }
 
 /**
- * The same, for a board whose unit stops growing at a cap. The pile itself
- * stays as wide as the lid: past the cap its stickers go on spreading.
+ * The same, for the wide board. Its unit stops growing at a cap, and past it
+ * the columns spread instead, as far as the widest the pile is ever set. On
+ * a screen past that the pile stands in the middle of the lid.
  */
-function cappedPileRule({ width, height }: Artboard, capPx: number): string {
-  const ems = String(width / UNITS_PER_EM)
+function widePileRule({ wide, pileCapPx, pileWidestPx }: Frame): string {
+  const { width, height } = wide
   return rule('[data-lid-pile]', [
-    `font-size:min(calc(100cqw / ${ems}),calc(${String(capPx)}px / ${ems}))`,
+    `font-size:min(calc(100cqw / ${String(width / UNITS_PER_EM)}),${rounded(pileCapPx)}px)`,
     `height:${em(height)}`,
+    `max-width:${rounded(pileWidestPx / pileCapPx)}em`,
+    'margin-inline:auto',
   ])
 }
 
@@ -133,8 +122,8 @@ function query(frame: Frame, condition: string, rules: readonly string[]): reado
 /**
  * The desktop arrangement is the plain rules. The phone's and the wide one's
  * each sit in a container query, and the two queries never match at once. The
- * wide one's stickers are spread across the screen, so each of its rules
- * says where a sticker stands by the width of the lid.
+ * wide one's three columns spread across the screen, so each of its rules
+ * says where a sticker stands from the line its column keeps to.
  */
 export function toCss(layouts: PileLayouts, frame: Frame): string {
   const { order, wide, spread, desktop, phone } = layouts
@@ -154,7 +143,7 @@ export function toCss(layouts: PileLayouts, frame: Frame): string {
       ...rulesOf(phone),
     ]),
     ...query(frame, `min-width:${String(frame.wideMinWidthPx)}px`, [
-      cappedPileRule(frame.wide, frame.maxArtboardWidthPx),
+      widePileRule(frame),
       ...order.map((id) => spreadRule(id, wide[id], spread)),
     ]),
     '',
