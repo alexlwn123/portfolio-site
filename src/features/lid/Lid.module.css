@@ -75,6 +75,16 @@
 
   /* One to a layer: a shorter list would start again from the first. */
   background-blend-mode: soft-light, normal, normal, normal, normal, normal, normal, normal;
+
+  /*
+   * Only the grain is a tile. A gradient fills the lid once whether it repeats
+   * or not, but Chrome makes a picture of the whole lid out of one that
+   * repeats, and makes it again for each piece of the screen it draws, when
+   * the lid's height falls just over a whole pixel. That was seven times the
+   * work of drawing the page when it opens.
+   */
+  background-repeat:
+    repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: normal;

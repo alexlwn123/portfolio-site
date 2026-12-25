@@ -1116,8 +1116,14 @@ and takes 1.9. (Chromium without a graphics card, the middle of five runs each w
   straps. Now the card is one picture and the straps another. The glare lies over the sleeve on a
   layer of its own, and the shadow lifts in eight steps (`--shade`), where it changed at every frame.
 - **The badge comes to rest, and the sparks on the name pause,** once the cover is out of sight.
+- **A gradient over a large surface does not repeat** (since 2026-12-25). It fills its box once either
+  way, but when the box is a hair over a whole number of pixels high, Chrome draws a repeating one as
+  a tile the size of the box, and draws it again for each piece of the screen. It came and went with
+  the window's width: on the lid at 1280px, opening the page took 1.6 to 1.9 seconds of drawing where
+  it now takes 0.3.
 
-`e2e/scroll.spec.ts` holds the page to the shadows, the landings, the light and the badge. The mockup's
+`e2e/scroll.spec.ts` holds the page to the shadows, the landings, the light, the badge and the
+gradients. The mockup's
 own shadows are filters, which soften every edge a little, so `e2e/lid-visual.spec.ts` draws the page's
 stickers through one too before it compares them.
 

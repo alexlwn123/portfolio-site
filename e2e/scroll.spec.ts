@@ -82,6 +82,43 @@ test('nothing as large as the screen is drawn through a filter', async ({ page }
   expect(large).toEqual([])
 })
 
+/*
+ * A gradient fills its box once, whether it repeats or not. But when the box
+ * is a hair over a whole number of pixels high, Chrome draws one that repeats
+ * as a tile the size of the box, and draws that again for each piece of the
+ * screen. On the lid it was seven times the work of opening the page.
+ */
+test('a gradient spread over a large surface never repeats', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+
+  const repeating = await page.locator('body *').evaluateAll((all) => {
+    const quarter = (window.innerWidth * window.innerHeight) / 4
+    // What each layer is, from the top: the address of a picture may hold words of its own.
+    const kinds = (images: string): string[] =>
+      images.replaceAll(/url\("[^"]*"\)/g, 'url').match(/gradient|url|none/g) ?? []
+    return all
+      .filter((element) => {
+        const { width, height } = element.getBoundingClientRect()
+        return width * height > quarter
+      })
+      .filter((element) => {
+        const { backgroundImage, backgroundSize, backgroundRepeat } = getComputedStyle(element)
+        const sizes = backgroundSize.split(', ')
+        const repeats = backgroundRepeat.split(', ')
+        return kinds(backgroundImage).some(
+          (kind, index) =>
+            kind === 'gradient' &&
+            sizes[index % sizes.length] === 'auto' &&
+            repeats[index % repeats.length] !== 'no-repeat',
+        )
+      })
+      .map((element) => `${element.tagName} ${element.getAttribute('class') ?? ''}`)
+  })
+
+  expect(repeating).toEqual([])
+})
+
 test('a surface that would fill the screen is never held back to land', async ({ page }) => {
   await open(page)
   await expect(page.locator('[data-stuck][data-land]').first()).toBeAttached()

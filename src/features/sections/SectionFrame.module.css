@@ -63,6 +63,9 @@
       transparent 2px 4px
     ),
     var(--cobalt);
+
+  /* Spares Chrome a picture of the whole band for each piece it draws: see the lid's own. */
+  background-repeat: no-repeat;
 }
 
 /* A cutting mat: ink, ruled in spearmint. */

@@ -35,6 +35,9 @@
       rgba(255, 255, 255, 0) 55%
     ),
     var(--liner);
+
+  /* As the lid's: a sheet this large is slow to draw if its shine may repeat. */
+  background-repeat: no-repeat;
   box-shadow:
     0 0.1em 0 rgba(var(--shadow-rgb), 0.5),
     0 0.75em 1.4em rgba(var(--shadow-rgb), 0.4);

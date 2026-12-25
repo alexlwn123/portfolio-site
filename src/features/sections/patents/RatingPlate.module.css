@@ -22,6 +22,9 @@
       rgba(255, 255, 255, 0) 0.13em 0.22em
     ),
     var(--c);
+
+  /* As the lid's: a plate this large is slow to draw if its brushing may repeat. */
+  background-repeat: no-repeat;
   box-shadow:
     inset 0 0.22em 0 rgba(255, 255, 255, 0.95),
     inset 0 -0.26em 0 rgba(23, 18, 43, 0.3),
