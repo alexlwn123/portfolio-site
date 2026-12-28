@@ -8,7 +8,7 @@ import {
   WIDE_MIN_WIDTH_PX,
 } from '../src/features/lid/placement/artboards'
 import { EMPLOYER_IDS } from '../src/features/lid/stickers'
-import { collectConsole, collectRequests, openLid, serveAnalytics } from './support'
+import { collectConsole, collectRequests, openLid, serveVercelScripts } from './support'
 
 const PAGES = ['/', '/cv/'] as const
 /**
@@ -331,7 +331,7 @@ for (const path of PAGES) {
   })
 
   test(`${path} produces no console output or page errors`, async ({ page }) => {
-    await serveAnalytics(page)
+    await serveVercelScripts(page)
     const output = collectConsole(page)
 
     await page.goto(path)

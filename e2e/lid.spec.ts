@@ -16,7 +16,6 @@ import { sectionAnchor } from '../src/features/sections/sectionIds'
 import { NAME_ADVANCES } from '../src/features/stickers/geometry/nameFace'
 import { diffScreenshots, type Region } from './pixelDiff'
 import {
-  ANALYTICS_PATH,
   boxOf,
   collectRequests,
   lidLinks,
@@ -24,8 +23,9 @@ import {
   linksNotUnderTheirOwnCentre,
   openCover,
   openLid,
-  serveAnalytics,
+  serveVercelScripts,
   sticker,
+  VERCEL_SCRIPTS,
 } from './support'
 
 /** One width for each arrangement: the wide artboard, the mockup's and the phone's. */
@@ -451,11 +451,11 @@ test.describe('the lid', () => {
     }
   })
 
-  test('loads one script of its own beside the analytics, and nothing from anyone else', async ({
+  test('loads one script of its own beside Vercel’s, and nothing from anyone else', async ({
     page,
     baseURL,
   }) => {
-    await serveAnalytics(page)
+    await serveVercelScripts(page)
     const requests = collectRequests(page)
 
     await page.goto('/')
@@ -465,13 +465,17 @@ test.describe('the lid', () => {
     const scripts = requests().filter((request) => request.resourceType() === 'script')
     const foreign = requests().filter((request) => new URL(request.url()).origin !== origin)
     const built = page.locator('script[src^="/_astro/"]')
-    const own = page.locator('script[src^="/_astro/"]:not(vercel-analytics + script)')
-    expect(scripts).toHaveLength(3)
+    const own = page.locator(
+      'script[src^="/_astro/"]:not(vercel-analytics + script, vercel-speed-insights + script)',
+    )
+    expect(scripts).toHaveLength(5)
     expect(foreign.map((request) => request.url())).toEqual([])
-    await expect(built).toHaveCount(2)
+    await expect(built).toHaveCount(3)
     await expect(own).toHaveCount(1)
     await expect(own).toHaveAttribute('type', 'module')
-    await expect(page.locator(`script[src="${ANALYTICS_PATH}script.js"]`)).toHaveCount(1)
+    for (const path of VERCEL_SCRIPTS) {
+      await expect(page.locator(`script[src="${path}"]`)).toHaveCount(1)
+    }
     await expect(page.locator('script:not([src]):not([type="application/ld+json"])')).toHaveCount(0)
     // The markup carries no style attribute. The script writes custom properties, and only those.
     const markup = await (await page.request.get('/')).text()

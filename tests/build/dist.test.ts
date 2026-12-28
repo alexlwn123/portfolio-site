@@ -9,12 +9,13 @@ import { type NotedId, NOTED_IDS } from '../../src/features/lid/notes'
 import { COVER_IDS, PILE_IDS, STICKER_IDS } from '../../src/features/lid/stickers'
 import { SECTION_IDS } from '../../src/features/sections/sectionIds'
 import {
-  analyticsScript,
   executableScripts,
   listDistFiles,
   ownScripts,
   readDistFile,
   readPage,
+  VERCEL_ELEMENTS,
+  vercelScripts,
 } from './dist'
 import { INDEXABLE_ROUTES, ROUTES } from './routes'
 
@@ -61,15 +62,23 @@ describe('the built site', () => {
     expect(page.querySelectorAll('style')).toHaveLength(0)
   })
 
-  it.each(ROUTES)('counts its visits, from a script on the site itself: %s', async (route) => {
-    const page = await readPage(route)
+  it.each(ROUTES)(
+    'counts its visits and times them, from scripts on the site itself: %s',
+    async (route) => {
+      const page = await readPage(route)
 
-    expect(page.querySelector('vercel-analytics')?.getAttribute('data-pathname')).toBeTruthy()
-    expect(analyticsScript(page)?.getAttribute('src')).toMatch(/^\/_astro\/[^/]+\.js$/)
-  })
+      for (const element of VERCEL_ELEMENTS) {
+        expect(page.querySelector(element)?.getAttribute('data-pathname'), element).toBeTruthy()
+      }
+      expect(vercelScripts(page)).toHaveLength(VERCEL_ELEMENTS.length)
+      for (const script of vercelScripts(page)) {
+        expect(script.getAttribute('src')).toMatch(/^\/_astro\/[^/]+\.js$/)
+      }
+    },
+  )
 
   it.each(ROUTES.filter((route) => route !== HOME))(
-    'runs no script but the analytics: %s',
+    'runs no script but Vercel’s: %s',
     async (route) => {
       const page = await readPage(route)
 
@@ -97,12 +106,16 @@ describe('the built site', () => {
 })
 
 describe('/cv/', () => {
-  it('/cv/ has no script tags but the JSON-LD data block and the analytics', async () => {
+  it('/cv/ has no script tags but the JSON-LD data block and Vercel’s', async () => {
     const page = await readPage('/cv/')
     const scripts = [...page.querySelectorAll('script')]
 
-    expect(executableScripts(page)).toEqual([analyticsScript(page)])
-    expect(scripts.map((script) => script.type)).toEqual(['application/ld+json', 'module'])
+    expect(executableScripts(page)).toEqual(vercelScripts(page))
+    expect(scripts.map((script) => script.type)).toEqual([
+      'application/ld+json',
+      'module',
+      'module',
+    ])
   })
 
   it('has every section anchor', async () => {

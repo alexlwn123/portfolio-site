@@ -27,12 +27,15 @@ export function collectConsole(page: Page): Collected<string> {
   return () => output
 }
 
-/** Where Vercel serves its analytics from. Nothing answers there on a local server. */
-export const ANALYTICS_PATH = '/_vercel/insights/'
+/** What Vercel serves for Web Analytics and Speed Insights. A local server has neither. */
+export const VERCEL_SCRIPTS = [
+  '/_vercel/insights/script.js',
+  '/_vercel/speed-insights/script.js',
+] as const
 
-/** Answers for the analytics script as Vercel does, with one that does nothing. */
-export async function serveAnalytics(page: Page): Promise<void> {
-  await page.route(`**${ANALYTICS_PATH}*`, (route) =>
+/** Answers for Vercel's scripts as Vercel does, with ones that do nothing. */
+export async function serveVercelScripts(page: Page): Promise<void> {
+  await page.route('**/_vercel/**', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: '' }),
   )
 }

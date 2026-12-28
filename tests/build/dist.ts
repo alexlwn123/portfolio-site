@@ -38,13 +38,17 @@ export function executableScripts(page: Document): readonly HTMLScriptElement[] 
   )
 }
 
-/** The script of Vercel Web Analytics, which follows its element on every page. */
-export function analyticsScript(page: Document): HTMLScriptElement | null {
-  return page.querySelector<HTMLScriptElement>('vercel-analytics + script')
+/** Vercel's elements on every page: Web Analytics and Speed Insights. A script follows each. */
+export const VERCEL_ELEMENTS = ['vercel-analytics', 'vercel-speed-insights'] as const
+
+/** The scripts of Vercel's elements, in the order they stand in the page. */
+export function vercelScripts(page: Document): readonly HTMLScriptElement[] {
+  const selector = VERCEL_ELEMENTS.map((element) => `${element} + script`).join(', ')
+  return [...page.querySelectorAll<HTMLScriptElement>(selector)]
 }
 
-/** The scripts written for this site: every one but the analytics. */
+/** The scripts written for this site: every one but Vercel's. */
 export function ownScripts(page: Document): readonly HTMLScriptElement[] {
-  const analytics = analyticsScript(page)
-  return executableScripts(page).filter((script) => script !== analytics)
+  const vercel = vercelScripts(page)
+  return executableScripts(page).filter((script) => !vercel.includes(script))
 }

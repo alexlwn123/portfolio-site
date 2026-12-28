@@ -27,8 +27,9 @@ describes all of it under "The interaction layer".
 - One script of its own, on the home page only: the lid's interaction layer in `src/features/lid/enhance/`.
   It is plain TypeScript with no dependencies, under 20 kB gzipped, and the lid is whole without
   it. `/cv/` has none.
-- [Vercel Web Analytics](https://vercel.com/docs/analytics) on every page, from
-  `src/layouts/Base.astro`. Vercel serves it from the site's own address.
+- [Vercel Web Analytics](https://vercel.com/docs/analytics) and
+  [Speed Insights](https://vercel.com/docs/speed-insights) on every page, from
+  `src/layouts/Base.astro`. Vercel serves both from the site's own address.
 - Plain CSS: design tokens as custom properties in `src/design/tokens.css`, and a CSS Module per
   component. No Tailwind, no component library, no CSS-in-JS.
 - Content as typed data in `src/content/`, validated with [zod](https://zod.dev) when the build

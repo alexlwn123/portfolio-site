@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { saveScreenshot } from './mockup'
-import { ANALYTICS_PATH, collectRequests, serveAnalytics } from './support'
+import { collectRequests, serveVercelScripts, VERCEL_SCRIPTS } from './support'
 
 const SECTION_IDS = [
   'experience',
@@ -22,8 +22,8 @@ const REVIEW_WIDTH = 1280
 const REVIEW_HEIGHT = 900
 
 test.describe('/cv/', () => {
-  test('runs no script but the analytics', async ({ page }) => {
-    await serveAnalytics(page)
+  test('runs no script but Vercel’s', async ({ page }) => {
+    await serveVercelScripts(page)
     const requests = collectRequests(page)
 
     await page.goto('/cv/')
@@ -31,12 +31,13 @@ test.describe('/cv/', () => {
 
     const scripts = requests().filter((request) => request.resourceType() === 'script')
     const paths = scripts.map((request) => new URL(request.url()).pathname)
-    expect(paths).toEqual([
-      expect.stringMatching(/^\/_astro\/[^/]+\.js$/),
-      `${ANALYTICS_PATH}script.js`,
-    ])
-    await expect(page.locator('body script')).toHaveCount(1)
+    const built = paths.filter((path) => /^\/_astro\/[^/]+\.js$/.test(path))
+    const served = paths.filter((path) => !built.includes(path))
+    expect(built).toHaveLength(VERCEL_SCRIPTS.length)
+    expect(served.toSorted()).toEqual([...VERCEL_SCRIPTS])
+    await expect(page.locator('body script')).toHaveCount(2)
     await expect(page.locator('body vercel-analytics + script')).toHaveCount(1)
+    await expect(page.locator('body vercel-speed-insights + script')).toHaveCount(1)
   })
 
   test('still shows the whole page with JavaScript turned off', async ({ browser }) => {

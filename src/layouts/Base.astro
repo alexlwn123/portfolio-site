@@ -4,6 +4,7 @@ import '../design/tokens.css'
 import '../design/base.css'
 
 import Analytics from '@vercel/analytics/astro'
+import SpeedInsights from '@vercel/speed-insights/astro'
 
 import JsonLd from '../features/seo/JsonLd.astro'
 import type { PageMeta } from '../features/seo/meta'
@@ -41,5 +42,6 @@ const { meta } = Astro.props
   <body>
     <slot />
     <Analytics />
+    <SpeedInsights />
   </body>
 </html>
