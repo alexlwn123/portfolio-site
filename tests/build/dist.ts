@@ -37,3 +37,14 @@ export function executableScripts(page: Document): readonly HTMLScriptElement[] 
     (script) => script.type !== 'application/ld+json',
   )
 }
+
+/** The script of Vercel Web Analytics, which follows its element on every page. */
+export function analyticsScript(page: Document): HTMLScriptElement | null {
+  return page.querySelector<HTMLScriptElement>('vercel-analytics + script')
+}
+
+/** The scripts written for this site: every one but the analytics. */
+export function ownScripts(page: Document): readonly HTMLScriptElement[] {
+  const analytics = analyticsScript(page)
+  return executableScripts(page).filter((script) => script !== analytics)
+}

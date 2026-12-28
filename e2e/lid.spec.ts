@@ -16,6 +16,7 @@ import { sectionAnchor } from '../src/features/sections/sectionIds'
 import { NAME_ADVANCES } from '../src/features/stickers/geometry/nameFace'
 import { diffScreenshots, type Region } from './pixelDiff'
 import {
+  ANALYTICS_PATH,
   boxOf,
   collectRequests,
   lidLinks,
@@ -23,6 +24,7 @@ import {
   linksNotUnderTheirOwnCentre,
   openCover,
   openLid,
+  serveAnalytics,
   sticker,
 } from './support'
 
@@ -449,7 +451,11 @@ test.describe('the lid', () => {
     }
   })
 
-  test('loads one script of its own, and nothing from anyone else', async ({ page, baseURL }) => {
+  test('loads one script of its own beside the analytics, and nothing from anyone else', async ({
+    page,
+    baseURL,
+  }) => {
+    await serveAnalytics(page)
     const requests = collectRequests(page)
 
     await page.goto('/')
@@ -458,11 +464,14 @@ test.describe('the lid', () => {
     const origin = new URL(baseURL ?? '').origin
     const scripts = requests().filter((request) => request.resourceType() === 'script')
     const foreign = requests().filter((request) => new URL(request.url()).origin !== origin)
-    expect(scripts).toHaveLength(1)
-    expect(new URL(scripts[0]?.url() ?? '').pathname).toMatch(/^\/_astro\/.+\.js$/)
+    const built = page.locator('script[src^="/_astro/"]')
+    const own = page.locator('script[src^="/_astro/"]:not(vercel-analytics + script)')
+    expect(scripts).toHaveLength(3)
     expect(foreign.map((request) => request.url())).toEqual([])
-    await expect(page.locator('script[src]')).toHaveCount(1)
-    await expect(page.locator('script[src]')).toHaveAttribute('type', 'module')
+    await expect(built).toHaveCount(2)
+    await expect(own).toHaveCount(1)
+    await expect(own).toHaveAttribute('type', 'module')
+    await expect(page.locator(`script[src="${ANALYTICS_PATH}script.js"]`)).toHaveCount(1)
     await expect(page.locator('script:not([src]):not([type="application/ld+json"])')).toHaveCount(0)
     // The markup carries no style attribute. The script writes custom properties, and only those.
     const markup = await (await page.request.get('/')).text()

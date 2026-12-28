@@ -13,6 +13,7 @@ import {
   linksNotUnderTheirOwnCentre,
   openLid,
   openLivelyLid,
+  serveAnalytics,
   setDown,
   sticker,
   stickerPlaces,
@@ -894,6 +895,7 @@ test.describe('sound, off until asked', () => {
   })
 
   test('playing with everything on the lid writes nothing to the console', async ({ page }) => {
+    await serveAnalytics(page)
     const output = collectConsole(page)
     await openLivelyLid(page, 1280)
 

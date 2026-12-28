@@ -27,6 +27,16 @@ export function collectConsole(page: Page): Collected<string> {
   return () => output
 }
 
+/** Where Vercel serves its analytics from. Nothing answers there on a local server. */
+export const ANALYTICS_PATH = '/_vercel/insights/'
+
+/** Answers for the analytics script as Vercel does, with one that does nothing. */
+export async function serveAnalytics(page: Page): Promise<void> {
+  await page.route(`**${ANALYTICS_PATH}*`, (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  )
+}
+
 /** Any height will do for a lid screenshot: every one is of the full page. */
 const LID_VIEWPORT_HEIGHT = 900
 

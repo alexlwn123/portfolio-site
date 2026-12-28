@@ -8,7 +8,14 @@ import { SECTIONS } from '../../src/features/cv/labels'
 import { type NotedId, NOTED_IDS } from '../../src/features/lid/notes'
 import { COVER_IDS, PILE_IDS, STICKER_IDS } from '../../src/features/lid/stickers'
 import { SECTION_IDS } from '../../src/features/sections/sectionIds'
-import { executableScripts, listDistFiles, readDistFile, readPage } from './dist'
+import {
+  analyticsScript,
+  executableScripts,
+  listDistFiles,
+  ownScripts,
+  readDistFile,
+  readPage,
+} from './dist'
 import { INDEXABLE_ROUTES, ROUTES } from './routes'
 
 const SITE_ORIGIN = new URL(content.profile.site).origin
@@ -54,12 +61,22 @@ describe('the built site', () => {
     expect(page.querySelectorAll('style')).toHaveLength(0)
   })
 
-  it.each(ROUTES.filter((route) => route !== HOME))('runs no script at all: %s', async (route) => {
+  it.each(ROUTES)('counts its visits, from a script on the site itself: %s', async (route) => {
     const page = await readPage(route)
 
-    expect(executableScripts(page)).toHaveLength(0)
-    expect(page.querySelectorAll('link[rel="modulepreload"]')).toHaveLength(0)
+    expect(page.querySelector('vercel-analytics')?.getAttribute('data-pathname')).toBeTruthy()
+    expect(analyticsScript(page)?.getAttribute('src')).toMatch(/^\/_astro\/[^/]+\.js$/)
   })
+
+  it.each(ROUTES.filter((route) => route !== HOME))(
+    'runs no script but the analytics: %s',
+    async (route) => {
+      const page = await readPage(route)
+
+      expect(ownScripts(page)).toHaveLength(0)
+      expect(page.querySelectorAll('link[rel="modulepreload"]')).toHaveLength(0)
+    },
+  )
 
   it.each(ROUTES)('loads nothing from another host: %s', async (route) => {
     const page = await readPage(route)
@@ -80,13 +97,12 @@ describe('the built site', () => {
 })
 
 describe('/cv/', () => {
-  it('/cv/ has no script tags (the JSON-LD data block aside)', async () => {
+  it('/cv/ has no script tags but the JSON-LD data block and the analytics', async () => {
     const page = await readPage('/cv/')
     const scripts = [...page.querySelectorAll('script')]
 
-    expect(executableScripts(page)).toHaveLength(0)
-    expect(scripts.every((script) => !script.hasAttribute('src'))).toBe(true)
-    expect(scripts.map((script) => script.type)).toEqual(['application/ld+json'])
+    expect(executableScripts(page)).toEqual([analyticsScript(page)])
+    expect(scripts.map((script) => script.type)).toEqual(['application/ld+json', 'module'])
   })
 
   it('has every section anchor', async () => {
@@ -269,7 +285,7 @@ describe('/', () => {
 describe('the home page’s script', () => {
   /** The path of every script a browser fetches for the home page: the entry and what it imports. */
   async function scriptsOf(page: Document): Promise<readonly string[]> {
-    const entries = executableScripts(page).map((script) => script.getAttribute('src') ?? '')
+    const entries = ownScripts(page).map((script) => script.getAttribute('src') ?? '')
     const follow = async (seen: readonly string[], path: string): Promise<readonly string[]> => {
       if (seen.includes(path)) {
         return seen
@@ -291,7 +307,7 @@ describe('the home page’s script', () => {
 
   it('is one module, served from the site itself, with nothing written into the page', async () => {
     const page = await readPage(HOME)
-    const scripts = executableScripts(page)
+    const scripts = ownScripts(page)
 
     expect(scripts).toHaveLength(1)
     expect(scripts[0]?.getAttribute('type')).toBe('module')

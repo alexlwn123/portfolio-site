@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { saveScreenshot } from './mockup'
-import { collectRequests } from './support'
+import { ANALYTICS_PATH, collectRequests, serveAnalytics } from './support'
 
 const SECTION_IDS = [
   'experience',
@@ -22,15 +22,21 @@ const REVIEW_WIDTH = 1280
 const REVIEW_HEIGHT = 900
 
 test.describe('/cv/', () => {
-  test('makes zero script requests and runs no scripts', async ({ page }) => {
+  test('runs no script but the analytics', async ({ page }) => {
+    await serveAnalytics(page)
     const requests = collectRequests(page)
 
     await page.goto('/cv/')
     await page.waitForLoadState('networkidle')
 
     const scripts = requests().filter((request) => request.resourceType() === 'script')
-    expect(scripts.map((request) => request.url())).toEqual([])
-    await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0)
+    const paths = scripts.map((request) => new URL(request.url()).pathname)
+    expect(paths).toEqual([
+      expect.stringMatching(/^\/_astro\/[^/]+\.js$/),
+      `${ANALYTICS_PATH}script.js`,
+    ])
+    await expect(page.locator('body script')).toHaveCount(1)
+    await expect(page.locator('body vercel-analytics + script')).toHaveCount(1)
   })
 
   test('still shows the whole page with JavaScript turned off', async ({ browser }) => {

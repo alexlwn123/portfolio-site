@@ -73,7 +73,9 @@ describe('what is published', () => {
       ),
     )
 
-    expect((await listDistFiles()).filter((file) => file.endsWith('.js'))).toEqual(asked)
+    expect((await listDistFiles()).filter((file) => file.endsWith('.js'))).toEqual(
+      [...new Set(asked)].toSorted(),
+    )
   })
 
   it('may be kept for a year where its address changes with its content, and only there', async () => {
